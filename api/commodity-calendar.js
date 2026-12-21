@@ -307,7 +307,7 @@ const EIA_SCHEDULE=[
  ['2026-12-02','16:30','Crude Oil Inventories'],['2026-12-03','16:30','Natural Gas Storage'],
  ['2026-12-09','16:30','Crude Oil Inventories'],['2026-12-10','16:30','Natural Gas Storage'],
  ['2026-12-16','16:30','Crude Oil Inventories'],['2026-12-17','16:30','Natural Gas Storage'],
- ['2026-12-23','16:30','Crude Oil Inventories'],
+ ['2026-12-23','16:30','Crude Oil Inventories'],['2026-12-23','18:00','Natural Gas Storage'],
  ['2026-12-30','16:30','Crude Oil Inventories'],
  ['2027-01-06','16:30','Crude Oil Inventories'],['2027-01-07','16:30','Natural Gas Storage']
 ];
@@ -320,7 +320,7 @@ function scheduledEiaRows(){
   return {date,timeZone:TARGET_TZ,country:'COM',currency:'COM',event:'EIA · '+name,
    category:gas?'ENERGY · GAS':'ENERGY · OIL',markets:gas?'Natural Gas':'WTI · Brent · Products',
    importance:'HIGH',source:'U.S. Energy Information Administration · official release schedule',
-   sourceUrl:gas?'https://www.eia.gov/naturalgas/weekly/supplement/':'https://www.eia.gov/petroleum/supply/weekly/schedule.php',
+   sourceUrl:gas?(day==='2026-12-23'?'https://ir.eia.gov/ngs/schedule.html':'https://www.eia.gov/naturalgas/weekly/supplement/'):'https://www.eia.gov/petroleum/supply/weekly/schedule.php',
    verificationStatus:'official-schedule',sourceUpdatedAt:null,previous:'—',forecast:'—',actual:'—',
    forecastVerificationStatus:'not-verified',label:past?'OVERDUE':'PENDING',
    releaseState:past?'overdue':'scheduled',impact:'Inventory release',
@@ -329,8 +329,8 @@ function scheduledEiaRows(){
 }
 function reconcileEia(providerRows){
  // Week-boundary exports can overlap; keep only one row per release timestamp/title.
- // EIA's current WNGSR supplement says the next release after 17 Dec is 7 Jan 2027; suppress stale provider placeholders for 23, 24, and 31 Dec.
- const cancelledGasDates=new Set(['2026-12-23','2026-12-24','2026-12-31']);
+ // EIA's current WNGSR page and holiday schedule confirm the Christmas-week release on Wed 23 Dec at 12:00 ET; only 24 and 31 Dec are cancelled.
+ const cancelledGasDates=new Set(['2026-12-24','2026-12-31']);
  const eligibleRows=providerRows.filter(row=>!(cancelledGasDates.has(String(row.date||'').slice(0,10))&&/natural gas storage/i.test(String(row.title||row.event||''))));
  const out=eligibleRows.filter((row,i,all)=>all.findIndex(other=>String(other.date)===String(row.date)&&String(other.event)===String(row.event))===i);
  for(const known of knownEiaRows()){
