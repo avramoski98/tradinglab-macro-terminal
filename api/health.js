@@ -58,8 +58,7 @@ export default async function handler(req,res){
    if(name==='calendar'){
     overdueEvents=(d.events||[]).filter(e=>e.releaseState==='overdue').map(e=>({date:e.date,currency:e.currency,event:e.event,source:e.source||null,verificationStatus:e.verificationStatus||null}));
     overdue=overdueEvents.length;
-    const numeric=(d.events||[]).filter(e=>e.releaseState==='overdue'&&!/speaks|minutes|accounts|speech|meetings|auction/i.test(e.event)).length;
-    if(numeric){ready=false;reason=numeric+' overdue releases ('+overdue+' total)';}
+    if(overdue){ready=false;reason=overdue+' overdue releases';}
    }
    if(name==='commodity-calendar'){
     overdueEvents=(d.events||[]).filter(e=>e.releaseState==='overdue').map(e=>({date:e.date,currency:e.currency,event:e.event,source:e.source||null,verificationStatus:e.verificationStatus||null}));
@@ -68,6 +67,8 @@ export default async function handler(req,res){
    }
    if(name==='rates'&&d.liveCount<d.totalCount){ready=false;reason=(d.liveCount||0)+'/'+d.totalCount+' banks available';}
    if(name==='markets'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available prices without a verifiable quote timestamp';}
+   if(name==='sectors'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available sector data without a verifiable quote timestamp';}
+   if(name==='news'&&(!Array.isArray(d.items)||!d.items.length||!(d.financialJuiceLive===true||(d.reutersConfigured===true&&Array.isArray(d.reuters)&&d.reuters.length>0)))){ready=false;reason='No live news provider returned items';}
    return {service:name,ready,httpStatus:status,mode:d.mode||null,reason,overdue,overdueEvents,sourceUpdatedAt:d.sourceUpdatedAt||null};
   }catch(e){return {service:name,ready:false,reason:'timeout or invalid response',error:String(e?.message||e)};}
  }));
