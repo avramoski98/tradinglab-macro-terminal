@@ -2073,7 +2073,8 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
  const activeDates=new Set(rows.map(e=>String(e.date||'').slice(0,10)));
  for(const o of VERIFIED){
   const matchDays=o.matchDays||[o.day];
-  let i=rows.findIndex(e=>e.currency===o.ccy&&matchDays.includes(String(e.date||'').slice(0,10))&&o.match.test(String(e.event||'')));
+  const matchingIndices=rows.map((e,index)=>({e,index})).filter(({e})=>e.currency===o.ccy&&matchDays.includes(String(e.date||'').slice(0,10))&&o.match.test(String(e.event||''))).map(x=>x.index);
+  const i=matchingIndices.find(index=>rows[index].releaseState==='released'&&['verified-primary','verified-secondary'].includes(rows[index].verificationStatus))??matchingIndices[0]??-1;
   const base=i>=0?rows[i]:null;
   if(!base&&!matchDays.some(day=>activeDates.has(day))&&!o.force)continue;
   const record={
@@ -2090,13 +2091,17 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    releaseTimeVerified:o.releaseTimeVerified??base?.releaseTimeVerified??null,
    forecastVerificationStatus:'provider-unverified'
   };
-  if(i>=0)rows[i]=record;else rows.push(record);
+  if(i>=0){
+   rows[i]=record;
+   for(const index of matchingIndices.filter(index=>index!==i).sort((a,b)=>b-a))rows.splice(index,1);
+  }else rows.push(record);
  }
  for(const o of OFFICIAL_UPCOMING){
   // Isolated test fixtures intentionally omit the complete weekly schedule.
   if(o.fullScheduleOnly&&!options.includeFullSchedule)continue;
   const matchDays=new Set([o.date.slice(0,10),...(o.matchDays||[])]);
-  const matching=rows.findIndex(e=>e.currency===o.ccy&&matchDays.has(String(e.date||'').slice(0,10))&&o.match.test(String(e.event||'')));
+  const matchingIndices=rows.map((e,index)=>({e,index})).filter(({e})=>e.currency===o.ccy&&matchDays.has(String(e.date||'').slice(0,10))&&o.match.test(String(e.event||''))).map(x=>x.index);
+  const matching=matchingIndices.find(index=>rows[index].releaseState==='released'&&['verified-primary','verified-secondary'].includes(rows[index].verificationStatus))??matchingIndices[0]??-1;
   if(matching>=0){
    // ForexFactory has shown 06:30 CET for the BoJ 15:30 JST press conference;
    // 15:30 JST is 07:30 CET after the 25 Oct DST change. Override the feed time.
@@ -2170,11 +2175,12 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     releaseTimeVerified:preserveReleased?current.releaseTimeVerified:(o.releaseTimeVerified??current.releaseTimeVerified),
     releaseState:state,label,lastUpdate:preserveReleased?current.lastUpdate:null,
     time:o.timeLabel||current.time};
+   for(const index of matchingIndices.filter(index=>index!==matching).sort((a,b)=>b-a))rows.splice(index,1);
 
    continue;
   }
   const state=officialScheduleState(o),upcoming=state==='scheduled';
-  rows.push({date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',country:o.ccy,currency:o.ccy,event:o.event,
+  rows.push({date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',time:o.timeLabel||undefined,country:o.ccy,currency:o.ccy,event:o.event,
    importance:o.importance,previous:'—',forecast:'—',actual:'—',label:state==='awaiting-confirmation'?'Awaiting confirmation · publication':upcoming?(o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
    impact:'Neutral',releaseState:state,source:o.source,sourceUrl:o.url,
    verificationStatus:o.scheduleVerificationStatus||'official-schedule',releaseTimeVerified:o.releaseTimeVerified??(o.scheduleVerificationStatus?false:(o.approximate?false:((o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event))||(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event))?true:null))),lastUpdate:null,forecastVerificationStatus:'provider-unverified'});
