@@ -3,6 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
 import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
+import {pastScheduledG10Events} from '../api/health.js';
 
 test('NZD and CAD official labour release dates remain in fallback and dedupe in LIVE',()=>{
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
@@ -2641,10 +2642,21 @@ test('NZD Building Consents September 2026 verified release clears overdue in LI
   assert.equal(rows[0].actual,'-7.9%');
   assert.equal(rows[0].previous,'+5.3%');
   assert.equal(rows[0].forecast,'—');
-  assert.equal(rows[0].verificationStatus,'verified-secondary');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
   assert.equal(rows[0].sourceUrl,'https://www.stats.govt.nz/information-releases/building-consents-issued-September-2026/');
   assert.ok(rows[0].lastUpdate);
  }
  assert.ok(html.includes('NEW · 3 NOV · NZD / BUILDING CONSENTS · STATS NZ'));
  assert.ok(html.includes('September consents <b>-7.9% m/m</b>'));
+});
+
+
+test('released G10 events with stale pending labels are not flagged as past scheduled',()=>{
+ const events=[
+  {date:'2026-12-20T12:00:00+01:00',currency:'USD',event:'Personal Income and Outlays',releaseState:'released',label:'RELEASED · PRIMARY PENDING · source reconciliation',releaseTimeVerified:true},
+  {date:'2026-12-20T12:00:00+01:00',currency:'EUR',event:'Unverified scheduled GDP',releaseState:'scheduled',label:'PENDING',releaseTimeVerified:true},
+  {date:'2026-12-21T00:00:00+01:00',currency:'JPY',event:'TBA event',releaseState:'scheduled',label:'PENDING',releaseTimeVerified:false}
+ ];
+ const rows=pastScheduledG10Events(events,'2026-12-21T06:45:00.000Z');
+ assert.deepEqual(rows.map(x=>x.event),['Unverified scheduled GDP']);
 });
