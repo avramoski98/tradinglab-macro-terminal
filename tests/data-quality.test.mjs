@@ -3069,10 +3069,10 @@ test('verified CBI December publications suppress duplicate awaiting-confirmatio
  assert.equal(industrial[0].releaseState,'released');
  assert.equal(industrial[0].verificationStatus,'verified-primary');
  const distributive=out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-21')&&/CBI.*Distributive Trades|Distributive Trades.*CBI/i.test(e.event));
- assert.equal(distributive.length,1,'one CBI Distributive Trades row after verified-secondary overlay');
+ assert.equal(distributive.length,1,'one CBI Distributive Trades row after verified-primary overlay');
  assert.equal(distributive[0].actual,'-16');
  assert.equal(distributive[0].releaseState,'released');
- assert.equal(distributive[0].verificationStatus,'verified-secondary');
+ assert.equal(distributive[0].verificationStatus,'verified-primary');
  assert.equal(out.events.filter(e=>e.currency==='GBP'&&/CBI/i.test(e.event)&&e.releaseState==='awaiting-confirmation').length,0);
 });
 
