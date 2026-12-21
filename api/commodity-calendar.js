@@ -135,6 +135,7 @@ function knownEiaRows(){return VERIFIED_EIA.map(x=>({...x,country:'COM',currency
 // Local times are Europe/Skopje CET (+01:00) after the US DST change on 1 Nov.
 // Sources: https://www.eia.gov/petroleum/supply/weekly/schedule.php
 //          https://ir.eia.gov/ngs/schedule.html
+// The official 2026 EIA holiday schedule lists 23 Dec as the Christmas exception; no 31 Dec exception is listed, so the standard Thursday 10:30 ET release remains on 31 Dec.
 // Scheduled events are NOT verified releases; Actual and Forecast stay blank.
 const EIA_SCHEDULE=[
  ['2026-11-04','16:30','Crude Oil Inventories'],['2026-11-05','16:30','Natural Gas Storage'],
@@ -145,7 +146,7 @@ const EIA_SCHEDULE=[
  ['2026-12-09','16:30','Crude Oil Inventories'],['2026-12-10','16:30','Natural Gas Storage'],
  ['2026-12-16','16:30','Crude Oil Inventories'],['2026-12-17','16:30','Natural Gas Storage'],
  ['2026-12-23','16:30','Crude Oil Inventories'],['2026-12-23','18:00','Natural Gas Storage'],
- ['2026-12-30','16:30','Crude Oil Inventories'],['2027-01-07','16:30','Natural Gas Storage']
+ ['2026-12-30','16:30','Crude Oil Inventories'],['2026-12-31','16:30','Natural Gas Storage']
 ];
 function scheduledEiaRows(){
  const now=Date.now();
