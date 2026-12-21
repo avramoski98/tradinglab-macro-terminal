@@ -136,7 +136,7 @@ function knownEiaRows(){return VERIFIED_EIA.map(x=>({...x,country:'COM',currency
 // Sources: https://www.eia.gov/petroleum/supply/weekly/schedule.php
 //          https://ir.eia.gov/ngs/schedule.html
 // Scheduled events are NOT verified releases; Actual and Forecast stay blank.
-const EIA_SCHEDULE_2026=[
+const EIA_SCHEDULE=[
  ['2026-11-04','16:30','Crude Oil Inventories'],['2026-11-05','16:30','Natural Gas Storage'],
  ['2026-11-12','18:00','Crude Oil Inventories'],['2026-11-13','16:30','Natural Gas Storage'],
  ['2026-11-18','16:30','Crude Oil Inventories'],['2026-11-19','16:30','Natural Gas Storage'],
@@ -145,11 +145,11 @@ const EIA_SCHEDULE_2026=[
  ['2026-12-09','16:30','Crude Oil Inventories'],['2026-12-10','16:30','Natural Gas Storage'],
  ['2026-12-16','16:30','Crude Oil Inventories'],['2026-12-17','16:30','Natural Gas Storage'],
  ['2026-12-23','16:30','Crude Oil Inventories'],['2026-12-23','18:00','Natural Gas Storage'],
- ['2026-12-30','16:30','Crude Oil Inventories'],['2026-12-31','16:30','Natural Gas Storage']
+ ['2026-12-30','16:30','Crude Oil Inventories'],['2027-01-07','16:30','Natural Gas Storage']
 ];
 function scheduledEiaRows(){
  const now=Date.now();
- return EIA_SCHEDULE_2026.map(([day,time,name])=>{
+ return EIA_SCHEDULE.map(([day,time,name])=>{
   const gas=name==='Natural Gas Storage';
   const date=day+'T'+time+':00+01:00';
   const past=Date.parse(date)<=now;
