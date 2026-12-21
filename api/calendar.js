@@ -1963,10 +1963,10 @@ const OFFICIAL_UPCOMING=[
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){
  const day=String(o.date||'').slice(0,10);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))return 'scheduled';
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return 'scheduled';
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  const timeUnverified=o.releaseTimeVerified===false||String(o.timeLabel||'').toUpperCase()==='TBA'||o.approximate===true;
- const nonNumericPublication=/\\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|monetary policy accounts)\\b/i.test(String(o.event||''));
+ const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|monetary policy accounts)\b/i.test(String(o.event||''));
  const past=timeUnverified?day<today:(Number.isFinite(Date.parse(o.date))&&Date.parse(o.date)<=now.getTime());
  if(!past)return 'scheduled';
  return timeUnverified||nonNumericPublication?'awaiting-confirmation':'overdue';
