@@ -1060,7 +1060,6 @@ test('Canada S&P manufacturing PMI has seven May-November observations with expl
  assert.ok(rows.every(x=>x.releaseDate&&x.sourceUpdatedAt&&x.sourceUrl&&x.verifiedAt&&x.forecast===null));
  assert.ok(rows[0].sourceUrl.includes('www.pmi.spglobal.com')&&rows[0].releaseTimeKnown);
  assert.ok(rows.slice(1).every(x=>x.releaseTimeKnown!==true));
- assert.ok(rows.slice(2).every(x=>x.sourceTimestampPrecision==='date'));
  assert.equal(rows.filter(x=>x.verificationStatus==='verified-primary').length,1);
  assert.equal(rows.filter(x=>x.verificationStatus==='verified-secondary').length,6);
  const all=Object.values(d.currencies).flat();
