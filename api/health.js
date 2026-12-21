@@ -166,9 +166,9 @@ export default async function handler(req,res){
     overdue=overdueEvents.length;
     pastScheduledEvents=pastScheduledG10Events(d.events,checkedAt);
     awaitingConfirmationEvents=awaitingConfirmationG10Events(d.events,checkedAt);
-    if(overdue||pastScheduledEvents.length){
+    if(overdue||pastScheduledEvents.length||awaitingConfirmationEvents.length){
      ready=false;
-     reason=[overdue?overdue+' overdue releases':null,pastScheduledEvents.length?pastScheduledEvents.length+' past scheduled/pending G10 events':null].filter(Boolean).join('; ');
+     reason=[overdue?overdue+' overdue releases':null,pastScheduledEvents.length?pastScheduledEvents.length+' past scheduled/pending G10 events':null,awaitingConfirmationEvents.length?awaitingConfirmationEvents.length+' past G10 events awaiting confirmation':null].filter(Boolean).join('; ');
     }
    }
    if(name==='commodity-calendar'){
@@ -179,7 +179,11 @@ export default async function handler(req,res){
    if(name==='rates'&&d.liveCount<d.totalCount){ready=false;reason=(d.liveCount||0)+'/'+d.totalCount+' banks available';}
    if(name==='markets'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available prices without a verifiable quote timestamp';}
    if(name==='sectors'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available sector data without a verifiable quote timestamp';}
-   if(name==='news'&&(!Array.isArray(d.items)||!d.items.length||!(d.financialJuiceLive===true||(d.reutersConfigured===true&&Array.isArray(d.reuters)&&d.reuters.length>0)))){ready=false;reason='No live news provider returned items';}
+   if(name==='news'){
+    const latest=Date.parse(d.latestPublishedAt||''),age=Date.now()-latest;
+    const fresh=Number(d.freshItemCount)>0&&Number.isFinite(latest)&&age>=-5*60000&&age<=48*60*60*1000;
+    if(!fresh||!(d.financialJuiceLive===true||d.reutersLive===true)){ready=false;reason='No live news provider returned a verifiable publication within 48 hours';}
+   }
    checks.push({service:name,ready,httpStatus:status,mode:d.mode||null,reason,overdue,overdueEvents,pastScheduled:pastScheduledEvents.length,pastScheduledEvents,awaitingConfirmation:awaitingConfirmationEvents.length,awaitingConfirmationEvents,sourceUpdatedAt:d.sourceUpdatedAt||null});
   }catch(e){
    checks.push({service:name,ready:false,reason:'timeout or invalid response',error:String(e?.message||e)});

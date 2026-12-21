@@ -1,5 +1,6 @@
 const TARGET_TZ='Europe/Skopje';
 const USDA_SCHEDULE_URL='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026';
+const USDA_ERS_SCHEDULE_URL='https://usda.azureedge.us/about-usda/reports-and-data/agency-reports';
 const FF_THIS_WEEK='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 const FF_NEXT_WEEK='https://nfs.faireconomy.media/ff_calendar_nextweek.json';
 
@@ -34,6 +35,10 @@ const USDA_EVENTS=[
   ['2026-12-10','18:00','Cotton Ginnings','COTTON','MED','USDA NASS','Cotton','Multi-metric report'],
   ['2026-12-21','21:00','Chickens and Eggs','LIVESTOCK','LOW','USDA NASS','Eggs · Poultry','Monthly report'],
   ['2026-12-22','18:00','Cotton Ginnings','COTTON','MED','USDA NASS','Cotton','Multi-metric report'],
+  ['2026-12-22','20:00','Vegetables and Pulses Data','AGRI','MED','USDA ERS','Vegetables · Pulses','Monthly data release'],
+  ['2026-12-22','20:00','Fruit and Tree Nuts Data','AGRI','MED','USDA ERS','Fruit · Tree Nuts','Monthly data release'],
+  ['2026-12-23','17:00','Food Price Outlook','FOOD','MED','USDA ERS','Food Prices · Inflation','Monthly outlook'],
+
   ['2026-12-22','21:00','Milk Production','DAIRY','HIGH','USDA NASS','Milk · Dairy','Monthly report'],
   ['2026-12-23','21:00','Broiler Hatchery','LIVESTOCK','LOW','USDA NASS','Poultry','Weekly report'],
   ['2026-12-23','21:00','Cold Storage','MEAT','HIGH','USDA NASS','Beef · Pork · Poultry','Cold storage report'],
@@ -41,7 +46,13 @@ const USDA_EVENTS=[
   ['2026-12-23','21:00','Poultry Slaughter','LIVESTOCK','MED','USDA NASS','Poultry','Slaughter report'],
   ['2026-12-24','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
   ['2026-12-24','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
-  ['2026-12-24','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report']
+  ['2026-12-24','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
+  ['2026-12-28','21:00','Peanut Stocks and Processing','SOFTS','MED','USDA NASS','Peanuts','Monthly report'],
+  ['2026-12-30','21:00','Agricultural Prices','AGRI','MED','USDA NASS','Farm Prices · Livestock · Crops','Monthly price report'],
+  ['2026-12-30','21:00','Broiler Hatchery','LIVESTOCK','LOW','USDA NASS','Poultry','Weekly report'],
+  ['2026-12-30','21:00','Egg Products','LIVESTOCK','LOW','USDA NASS','Eggs','Monthly report'],
+  ['2026-12-31','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Weekly price report'],
+  ['2026-12-31','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report']
 ];
 
 
@@ -85,7 +96,7 @@ function usdaRows(){
  const now=Date.now();
  return USDA_EVENTS.map(([date,time,event,category,importance,source,markets,format])=>{
   const releaseDate=iso(date,time),past=now>=new Date(releaseDate).getTime();
-  const officialReportUrl=OFFICIAL_REPORTS[date+'|'+event],published=Boolean(officialReportUrl),sourceUrl=officialReportUrl||(!past?USDA_SCHEDULE_URL:null);
+  const officialReportUrl=OFFICIAL_REPORTS[date+'|'+event],published=Boolean(officialReportUrl),scheduleUrl=source==='USDA ERS'?USDA_ERS_SCHEDULE_URL:USDA_SCHEDULE_URL,sourceUrl=officialReportUrl||(!past?scheduleUrl:null);
   return {date:releaseDate,timeZone:TARGET_TZ,country:'COM',currency:'COM',event,category,markets,importance,source,
    sourceUrl:sourceUrl||null,verificationStatus:published?'verified-primary':past?'unverified':'official-schedule',
    lastUpdate:published?releaseDate:null,previous:'—',forecast:format,actual:'—',
@@ -174,4 +185,4 @@ function reconcileEia(providerRows){
  return out;
 }
 
-export default async function handler(req,res){res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=180');const [a,b]=await Promise.all([ff(FF_THIS_WEEK),ff(FF_NEXT_WEEK)]);const events=[...usdaRows(),...reconcileEia(energyRows([...a,...b]))].sort((x,y)=>new Date(x.date)-new Date(y.date));return res.status(200).json({mode:(a.length||b.length)?'live':'schedule-fallback',provider:'USDA NASS + USDA WASDE schedule + EIA/ForexFactory',timeZone:TARGET_TZ,events,updatedAt:new Date().toISOString(),notice:'EIA inventory releases use Previous / Forecast / Actual where available. USDA WASDE/Crop Production are multi-metric reports, so Forecast and Actual are report-level labels rather than one headline number.'});}
+export default async function handler(req,res){res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=180');const [a,b]=await Promise.all([ff(FF_THIS_WEEK),ff(FF_NEXT_WEEK)]);const events=[...usdaRows(),...reconcileEia(energyRows([...a,...b]))].sort((x,y)=>new Date(x.date)-new Date(y.date));return res.status(200).json({mode:(a.length||b.length)?'live':'schedule-fallback',provider:'USDA NASS + USDA ERS + USDA WASDE schedule + EIA/ForexFactory',timeZone:TARGET_TZ,events,updatedAt:new Date().toISOString(),notice:'EIA inventory releases use Previous / Forecast / Actual where available. USDA NASS and ERS releases are multi-metric reports or outlooks; Forecast/Format describes the report type and no single numeric Actual is fabricated.'});}

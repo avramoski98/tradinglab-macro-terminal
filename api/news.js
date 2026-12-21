@@ -13,18 +13,35 @@ function parseMacro(title,pubDate){let ccy=detectCcy(title),actual=capture(title
 function chinaOfficialPmiThresholdBreak(title=''){const s=String(title);if(!/\b(?:china|chinese)\b/i.test(s)||!/\b(?:manufacturing|non.?manufacturing|composite)\s+pmi\b/i.test(s))return false;const official=/\b(?:nbs|official)\b/i.test(s);const unlabeledComposite=/\b(?:china|chinese)\s+composite\s+pmi\b/i.test(s)&&!/\b(?:caixin|ratingdog|s&p|hsbc)\b/i.test(s);if(!official&&!unlabeledComposite)return false;const actual=capture(s,'Actual'),previous=capture(s,'Previous');let a=parseVal(actual),p=parseVal(previous);if((a==null||p==null)&&official){const natural=s.match(/\b(?:manufacturing|non.?manufacturing|composite)\s+pmi\b.{0,80}?\b(?:at|to)\s+([-+]?\d+(?:\.\d+)?)\s+(?:vs\.?|versus|from)\s+(?:(?:[a-z]+['’]s|[a-z]+)\s+)?([-+]?\d+(?:\.\d+)?)/i);if(natural){a=Number(natural[1]);p=Number(natural[2])}}return a!=null&&p!=null&&((a<50&&p>=50)||(a>=50&&p<50))}
 export function regimeHighImpact(title=''){const s=title.toLowerCase();return chinaOfficialPmiThresholdBreak(title)||/\b(emergency|intervention|unexpected rate|surprise hike|surprise cut|rate decision|declares war|missile attack|major sanctions|default|capital controls)\b/.test(s)||/\b(ballistic missiles?|missile strikes?|missile attacks?|drone attacks?|drone strikes?|airstrikes?)\b/.test(s)||/\b(attacks?|attacked|strikes?|struck|targets?|targeted|hit)\b.{0,80}\b(airports?|refiner(?:y|ies)|oil facilit(?:y|ies)|aramco|pipelines?|shipping|energy infrastructure)\b/.test(s)||/\b(?:saudi-led coalition|coalition forces)\b.{0,100}\b(?:military operation|missile launchers?|missile storage|launch platforms?)\b/.test(s)||/\b(?:attacks?|attacked|strikes?|struck|targets?|targeted|hit)\b.{0,100}\b(?:crude oil pumping stations?|pumping stations?|east-west (?:crude oil )?pipeline)\b/.test(s)||/\b(?:approv(?:e|es|ed|al)|authoriz(?:e|es|ed|ation)|votes?|voted)\b.{0,90}\b(?:deploy(?:ment)?|send(?:ing)?)\b.{0,35}\b(?:troops?|soldiers?|army units?|military units?|forces)\b/.test(s)||/\b(?:ukmto|maritime trade operations)\b.{0,120}\b(?:vessel|ship|tanker)\b.{0,80}\b(?:fire|ablaze|burning|explosion)\b/.test(s)||/\b(?:tankers?|vessels?|ships?)\b.{0,110}\b(?:hit by projectile|hit(?:ting)? (?:a )?mine|explod(?:e|es|ed|ing)|explosion|ignit(?:e|es|ed|ing)|struck by|attacked|on fire|ablaze)\b/.test(s)||/\bstrait of hormuz\b.{0,80}\b(?:stay|stays|remain|remains|keep|kept)\s+closed\b/.test(s)}
 function parseRSS(xml,limit=80){return [...String(xml).matchAll(/<item\b[\s\S]*?<\/item>/gi)].slice(0,limit).map(m=>{let b=m[0],title=tag(b,'title'),pubDate=tag(b,'pubDate'),macro=parseMacro(title,pubDate),cats=[...new Set([...tags(b,'category'),...categories(title)])],highImpact=!!macro?.highImpact||regimeHighImpact(title);return {title,link:tag(b,'link'),url:tag(b,'link'),guid:tag(b,'guid'),pubDate,time:pubDate,categories:cats,highImpact,macro}}).filter(x=>x.title)}
-async function fetchRSS(url,headers={}){let r=await fetch(url,{headers:{Accept:'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5','User-Agent':'TradingLabMacroTerminal/2.0',...headers}});if(!r.ok)throw new Error(`${r.status} ${r.statusText}`);return parseRSS(await r.text())}
+export function newsFreshness(items,now=Date.now(),maxAgeMs=48*60*60*1000){
+ const freshItems=(Array.isArray(items)?items:[]).filter(item=>{
+  const published=Date.parse(item.pubDate||item.time||'');
+  return Number.isFinite(published)&&published<=now+5*60*1000&&now-published<=maxAgeMs;
+ });
+ const latest=freshItems.reduce((max,item)=>Math.max(max,Date.parse(item.pubDate||item.time||'')),0);
+ return {freshItems,freshItemCount:freshItems.length,latestPublishedAt:latest?new Date(latest).toISOString():null};
+}
+async function fetchRSS(url,headers={}){let r=await fetch(url,{headers:{Accept:'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5','User-Agent':'TradingLabMacroTerminal/2.0',...headers}});if(!r.ok)throw new Error(String(r.status)+' '+String(r.statusText));return parseRSS(await r.text())}
 export default async function handler(req,res){
   res.setHeader('Cache-Control','s-maxage=30, stale-while-revalidate=180');
   let items=[],reuters=[],errors=[];
   try{items=await fetchRSS(FJ_RSS,{Referer:'https://www.financialjuice.com/home'})}catch(e){errors.push('FinancialJuice: '+String(e.message||e))}
-  if(!items.length){
-    if(!errors.length)errors.push('FinancialJuice: empty upstream feed');
-    res.setHeader('Cache-Control','no-store');
-    return res.status(503).json({mode:'degraded',financialJuiceLive:false,generatedAt:new Date().toISOString(),items:[],financialjuice:[],macroUpdates:[],reuters:[],reutersConfigured:!!process.env.REUTERS_RSS_URL,errors});
-  }
   const reutersUrl=process.env.REUTERS_RSS_URL,reutersToken=process.env.REUTERS_TOKEN;
-  if(reutersUrl){try{reuters=await fetchRSS(reutersUrl,reutersToken?{Authorization:`Bearer ${reutersToken}`}:{})}catch(e){errors.push('Reuters: '+String(e.message||e))}}
-  let macroUpdates=items.filter(x=>x.macro).map(x=>({...x.macro,headline:x.title,link:x.link}));
-  return res.status(200).json({mode:'live',financialJuiceLive:true,generatedAt:new Date().toISOString(),items,financialjuice:items,macroUpdates,reuters,reutersConfigured:!!reutersUrl,errors});
+  if(reutersUrl){try{reuters=await fetchRSS(reutersUrl,reutersToken?{Authorization:'Bearer '+reutersToken}:{})}catch(e){errors.push('Reuters: '+String(e.message||e))}}
+  const fjFresh=newsFreshness(items),reutersFresh=newsFreshness(reuters);
+  const freshItems=[...fjFresh.freshItems,...reutersFresh.freshItems];
+  const latest=freshItems.reduce((max,item)=>Math.max(max,Date.parse(item.pubDate||item.time||'')),0);
+  const latestPublishedAt=latest?new Date(latest).toISOString():null;
+  const financialJuiceLive=fjFresh.freshItemCount>0,reutersLive=reutersFresh.freshItemCount>0;
+  const response={generatedAt:new Date().toISOString(),latestPublishedAt,freshItemCount:freshItems.length,
+   staleItemCount:Math.max(0,items.length+reuters.length-freshItems.length),freshnessWindowHours:48,
+   financialJuiceLive,reutersLive,reutersConfigured:!!reutersUrl,
+   items:fjFresh.freshItems,financialjuice:fjFresh.freshItems,reuters:reutersFresh.freshItems,
+   macroUpdates:freshItems.filter(x=>x.macro).map(x=>({...x.macro,headline:x.title,link:x.link})),errors};
+  if(!freshItems.length){
+   errors.push('No FinancialJuice or Reuters item has a verifiable publication time within 48 hours');
+   res.setHeader('Cache-Control','no-store');
+   return res.status(503).json({...response,mode:'degraded',errors});
+  }
+  return res.status(200).json({...response,mode:'live'});
 }

@@ -2742,3 +2742,76 @@ test('Initial Jobless Claims holiday schedule links to the official DOL publicat
  assert.ok(!calendar.includes("url:'https://oui.doleta.gov/unemploy/archive.asp'"));
  assert.ok(calendar.includes("Wednesday, 23 Dec 2026 at 08:30 EST"));
 });
+
+
+test('per-currency Weekly Focus catalysts are restricted to verified releases from the last seven days',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('function recentFocusCatalysts(');
+ const end=html.indexOf('\nfunction dynamicFocus',start);
+ assert.ok(start>=0&&end>start,'recentFocusCatalysts helper exists');
+ const source=html.slice(start,end);
+ const fixedNow=Date.parse('2026-12-21T09:55:24Z');
+ const FixedDate=class extends Date{static now(){return fixedNow}};
+ const rows=[
+  {ccy:'USD',event:'old',date:'2026-12-10T09:55:00Z',verificationStatus:'verified-primary',sourceUrl:'https://example.com/old',actual:'1'},
+  {ccy:'USD',event:'recent',date:'2026-12-18T09:55:00Z',verificationStatus:'verified-secondary',sourceUrl:'https://example.com/recent',actual:'2'},
+  {ccy:'USD',event:'newer',date:'2026-12-21T08:00:00Z',verificationStatus:'verified-primary',sourceUrl:'https://example.com/newer',actual:'3'},
+  {ccy:'USD',event:'future',date:'2026-12-22T08:00:00Z',verificationStatus:'verified-primary',sourceUrl:'https://example.com/future',actual:'4'}
+ ];
+ const helper=vm.runInNewContext('(()=>{'+source+';return recentFocusCatalysts})()', {Date:FixedDate,allCatalysts:()=>rows});
+ assert.deepEqual(Array.from(helper('USD',10),x=>x.event),['newer','recent']);
+});
+
+test('news freshness requires a valid RSS publication within 48 hours and rejects future or undated items',()=>{
+ const source=fs.readFileSync('api/news.js','utf8');
+ const start=source.indexOf('export function newsFreshness(');
+ const end=source.indexOf('\nasync function fetchRSS',start);
+ assert.ok(start>=0&&end>start,'newsFreshness helper exists');
+ const fn=source.slice(start,end).replace('export function','function');
+ const helper=vm.runInNewContext('(()=>{'+fn+';return newsFreshness})()', {Date});
+ const now=Date.parse('2026-12-21T09:55:24Z');
+ const result=helper([
+  {title:'fresh',pubDate:'Mon, 21 Dec 2026 09:00:00 GMT'},
+  {title:'stale',pubDate:'Fri, 18 Dec 2026 08:00:00 GMT'},
+  {title:'future',pubDate:'Tue, 22 Dec 2026 09:00:00 GMT'},
+  {title:'undated',pubDate:''}
+ ],now);
+ assert.equal(result.freshItemCount,1);
+ assert.equal(result.latestPublishedAt,'2026-12-21T09:00:00.000Z');
+ assert.equal(result.freshItems[0].title,'fresh');
+ assert.ok(source.includes('freshnessWindowHours:48'));
+});
+
+test('health readiness fails for past G10 releases awaiting confirmation and stale news',()=>{
+ const health=fs.readFileSync('api/health.js','utf8');
+ assert.ok(health.includes('if(overdue||pastScheduledEvents.length||awaitingConfirmationEvents.length)'));
+ assert.ok(health.includes('d.freshItemCount'));
+ assert.ok(health.includes('d.latestPublishedAt'));
+ assert.ok(health.includes('age<=48*60*60*1000'));
+});
+
+test('USDA commodity calendar includes official ERS and month-end NASS releases',()=>{
+ const context={Date,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const rows=context.usdaRows();
+ const expected=[
+  ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
+  ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
+  ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
+  ['2026-12-28T21:00:00+01:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-30T21:00:00+01:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-30T21:00:00+01:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-30T21:00:00+01:00','Egg Products','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-31T21:00:00+01:00','Peanut Prices','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-31T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026']
+ ];
+ for(const [date,event,source,url] of expected){
+  const row=rows.find(x=>x.date===date&&x.event===event);
+  assert.ok(row,event+' should be present at the official release time');
+  assert.equal(row.source,source);
+  assert.equal(row.actual,'—','do not fabricate a single Actual for a multi-metric report');
+  assert.ok(['official-schedule','unverified','verified-primary'].includes(row.verificationStatus));
+  if(Date.parse(date)>Date.now())assert.equal(row.sourceUrl,url);
+ }
+});
