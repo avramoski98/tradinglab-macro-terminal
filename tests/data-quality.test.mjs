@@ -2811,3 +2811,15 @@ test('USDA commodity calendar includes official ERS and month-end NASS releases'
   if(Date.parse(date)>Date.now())assert.equal(row.sourceUrl,url);
  }
 });
+
+test('EIA Natural Gas Storage holiday schedule skips 31 Dec and resumes 7 Jan',()=>{
+ const context={Date,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const rows=context.scheduledEiaRows().filter(e=>e.event==='EIA · Natural Gas Storage');
+ assert.equal(rows.some(e=>e.date.startsWith('2026-12-31')),false,'EIA has no 31 Dec 2026 storage release');
+ const jan=rows.find(e=>e.date==='2027-01-07T16:30:00+01:00');
+ assert.ok(jan,'next weekly storage release is 7 Jan 2027 at 10:30 ET');
+ assert.equal(jan.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
+ assert.equal(jan.verificationStatus,'official-schedule');
+});
