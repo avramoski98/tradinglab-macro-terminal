@@ -3169,9 +3169,9 @@ test('21 Dec CFNAI November release is primary-verified from FRED without fabric
   assert.equal(row.previous,'0.00');
   assert.equal(row.forecast,'—');
   assert.equal(row.releaseState,'released');
-  assert.equal(row.verificationStatus,'verified-secondary');
+  assert.equal(row.verificationStatus,'verified-primary');
   assert.equal(row.releaseTimeVerified,true);
-  assert.match(row.sourceUrl,/pub2\.fxblue\.com\/calendar\/item/);
+  assert.match(row.sourceUrl,/fred\.stlouisfed\.org\/series\/CFNAI/);
   assert.match(row.source,/Federal Reserve Bank of Chicago/);
   assert.match(row.source,/07:35 CST/);
   assert.equal(out.events.filter(e=>e.currency==='USD'&&/Chicago Fed National Activity Index/.test(e.event)&&e.releaseState==='overdue').length,0);
