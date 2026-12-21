@@ -2878,6 +2878,9 @@ test('USDA commodity calendar includes official ERS and month-end NASS releases'
   ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
   ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
+  ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
   ['2026-12-28T21:00:00+01:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
   ['2026-12-30T21:00:00+01:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
   ['2026-12-30T21:00:00+01:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
@@ -2893,9 +2896,13 @@ test('USDA commodity calendar includes official ERS and month-end NASS releases'
   assert.ok(['official-schedule','unverified','verified-primary'].includes(row.verificationStatus));
   if(Date.parse(date)>Date.now())assert.equal(row.sourceUrl,url);
  }
+ for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
+  assert.equal(rows.some(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event),true,event+' is scheduled for 23 Dec per USDA NASS');
+  assert.equal(rows.some(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event),false,event+' is not scheduled on the 24 Dec federal holiday');
+ }
 });
 
-test('EIA weekly holiday schedule preserves Dec 31 and resumes Jan 6/7 standard releases',()=>{
+test('EIA holiday schedule skips Dec 31 gas storage and resumes Jan 6/7 releases',()=>{
  const context={Date,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
@@ -2903,13 +2910,14 @@ test('EIA weekly holiday schedule preserves Dec 31 and resumes Jan 6/7 standard 
  const dec31=rows.find(e=>e.event==='EIA · Natural Gas Storage'&&e.date==='2026-12-31T16:30:00+01:00');
  const jan6=rows.find(e=>e.event==='EIA · Crude Oil Inventories'&&e.date==='2027-01-06T16:30:00+01:00');
  const jan7=rows.find(e=>e.event==='EIA · Natural Gas Storage'&&e.date==='2027-01-07T16:30:00+01:00');
- assert.ok(dec31,'standard Thursday 10:30 ET gas release remains on 31 Dec');
+ assert.equal(dec31,undefined,'EIA holiday notice says no Natural Gas Storage release on 31 Dec');
  assert.ok(jan6,'standard Wednesday 10:30 ET crude release resumes 6 Jan');
  assert.ok(jan7,'standard Thursday 10:30 ET gas release resumes 7 Jan');
- assert.equal(dec31.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
+ const providerRows=context.reconcileEia([{date:'2026-12-31T16:30:00+01:00',title:'Natural Gas Storage',event:'Natural Gas Storage',actual:'—'}]);
+ assert.equal(providerRows.some(e=>String(e.date).startsWith('2026-12-31')&&/Natural Gas Storage/i.test(e.event)),false,'suppress stale provider placeholder for cancelled 31 Dec WNGSR');
  assert.equal(jan7.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
  assert.equal(jan6.sourceUrl,'https://www.eia.gov/petroleum/supply/weekly/schedule.php');
- for(const row of [dec31,jan6,jan7])assert.equal(row.verificationStatus,'official-schedule');
+ for(const row of [jan6,jan7])assert.equal(row.verificationStatus,'official-schedule');
 });
 
 
