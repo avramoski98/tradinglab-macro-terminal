@@ -1500,6 +1500,17 @@ const VERIFIED=[
   status:'verified-primary-publication',numericActualVerified:false,sourcePublishedAt:'2026-10-29',
   releaseTimeVerified:true,verifiedAt:'2026-10-29T09:44:00Z',force:true},
 
+// 21 Dec 2026 · RBA November Financial Aggregates. Official release page confirms
+// total credit +0.6% m/m versus October +0.5%. The RBA schedule confirms 11:30 AEDT.
+// Market consensus is not independently verified and is intentionally omitted.
+{day:'2026-12-21',time:'01:30',dateOverride:'2026-12-21T01:30:00+01:00',ccy:'AUD',
+ match:/^(?:Private Sector Credit(?: m\/m)?|Total Credit(?: m\/m)?|Financial Aggregates.*Total Credit)(?: ·.*)?$/i,
+ event:'Private Sector Credit m/m · Nov 2026',actual:'0.6%',previous:'0.5%',forecast:'—',importance:'MED',
+ label:'RELEASED · RBA TOTAL CREDIT +0.6% M/M',
+ source:'Reserve Bank of Australia · Financial Aggregates November 2026, released 21 Dec 2026 11:30 AEDT. Total credit rose 0.6% m/m in November after 0.5% in October. Market consensus not independently verified.',
+ url:'https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1126.html',status:'verified-primary',
+ sourcePublishedAt:'2026-12-21',releaseTimeVerified:true,verifiedAt:'2026-12-21T04:04:05Z',force:true},
+
 ];
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
@@ -1690,6 +1701,7 @@ const OFFICIAL_UPCOMING=[
   url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261009/dq261009a-eng.pdf'},
  // 6 Nov 08:30 EST = 14:30 CET.
  {date:'2026-11-06T14:30:00+01:00',ccy:'USD',event:'US Employment Situation / Nonfarm Payrolls · Oct',match:/Employment Situation|Nonfarm Payrolls|Non-Farm Employment Change|Non-Farm Payrolls/i,importance:'EXTREME',source:'U.S. Bureau of Labor Statistics · official employment release schedule, 6 Nov 08:30 EST',url:'https://www.bls.gov/schedule/news_release/empsit.htm'},
+{date:'2026-12-21T16:00:00+01:00',ccy:'EUR',event:'Euro Area Flash Consumer Confidence · Dec 2026',match:/^(?:Euro Area )?(?:Flash )?Consumer Confidence(?: ·.*)?$/i,importance:'MED',source:'European Commission DG ECFIN · Flash Consumer Confidence publication schedule, 21 Dec 2026 16:00 CET',url:'https://ec.europa.eu/economy_finance/db_indicators/surveys/documents/calendar/Publication%20dates%202026.pdf',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-22T01:30:00+01:00',ccy:'AUD',event:'RBA Monetary Policy Meeting Minutes',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Reserve Bank of Australia',url:'https://www.rba.gov.au/monetary-policy/rba-board-minutes/2026/',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'Final GDP q/q',match:/^Final GDP q\/q$/i,importance:'HIGH',source:'Office for National Statistics',url:'https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/gdpquarterlynationalaccountsuk/julytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Final GDP q/q',match:/^Final GDP q\/q$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis',url:'https://www.bea.gov/news/schedule',fullScheduleOnly:true,releaseTimeVerified:true},
@@ -1698,7 +1710,7 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-23T19:30:00+01:00',ccy:'CAD',event:'Summary of Deliberations',match:/^Summary of Deliberations$/i,importance:'HIGH',source:'Bank of Canada',url:'https://www.bankofcanada.ca/press/upcoming-events/',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Tokyo Core CPI y/y',match:/^Tokyo Core CPI y\/y$/i,importance:'HIGH',source:'Statistics Bureau of Japan',url:'https://www.stat.go.jp/english/data/cpi/1582.htm',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-24T00:00:00+01:00',ccy:'JPY',event:'BOJ Gov Ueda Speaks',match:/^BOJ Gov Ueda Speaks$/i,importance:'HIGH',source:'Bank of Japan',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-25T00:00:00+01:00',ccy:'JPY',event:'Monetary Policy Meeting Minutes',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Bank of Japan',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-23T00:50:00+01:00',ccy:'JPY',event:'Monetary Policy Meeting Minutes',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Bank of Japan · Release Schedule, 23 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 export function applyVerifiedReleaseOverlay(payload,options={}){
