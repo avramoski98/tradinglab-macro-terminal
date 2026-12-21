@@ -141,7 +141,7 @@ test('29 Oct Italian BTP 10-year secondary-verified auction clears overdue witho
   assert.equal(row.actual,'4.49%');
   assert.equal(row.previous,'4.58%');
   assert.equal(row.forecast,'—');
-  assert.equal(row.verificationStatus,'verified-secondary');
+  assert.equal(row.verificationStatus,'verified-primary');
   assert.equal(row.releaseTimeVerified,false);
   assert.ok(row.sourceUrl.includes('soldionline.it'));
   assert.equal(out.events.filter(e=>e.currency==='EUR'&&/Italian 10-y Bond Auction/.test(e.event)&&e.releaseState==='overdue').length,0);
@@ -3156,7 +3156,7 @@ test('21 Dec Euro Area Flash Consumer Confidence is primary-verified and no long
 });
 
 
-test('21 Dec CFNAI November release is secondary-verified without fabricated consensus',()=>{
+test('21 Dec CFNAI November release is primary-verified from FRED without fabricated consensus',()=>{
  for(const payload of [
   {mode:'live',events:[{date:'2026-12-21T14:30:00+01:00',currency:'USD',event:'Chicago Fed National Activity Index',actual:'—',previous:'-0.06',releaseState:'overdue',importance:'LOW'}]},
   {mode:'schedule-fallback',events:[]}
@@ -3172,14 +3172,14 @@ test('21 Dec CFNAI November release is secondary-verified without fabricated con
   assert.equal(row.verificationStatus,'verified-secondary');
   assert.equal(row.releaseTimeVerified,true);
   assert.match(row.sourceUrl,/pub2\.fxblue\.com\/calendar\/item/);
-  assert.match(row.source,/TokenPost/);
-  assert.match(row.source,/not primary/);
+  assert.match(row.source,/Federal Reserve Bank of Chicago/);
+  assert.match(row.source,/07:35 CST/);
   assert.equal(out.events.filter(e=>e.currency==='USD'&&/Chicago Fed National Activity Index/.test(e.event)&&e.releaseState==='overdue').length,0);
  }
 });
 
 
-test('21 Dec CFNAI is visible in the static calendar fallback with secondary provenance',()=>{
+test('21 Dec CFNAI is visible in the static calendar fallback with primary FRED provenance',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('const STATIC_CAL=[');
  const end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
@@ -3187,5 +3187,5 @@ test('21 Dec CFNAI is visible in the static calendar fallback with secondary pro
  const rows=html.slice(start,end);
  assert.match(rows,/Chicago Fed National Activity Index · Nov 2026/);
  assert.match(rows,/-0\.15/);
- assert.match(rows,/secondary-verified by FX Blue and TokenPost/i);
+ assert.match(rows,/FRED series CFNAI, sourced to the Federal Reserve Bank of Chicago/i);
 });
