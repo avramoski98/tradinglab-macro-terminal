@@ -2022,6 +2022,22 @@ const OFFICIAL_UPCOMING=[
 // Keep this high-impact policy communication in the calendar even if the provider feed omits it.
 {date:'2026-12-22T09:30:00+01:00',ccy:'SEK',event:'Riksbank Minutes · 15 Dec 2026 Monetary Policy Meeting',match:/Riksbank.*Minutes|Minutes of the (?:Monetary Policy|Executive Board).*Meeting/i,importance:'HIGH',source:'Sveriges Riksbank · official calendar confirms publication of the 15 Dec meeting minutes on 22 Dec 2026 at 09:30 CET',url:'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2026/2026-12-22/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 
+
+// 21 DEC 2026 · CHICAGO FED NATIONAL ACTIVITY INDEX · SECONDARY-VERIFIED ACTUAL.
+// Chicago Fed calendar confirms the release date/time. FX Blue and TokenPost
+// independently report November -0.15 and October revised to 0.00 from -0.06.
+// Chicago Fed current-data and FRED series pages had not yet published November
+// at verification time, so this is deliberately secondary, not primary.
+{day:'2026-12-21',time:'14:30',dateOverride:'2026-12-21T14:30:00+01:00',ccy:'USD',
+ match:/^(?:Chicago Fed )?National Activity Index(?: ·.*)?$/i,
+ event:'Chicago Fed National Activity Index · Nov 2026',
+ actual:'-0.15',previous:'0.00',forecast:'—',importance:'LOW',
+ label:'RELEASED · CFNAI -0.15 · SECONDARY VERIFIED',
+ source:'Chicago Fed official release calendar confirms the November CFNAI release on 21 Dec 2026 at 08:30 ET. FX Blue reports Actual -0.15 and Previous -0.06 revised to 0.00; TokenPost independently reports -0.15 and the October revision to 0.00. Chicago Fed current-data and FRED series pages had not yet published the November value at verification time, so this remains secondary-verified, not primary.',
+ url:'https://pub2.fxblue.com/calendar/item/Chicago_Fed_National_Activity_Index_US',
+ status:'verified-secondary',numericActualVerified:true,
+ releaseTimeVerified:true,verifiedAt:'2026-12-21T17:36:16Z',force:true},
+
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){
