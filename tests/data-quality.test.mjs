@@ -8,7 +8,7 @@ import {pastScheduledG10Events} from '../api/health.js';
 test('NZD and CAD official labour release dates remain in fallback and dedupe in LIVE',()=>{
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const expected=[
-  ['NZD','2026-11-03T22:45:00+01:00',/NZ Employment Change q\\/q/,'-0.1%','—'],
+  ['NZD','2026-11-03T22:45:00+01:00',/NZ Employment Change q\/q/,'-0.1%','—'],
   ['NZD','2026-11-03T22:45:00+01:00',/NZ Unemployment Rate/,'5.7%','5.6%'],
   ['CAD','2026-11-06T14:30:00+01:00',/Canada Employment Change/,'0.0% m/m','—'],
   ['CAD','2026-11-06T14:30:00+01:00',/Canada Unemployment Rate/,'6.7%','6.5%']
