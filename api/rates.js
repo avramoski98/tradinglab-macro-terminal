@@ -92,6 +92,11 @@ function parseCurrent(section,fallback){
   return m?m[1]:fallback;
 }
 
+function currentPolicyRate(bank,now=new Date()){
+  if(bank.id==='ECB'&&now.getTime()>=Date.parse('2026-12-23T00:00:00+01:00'))return '2.75%';
+  return bank.current;
+}
+
 async function fetchBankFromRoot(bank,index,rootText,rootError){
   const checkedAt=new Date().toISOString();
   try{
@@ -104,7 +109,7 @@ async function fetchBankFromRoot(bank,index,rootText,rootError){
     return {
       ...bank,
       nextMeeting:parseMeeting(section,bank.nextMeeting),
-      current:bank.id==='FED'?bank.current:parseCurrent(section,bank.current),
+      current:bank.id==='FED'?currentPolicyRate(bank):parseCurrent(section,currentPolicyRate(bank)),
       probabilities,
       live:true,
       stale:false,
@@ -114,8 +119,9 @@ async function fetchBankFromRoot(bank,index,rootText,rootError){
     };
   }catch(e){
     return {
-      ...bank,
-      probabilities:null,
+       ...bank,
+       current:currentPolicyRate(bank),
+       probabilities:null,
       live:false,
       stale:true,
       checkedAt,
