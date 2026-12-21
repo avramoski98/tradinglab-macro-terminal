@@ -43,7 +43,7 @@ async function readVerifiedArchive(checkedAt){
   return {currency,series,complete:series.filter(s=>s.coverageComplete).length,total:series.length};
  });
  const all=currencies.flatMap(c=>c.series);
- return {mode:'verified-static-archive',checkedAt,archiveCheckedAt:archive.audit?.checkedAt||null,complete:all.filter(s=>s.coverageComplete).length,total:all.length,incomplete:all.filter(s=>!s.coverageComplete).map(s=>({currency:currencies.find(c=>c.series.includes(s))?.currency,category:s.category,name:s.name,primaryVerified:s.primaryVerified,required:s.required,lastUpdate:s.lastUpdate})),currencies,notice:'Primary-only static archive audit, independent of Trading Economics. Source timestamps are publication/revision dates, not proof of a live provider. Freshness is based on 45-day monthly / 120-day quarterly thresholds.'};
+ return {mode:'verified-static-archive',checkedAt,archiveCheckedAt:archive.audit?.checkedAt||null,complete:all.filter(s=>s.coverageComplete).length,total:all.length,fresh:all.filter(s=>s.freshness==='FRESH').length,stale:all.filter(s=>s.freshness==='STALE').length,noPrimaryLastUpdate:all.filter(s=>s.freshness==='NO_PRIMARY_LAST_UPDATE').length,futureDateErrors:all.filter(s=>s.freshness==='FUTURE_DATE_ERROR').length,incomplete:all.filter(s=>!s.coverageComplete).map(s=>({currency:currencies.find(c=>c.series.includes(s))?.currency,category:s.category,name:s.name,primaryVerified:s.primaryVerified,required:s.required,lastUpdate:s.lastUpdate})),currencies,notice:'Primary-only static archive audit, independent of Trading Economics. Source timestamps are publication/revision dates, not proof of a live provider. Freshness is based on 45-day monthly / 120-day quarterly thresholds.'};
 }
 
 export default async function handler(req,res){

@@ -57,7 +57,15 @@ const OFFICIAL_REPORTS={
  '2026-10-19|Crop Progress':'https://esmis.nal.usda.gov/publication/crop-progress/2026-10-19',
  '2026-10-22|Cotton Ginnings':'https://esmis.nal.usda.gov/publication/cotton-ginnings',
  '2026-10-26|Crop Progress':'https://esmis.nal.usda.gov/sites/default/release-files/796124/prog4326.txt',
- '2026-11-02|Crop Progress':'https://esmis.nal.usda.gov/sites/default/release-files/796135/prog4426.txt'
+ '2026-11-02|Crop Progress':'https://esmis.nal.usda.gov/sites/default/release-files/796135/prog4426.txt',
+ '2026-11-09|Crop Progress':'https://esmis.nal.usda.gov/publication/crop-progress',
+ '2026-11-10|WASDE':'https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report',
+ '2026-11-10|Crop Production':'https://esmis.nal.usda.gov/publication/crop-production',
+ '2026-11-10|Cotton Ginnings':'https://esmis.nal.usda.gov/publication/cotton-ginnings',
+ '2026-11-23|Cotton Ginnings':'https://esmis.nal.usda.gov/publication/cotton-ginnings',
+ '2026-12-10|WASDE':'https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report',
+ '2026-12-10|Crop Production':'https://esmis.nal.usda.gov/publication/crop-production',
+ '2026-12-10|Cotton Ginnings':'https://esmis.nal.usda.gov/publication/cotton-ginnings'
 };
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
@@ -85,7 +93,9 @@ const VERIFIED_EIA=[
  {date:'2026-10-21T16:30:00+02:00',event:'Crude Oil Inventories',actual:'-3.060M',forecast:'-0.100M',previous:'-8.557M',category:'ENERGY · OIL',markets:'WTI · Brent · Products',sourceUrl:'https://www.eia.gov/petroleum/supply/weekly/',note:'Actual corroborated by official EIA weekly report; consensus from secondary economic calendar.'},
  {date:'2026-10-22T16:30:00+02:00',event:'Natural Gas Storage',actual:'+77B',forecast:'—',previous:'+67B',category:'ENERGY · GAS',markets:'Natural Gas',sourceUrl:'https://www.eia.gov/naturalgas/storage/',note:'Official EIA report: +77 Bcf net injection for week ending 16 Oct. No verified single-source market consensus.'},
  {date:'2026-10-07T16:30:00+02:00',event:'Crude Oil Inventories',actual:'-3.186M',forecast:'1.900M',previous:'0.922M',category:'ENERGY · OIL',markets:'WTI · Brent · Products',sourceUrl:'https://www.investing.com/economic-calendar/eia-crude-oil-inventories-75'},
- {date:'2026-10-08T16:30:00+02:00',event:'Natural Gas Storage',actual:'85B',forecast:'79B',previous:'64B',category:'ENERGY · GAS',markets:'Natural Gas',sourceUrl:'https://www.forexfactory.com/calendar/26-us-natural-gas-storage'}
+ {date:'2026-10-08T16:30:00+02:00',event:'Natural Gas Storage',actual:'85B',forecast:'79B',previous:'64B',category:'ENERGY · GAS',markets:'Natural Gas',sourceUrl:'https://www.forexfactory.com/calendar/26-us-natural-gas-storage'},
+ {date:'2026-12-16T16:30:00+01:00',event:'Crude Oil Inventories',actual:'-2.1M',forecast:'—',previous:'—',category:'ENERGY · OIL',markets:'WTI · Brent · Products',source:'U.S. Energy Information Administration · Weekly Petroleum Status Report',sourceUrl:'https://www.eia.gov/petroleum/supply/weekly/archive/2026/2026_12_16/wpsr_2026_12_16.php',verificationStatus:'verified-primary',sourceUpdatedAt:'2026-12-16T15:30:00Z',note:'Official EIA WPSR for the week ending 11 Dec, released 16 Dec: commercial crude inventories decreased 2.1 million barrels to 422.5 million barrels. No consensus added.'},
+ {date:'2026-12-17T16:30:00+01:00',event:'Natural Gas Storage',actual:'-55B',forecast:'—',previous:'—',category:'ENERGY · GAS',markets:'Natural Gas',source:'U.S. Energy Information Administration · Weekly Natural Gas Storage Report',sourceUrl:'https://ir.eia.gov/ngs/ngs.html',verificationStatus:'verified-primary',sourceUpdatedAt:'2026-12-17T15:30:00Z',note:'Official EIA report for the week ending 11 Dec, released 17 Dec: working gas inventories decreased 55 Bcf to 3,756 Bcf. No consensus added.'}
 ];
 function knownEiaRows(){return VERIFIED_EIA.map(x=>({...x,country:'COM',currency:'COM',event:'EIA · '+x.event,importance:'HIGH',source:x.source||'EIA figures via published secondary calendar',verificationStatus:x.verificationStatus||'verified-secondary',sourceUpdatedAt:x.sourceUpdatedAt||null,forecastVerificationStatus:'provider-unverified',label:surprise(x.event,x.actual,x.forecast),releaseState:'released',impact:'Inventory surprise',note:x.note||'Reported EIA Actual and secondary-source forecast; official EIA report should be cross-checked.'}));}
 // EIA official weekly release rules (Eastern time), with published 2026 holiday exceptions.
