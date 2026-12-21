@@ -140,6 +140,7 @@ const USDA_EVENTS=[
 /* Official USDA publication links. A report being published does not mean
  * there is one numeric Actual for its multi-metric statistics. */
 const OFFICIAL_REPORTS={
+ '2026-12-21|Chickens and Eggs':'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt',
  '2026-09-11|WASDE':'https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report',
  '2026-09-11|Crop Production':'https://www.nass.usda.gov/Newsroom/Executive_Briefings/index.php',
  '2026-09-11|Cotton Ginnings':'https://esmis.nal.usda.gov/publication/cotton-ginnings',
@@ -249,7 +250,7 @@ const OFFICIAL_REPORTS={
  '2026-11-30|Agricultural Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6657',
  '2026-11-30|Egg Products':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6658',
  '2026-11-30|Crop Progress':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6659',
- // 21 DEC 2026 · CHICKENS AND EGGS remains unverified until ESMIS lists the report as published.
+ // 21 DEC 2026 · CHICKENS AND EGGS official NASS TXT publication confirmed in ESMIS.
 };
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
@@ -265,7 +266,7 @@ function usdaRows(){
    lastUpdate:published?releaseDate:null,previous:'—',forecast:format,actual:'—',
    label:published?'PUBLISHED':past?'UNVERIFIED':'PENDING',
    releaseState:published?'released':past?'overdue':'scheduled',impact:'Report-driven',
-   note:published?'Official USDA publication verified. Multi-metric report; no single numeric Actual.':'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
+   note:published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
 async function ff(url){try{const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'TradingLabMacroTerminal/5.1'},cache:'no-store'});if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}
