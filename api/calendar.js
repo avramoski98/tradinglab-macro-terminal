@@ -1801,12 +1801,12 @@ const VERIFIED=[
 // the previous October update was +1.9% versus October 2025. This composite uses eight
 // monthly indicators and is not a GDP growth estimate. Exact release time is not stated;
 // most Stats NZ releases are 10:45am NZDT, so keep the displayed time TBA.
-{day:'2026-12-20',time:'TBA',dateOverride:'2026-12-20T22:45:00+01:00',ccy:'NZD',
+{day:'2026-12-21',time:'TBA',dateOverride:'2026-12-21T00:00:00+13:00',ccy:'NZD',
  match:/^New Zealand Activity Index(?: ·.*)?$/i,
  event:'New Zealand Activity Index · Nov 2026',
  actual:'+1.7% y/y',previous:'+1.9% y/y',forecast:'—',importance:'MED',
  label:'RELEASED · NZAC +1.7% y/y · PRIMARY VERIFIED',
- source:'Stats NZ New Zealand Activity Index update dated 21 Dec 2026: annual index activity increased 1.7% compared with November 2025; the prior October update reported +1.9% versus October 2025. NZAC combines eight monthly indicators and is not a GDP growth estimate. Stats NZ says most releases are published at 10:45am; the exact time for this update is not stated, so TradingLab displays TBA.',
+ source:'Stats NZ New Zealand Activity Index update dated 21 Dec 2026: annual index activity increased 1.7% compared with November 2025; the prior October update reported +1.9% versus October 2025. NZAC combines eight monthly indicators and is not a GDP growth estimate. Stats NZ says most releases are published at 10:45am; the exact time for this update is not stated, so TradingLab displays TBA and retains the source publication date.',
  url:'https://www.stats.govt.nz/indicators/new-zealand-activity-index/',
  status:'verified-primary',numericActualVerified:true,
  releaseTimeVerified:false,timeLabel:'TBA',sourcePublishedAt:'2026-12-21',verifiedAt:'2026-12-21T23:36:16Z',force:true},
