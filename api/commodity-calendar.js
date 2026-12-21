@@ -249,6 +249,10 @@ const OFFICIAL_REPORTS={
  '2026-11-30|Agricultural Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6657',
  '2026-11-30|Egg Products':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6658',
  '2026-11-30|Crop Progress':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6659',
+ // 21 DEC 2026 · CHICKENS AND EGGS · OFFICIAL NASS PUBLICATION.
+ // The report was released at 3:00 pm ET; this is a multi-metric report,
+ // so mark publication verified without inventing one numeric Actual.
+ '2026-12-21|Chickens and Eggs':'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt',
 };
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
