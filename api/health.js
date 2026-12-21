@@ -154,7 +154,7 @@ async function readVerifiedArchive(checkedAt){
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  const checkedAt=new Date().toISOString(),configured=!!process.env.TRADING_ECONOMICS_KEY;
- if(req.query?.deep!=='1')return res.status(200).json({ok:true,service:'tradinglab-macro-terminal',checkedAt,version:'data-quality-v3',economicProviderConfigured:configured,dataReady:null,notice:'Liveness only; use deep=1 for provider and history checks.'});
+ if(req.query?.deep!=='1')return res.status(200).json({ok:true,service:'tradinglab-macro-terminal',checkedAt,version:'data-quality-v6',economicProviderConfigured:configured,dataReady:null,notice:'Liveness only; use deep=1 for provider and history checks.'});
  const names=['calendar','rates','economic','markets','news','sectors','commodity-calendar'];
  const checks=[];
  for(const name of names){
