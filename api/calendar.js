@@ -2,6 +2,28 @@
 // Source-confirmed releases, added without inventing market consensus.
 const VERIFIED_AT='2026-10-30T07:00:03.000Z';
 const VERIFIED=[
+// 18 DEC 2026 · CBI INDUSTRIAL TRENDS · OFFICIAL CBI PUBLICATION.
+{day:'2026-12-18',time:'11:00',dateOverride:'2026-12-18T12:00:00+01:00',ccy:'GBP',
+ match:/^(?:CBI Industrial Trends Orders|CBI Monthly Industrial Trends Survey)$/i,
+ event:'CBI Industrial Trends Orders · Dec 2026',
+ actual:'-15',previous:'-12',forecast:'—',importance:'MED',
+ label:'RELEASED · CBI PRIMARY · DEC 2026',
+ source:'CBI official Industrial Trends Survey published 18 Dec 2026 reports total order books balance -15, from -12 in November. No consensus is asserted.',
+ url:'https://www.cbi.org.uk/media-centre/articles/manufacturing-output-stabilises-as-selling-price-pressures-strengthen-cbi-industrial-trends-survey/',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-18T11:00:00Z',releaseTimeVerified:true,
+ verifiedAt:'2026-12-21T13:40:00Z',force:true},
+// 21 DEC 2026 · CBI DISTRIBUTIVE TRADES · FINANCIALJUICE SECONDARY ACTUAL.
+{day:'2026-12-21',time:'11:00',dateOverride:'2026-12-21T12:00:00+01:00',ccy:'GBP',
+ match:/^(?:CBI Realized Sales|CBI Distributive Trades(?: Survey)?)$/i,
+ event:'CBI Distributive Trades Survey · Dec 2026',
+ actual:'-16',previous:'9',forecast:'—',importance:'MED',
+ label:'RELEASED · FINANCIALJUICE SECONDARY · DEC 2026',
+ source:'FinancialJuice RSS published 21 Dec 2026 11:00:17 GMT reports CBI Distributive Trades Actual -16 and Previous 9. CBI public schedule confirms the release date; detailed survey data are not publicly exposed on the CBI page.',
+ url:'https://www.financialjuice.com/News/9903040/UK-CBI-Distributive-Trades-Actual--16-Forecast---Previous-9.aspx?xy=rss',
+ status:'verified-secondary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-21T11:00:17Z',releaseTimeVerified:true,
+ verifiedAt:'2026-12-21T13:40:00Z',force:true},
 // 21 DEC 2026 · DEUTSCHE BUNDESBANK DECEMBER MONTHLY REPORT · PRIMARY PUBLICATION VERIFIED.
  // Official Bundesbank calendar and publication page confirm release at 12:00 CET.
  // This is a qualitative report; no single numeric Actual or market consensus is fabricated.
