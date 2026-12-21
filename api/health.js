@@ -69,6 +69,24 @@ export function awaitingConfirmationG10Events(events,checkedAt){
   return timeUnverified?day<today:(Number.isFinite(Date.parse(e.date))&&Date.parse(e.date)<now);
  }).map(e=>({date:e.date,currency:e.currency||e.ccy,event:e.event,releaseState:e.releaseState||e.status||null,label:e.label||null,source:e.source||null,verificationStatus:e.verificationStatus||null}));
 }
+function periodKey(row){
+ const ref=String(row.reference||'');
+ if(/^\\d{4}-Q[1-4]$/.test(ref))return ref;
+ return String(row.referenceDate||ref).slice(0,7);
+}
+function periodMonthIndex(period){
+ const q=String(period||'').match(/^(\\d{4})-Q([1-4])$/);
+ if(q)return Number(q[1])*12+Number(q[2])*3;
+ const m=String(period||'').match(/^(\\d{4})-(\\d{2})/);
+ return m?Number(m[1])*12+Number(m[2]):NaN;
+}
+function freshnessFromDate(date,quarterly,now){
+ if(!date)return 'NO_VERIFIED_LAST_UPDATE';
+ const ageDays=(now-Date.parse(date))/86400000;
+ if(!Number.isFinite(ageDays)||ageDays<0)return ageDays<0?'FUTURE_DATE_ERROR':'NO_VERIFIED_LAST_UPDATE';
+ const fresh=quarterly?110:45,watch=quarterly?155:75;
+ return ageDays<=fresh?'FRESH':ageDays<=watch?'WATCH':'STALE';
+}
 function auditSeries(events,currency,checkedAt){
  const now=Date.parse(checkedAt);
  const start=new Date(checkedAt);
@@ -85,25 +103,48 @@ function auditSeries(events,currency,checkedAt){
  }
  return [...groups].map(([key,rows])=>{
   const [category,...parts]=key.split('|'),name=parts.join('|');
-  const quarterly=/q\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
+  const quarterly=/q\\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
   const frequency=quarterly?'quarterly':'monthly',required=quarterly?2:6;
   const visible=rows.filter(row=>{
    const date=Date.parse(row.releaseDate||row.referenceDate||'');
    return Number.isFinite(date)&&date>=+start&&date<=now&&row.actual!==null&&row.actual!==undefined&&Number.isFinite(Number(row.actual));
   });
-  const verified=visible.filter(row=>row.verificationStatus==='verified-primary'&&row.sourceUrl&&row.releaseDate&&row.sourceUpdatedAt&&row.referenceDate&&Number.isFinite(Number(row.actual)));
-  const periods=[...new Set(verified.map(row=>String(row.reference||row.referenceDate||'').slice(0,7)).filter(Boolean))].sort();
-  const sourceTimes=verified.map(row=>Date.parse(row.sourceUpdatedAt||'')).filter(Number.isFinite);
-  const lastUpdate=sourceTimes.length?new Date(Math.max(...sourceTimes)).toISOString():null;
-  const ageDays=lastUpdate?(now-Date.parse(lastUpdate))/86400000:null;
-  const freshness=ageDays===null?'NO_PRIMARY_LAST_UPDATE':ageDays<0?'FUTURE_DATE_ERROR':ageDays>(quarterly?120:50)?'STALE':'FRESH';
-  return {category,name,frequency,visibleObservations:visible.length,primaryVerified:periods.length,secondaryVerified:visible.filter(row=>row.verificationStatus==='verified-secondary').length,required,coverageComplete:periods.length>=required,periods,lastUpdate,ageDays:ageDays===null?null:Number(ageDays.toFixed(1)),freshness};
+  const hasProvenance=row=>['verified-primary','verified-secondary'].includes(row.verificationStatus)&&row.sourceUrl&&row.releaseDate&&row.sourceUpdatedAt&&row.referenceDate&&Number.isFinite(Number(row.actual));
+  const verified=visible.filter(hasProvenance);
+  const primary=verified.filter(row=>row.verificationStatus==='verified-primary');
+  const secondary=verified.filter(row=>row.verificationStatus==='verified-secondary');
+  const distinct=items=>[...new Set(items.map(row=>periodKey(row)).filter(Boolean))].sort();
+  const periods=distinct(verified),primaryPeriods=distinct(primary),secondaryPeriods=distinct(secondary);
+  const spanFor=ps=>ps.length>1?periodMonthIndex(ps[ps.length-1])-periodMonthIndex(ps[0]):0;
+  const spanMonths=spanFor(periods),primarySpanMonths=spanFor(primaryPeriods);
+  const latestPeriodIndex=periods.length?periodMonthIndex(periods[periods.length-1]):null;
+  const nowMonth=new Date(checkedAt).getUTCFullYear()*12+new Date(checkedAt).getUTCMonth()+1;
+  const recent=latestPeriodIndex!==null&&nowMonth-latestPeriodIndex<=(quarterly?6:3);
+  const coverageComplete=periods.length>=required&&spanMonths>=(quarterly?3:5)&&recent;
+  const primaryCoverageComplete=primaryPeriods.length>=required&&primarySpanMonths>=(quarterly?3:5);
+  const latestOf=items=>{
+   const sorted=items.map(row=>({row,time:Date.parse(row.sourceUpdatedAt||'')})).filter(x=>Number.isFinite(x.time)).sort((a,b)=>a.time-b.time);
+   return sorted.length?{date:new Date(sorted[sorted.length-1].time).toISOString(),tier:sorted[sorted.length-1].row.verificationStatus}:null;
+  };
+  const latest=latestOf(verified),primaryLatest=latestOf(primary),secondaryLatest=latestOf(secondary);
+  const ageDays=latest?(now-Date.parse(latest.date))/86400000:null;
+  const freshness=latest?freshnessFromDate(latest.date,quarterly,now):'NO_VERIFIED_LAST_UPDATE';
+  const primaryFreshness=primaryLatest?freshnessFromDate(primaryLatest.date,quarterly,now):'NO_PRIMARY_LAST_UPDATE';
+  return {
+   category,name,frequency,visibleObservations:visible.length,
+   verifiedObservations:periods.length,primaryVerified:primaryPeriods.length,secondaryVerified:secondaryPeriods.length,
+   required,spanMonths,coverageComplete,primaryCoverageComplete,
+   periods,primaryPeriods,secondaryPeriods,
+   lastUpdate:latest?.date||null,lastUpdateTier:latest?.tier||null,
+   primaryLastUpdate:primaryLatest?.date||null,primaryFreshness,
+   secondaryLastUpdate:secondaryLatest?.date||null,
+   ageDays:ageDays===null?null:Number(ageDays.toFixed(1)),freshness
+  };
  }).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
 }
 
 async function readVerifiedArchive(checkedAt){
- // Read the same versioned archive bundled with this deployment. Do not self-fetch
- // the protected Vercel alias: SSO protection blocks unauthenticated server-to-server probes.
+ // Read the same versioned archive bundled with this deployment.
  const archive=economicArchive;
  const start=new Date(checkedAt);
  start.setUTCMonth(start.getUTCMonth()-6);
@@ -118,22 +159,7 @@ async function readVerifiedArchive(checkedAt){
    if(!groups.has(key))groups.set(key,[]);
    groups.get(key).push(row);
   }
-  const series=[...groups].map(([key,rows])=>{
-   const [category,...parts]=key.split('|'),name=parts.join('|');
-   const quarterly=/q\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
-   const frequency=quarterly?'quarterly':'monthly',required=quarterly?2:6;
-   const visible=rows.filter(row=>{
-    const date=Date.parse(row.releaseDate||row.referenceDate||'');
-    return Number.isFinite(date)&&date>=+start&&date<=Date.parse(checkedAt)&&row.actual!==null&&row.actual!==undefined&&Number.isFinite(Number(row.actual));
-   });
-   const verified=visible.filter(row=>row.verificationStatus==='verified-primary'&&row.releaseDate&&row.sourceUrl&&row.sourceUpdatedAt&&row.referenceDate&&Number.isFinite(Number(row.actual)));
-   const periods=[...new Set(verified.map(row=>String(row.reference||row.referenceDate||'').slice(0,7)).filter(Boolean))].sort();
-   const sourceTimes=verified.map(row=>Date.parse(row.sourceUpdatedAt||'')).filter(Number.isFinite);
-   const lastUpdate=sourceTimes.length?new Date(Math.max(...sourceTimes)).toISOString():null;
-   const ageDays=lastUpdate?(Date.parse(checkedAt)-Date.parse(lastUpdate))/86400000:null;
-   const freshness=ageDays===null?'NO_PRIMARY_LAST_UPDATE':ageDays<0?'FUTURE_DATE_ERROR':ageDays>(quarterly?120:50)?'STALE':'FRESH';
-   return {category,name,frequency,visibleObservations:visible.length,primaryVerified:periods.length,secondaryVerified:visible.filter(row=>row.verificationStatus==='verified-secondary').length,required,coverageComplete:periods.length>=required,periods,lastUpdate,ageDays:ageDays===null?null:Number(ageDays.toFixed(1)),freshness};
-  }).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
+  const series=auditSeries([...groups.values()].flat(),currency,checkedAt);
   return {currency,series,complete:series.filter(s=>s.coverageComplete).length,total:series.length};
  });
  const all=currencies.flatMap(c=>c.series);
@@ -142,19 +168,23 @@ async function readVerifiedArchive(checkedAt){
   windowStart:start.toISOString(),windowMonths:6,
   complete:all.filter(s=>s.coverageComplete).length,total:all.length,
   fresh:all.filter(s=>s.freshness==='FRESH').length,
+  watch:all.filter(s=>s.freshness==='WATCH').length,
   stale:all.filter(s=>s.freshness==='STALE').length,
-  noPrimaryLastUpdate:all.filter(s=>s.freshness==='NO_PRIMARY_LAST_UPDATE').length,
+  noVerifiedLastUpdate:all.filter(s=>s.freshness==='NO_VERIFIED_LAST_UPDATE').length,
+  noPrimaryLastUpdate:all.filter(s=>s.primaryVerified===0).length,
+  primaryStale:all.filter(s=>s.primaryFreshness==='STALE').length,
   futureDateErrors:all.filter(s=>s.freshness==='FUTURE_DATE_ERROR').length,
-  incomplete:all.filter(s=>!s.coverageComplete).map(s=>({currency:currencies.find(c=>c.series.includes(s))?.currency,category:s.category,name:s.name,primaryVerified:s.primaryVerified,required:s.required,lastUpdate:s.lastUpdate,freshness:s.freshness})),
+  incomplete:all.filter(s=>!s.coverageComplete).map(s=>({currency:currencies.find(c=>c.series.includes(s))?.currency,category:s.category,name:s.name,verifiedObservations:s.verifiedObservations,primaryVerified:s.primaryVerified,secondaryVerified:s.secondaryVerified,required:s.required,lastUpdate:s.lastUpdate,freshness:s.freshness})),
+  primaryIncomplete:all.filter(s=>!s.primaryCoverageComplete).map(s=>({currency:currencies.find(c=>c.series.includes(s))?.currency,category:s.category,name:s.name,verifiedObservations:s.verifiedObservations,primaryVerified:s.primaryVerified,secondaryVerified:s.secondaryVerified,required:s.required,primaryLastUpdate:s.primaryLastUpdate,primaryFreshness:s.primaryFreshness})),
   currencies,
-  notice:'Primary-only six-month archive audit, matching the Economic Data UI. Monthly series require six distinct verified reference periods and a primary sourceUpdatedAt within 50 days; quarterly series require two periods and a sourceUpdatedAt within 120 days. Publication/release dates are not substituted for missing sourceUpdatedAt.'
+  notice:'Source-tiered six-month archive audit. Monthly series require six distinct source-verified reference periods spanning at least five months; quarterly series require two periods spanning at least three months. Primary and secondary observations count toward verified coverage but are reported separately. Each counted observation requires a numeric Actual, reference period, release date, source URL and sourceUpdatedAt.'
  };
 }
 
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  const checkedAt=new Date().toISOString(),configured=!!process.env.TRADING_ECONOMICS_KEY;
- if(req.query?.deep!=='1')return res.status(200).json({ok:true,service:'tradinglab-macro-terminal',checkedAt,version:'data-quality-v6',economicProviderConfigured:configured,dataReady:null,notice:'Liveness only; use deep=1 for provider and history checks.'});
+ if(req.query?.deep!=='1')return res.status(200).json({ok:true,service:'tradinglab-macro-terminal',checkedAt,version:'data-quality-v7',economicProviderConfigured:configured,dataReady:null,notice:'Liveness only; use deep=1 for provider and history checks.'});
  const names=['calendar','rates','economic','markets','news','sectors','commodity-calendar'];
  const checks=[];
  for(const name of names){
@@ -198,5 +228,5 @@ export default async function handler(req,res){
   }catch(e){return {currency,ready:false,mode:'unavailable',error:String(e?.message||e),series:[]};}
  }));
  const archiveHistory=await readVerifiedArchive(checkedAt).catch(error=>({mode:'unavailable',checkedAt,error:String(error?.message||error),complete:null,total:null}));
- return res.status(200).json({ok:true,dataReady:checks.every(x=>x.ready)&&economicHistory.every(x=>x.ready)&&archiveHistory.complete===archiveHistory.total,checkedAt,version:'data-quality-v6',checks,economicHistory,archiveHistory,notice:'Archive primary-source coverage is audited independently of the unavailable live economic provider. Quote retrieval time is not market quote time.'});
+ return res.status(200).json({ok:true,dataReady:checks.every(x=>x.ready)&&economicHistory.every(x=>x.ready)&&archiveHistory.complete===archiveHistory.total,checkedAt,version:'data-quality-v7',checks,economicHistory,archiveHistory,notice:'Archive coverage counts source-linked primary and secondary observations separately from the unavailable live economic provider. Quote retrieval time is not market quote time.'});
 }
