@@ -8,15 +8,15 @@ const VERIFIED=[
 // corroborated in the republication of the Stats NZ release by National Tribune:
 // seasonally adjusted new-dwelling consents -7.9% m/m in Sep vs +5.3% Aug revised.
 // This is the building-consents m/m measure, not the 18% y/y annual dwellings count.
-// Keep numeric verification secondary until the original Stats NZ page text/CSV
-// is directly retrieved; never invent market consensus.
+// The original Stats NZ release page directly confirms the headline SA change
+// and revised prior month. No market consensus is published or inferred.
 {day:'2026-11-02',time:'22:45',dateOverride:'2026-11-02T22:45:00+01:00',ccy:'NZD',
  match:/^(?:Building Consents|Building Permits)(?: m\/m)?/i,
  event:'Building Consents m/m · Sep 2026',
  actual:'-7.9%',previous:'+5.3%',forecast:'—',importance:'LOW',
  label:'RELEASED · STATS NZ SEPTEMBER CONSENTS -7.9% M/M',
- source:'Stats NZ Building consents issued: September 2026, released 3 Nov 10:45 NZDT. Seasonally adjusted number of new dwellings consented fell 7.9% m/m after revised August +5.3%. Official release publication confirmed; numeric detail corroborated by National Tribune republication of Stats NZ text; market consensus not independently verified.',
- url:'https://www.stats.govt.nz/information-releases/building-consents-issued-September-2026/',status:'verified-secondary',
+ source:'Stats NZ official release: September 2026 seasonally adjusted new dwellings consented fell 7.9% m/m after revised August +5.3%; original publication 3 Nov 2026 10:45 NZDT. No market consensus is published or inferred.',
+ url:'https://www.stats.govt.nz/information-releases/building-consents-issued-September-2026/',status:'verified-primary',
  sourcePublishedAt:'2026-11-02T22:45:00+01:00',releaseTimeVerified:true,
  verifiedAt:'2026-11-03T00:30:00Z',force:true},
 
@@ -1892,9 +1892,9 @@ const OFFICIAL_UPCOMING=[
  // Preserve the publication gap in FALLBACK without inventing Actual or consensus.
  {date:'2026-11-02T22:45:00+01:00',ccy:'NZD',event:'Building Consents m/m · Sep 2026',fullScheduleOnly:true,
   match:/^(?:Building Consents|Building Permits)(?: m\/m)?/i,importance:'LOW',
-  scheduleVerificationStatus:'verified-secondary-schedule',
-  source:'Stats NZ · September 2026 building consents official release date 3 Nov; 10:45 NZDT corroborated by live calendar and prior Stats NZ releases',
-  url:'https://www.stats.govt.nz/information-releases/building-consents-issued-august-2026/'},
+  scheduleVerificationStatus:'verified-primary-schedule',
+  source:'Stats NZ official September 2026 building-consents release, published 3 Nov 2026 at 10:45 NZDT',
+  url:'https://www.stats.govt.nz/information-releases/building-consents-issued-September-2026/'},
  // 3 Nov 14:30 AEDT = 04:30 CET. The RBA statement is released with the decision.
  {date:'2026-11-03T04:30:00+01:00',ccy:'AUD',event:'RBA Rate Decision & Statement on Monetary Policy · Nov',match:/RBA.*Rate|Cash Rate|Reserve Bank of Australia.*Rate|RBA Monetary Policy Decision/i,importance:'EXTREME',source:'Reserve Bank of Australia · official coming-up schedule, 3 Nov 14:30 AEDT',url:'https://www.rba.gov.au/coming-up/'},
  // 3 Nov 10:00 EST = 16:00 CET.
