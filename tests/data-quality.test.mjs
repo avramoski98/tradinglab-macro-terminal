@@ -2663,3 +2663,9 @@ test('released G10 events with stale pending labels are not flagged as past sche
  const rows=pastScheduledG10Events(events,'2026-12-21T06:45:00.000Z');
  assert.deepEqual(rows.map(x=>x.event),['Unverified scheduled GDP']);
 });
+
+test('Weekly Focus and calendar display unverified midnight release times as TBA',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes("(!x.releaseTimeVerified&&rawTime==='00:00'&&!explicitTime)"),'midnight placeholder with unverified release time must not be treated as a confirmed time');
+ assert.ok(html.includes("tm=tba?'TBA':"),'calendar and Weekly Focus must display TBA instead of a false 00:00 countdown');
+});
