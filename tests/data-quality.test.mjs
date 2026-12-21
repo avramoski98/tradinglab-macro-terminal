@@ -3085,7 +3085,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.equal(row.verificationTier,'primary');
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
- assert.match(row.revisionNote,/official.*54\.9/i);
+ assert.match(row.revisionNote,/S&P Global.*54\.9/i);
  assert.equal(archive.audit.primaryVerified,485);
  assert.equal(archive.audit.secondaryVerified,35);
 });
