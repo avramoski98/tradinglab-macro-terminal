@@ -1,8 +1,42 @@
+import economicArchive from '../assets/economic-archive.json' with { type: 'json' };
+import calendarHandler from './calendar.js';
+import ratesHandler from './rates.js';
+import economicHandler from './economic.js';
+import marketsHandler from './markets.js';
+import newsHandler from './news.js';
+import sectorsHandler from './sectors.js';
+import commodityCalendarHandler from './commodity-calendar.js';
+
 const G10=['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD','SEK','NOK'];
-const BASE='https://tradinglab-macro-terminal.vercel.app/api/';
+const handlers={
+ calendar:calendarHandler,
+ rates:ratesHandler,
+ economic:economicHandler,
+ markets:marketsHandler,
+ news:newsHandler,
+ sectors:sectorsHandler,
+ 'commodity-calendar':commodityCalendarHandler
+};
+async function invoke(handler,query={}){
+ let status=200,data=null;
+ const res={
+  status(code){status=Number(code)||status;return this;},
+  setHeader(){return this;},
+  json(value){data=value;return this;},
+  send(value){data=value;return this;},
+  end(value){if(value!==undefined)data=value;return this;},
+  writeHead(code){status=Number(code)||status;return this;}
+ };
+ const req={method:'GET',headers:{host:'localhost'},query,url:'/'};
+ await handler(req,res);
+ return {status,ok:status>=200&&status<300,data};
+}
 async function read(name,query=''){
- const r=await fetch(BASE+name+query,{signal:AbortSignal.timeout(22000),cache:'no-store'});
- return {status:r.status,ok:r.ok,data:await r.json()};
+ const handler=handlers[name];
+ if(!handler)throw new Error('Unknown local health-check handler: '+name);
+ const params=new URLSearchParams(String(query).replace(/^\?/,''));
+ const parsed=Object.fromEntries(params.entries());
+ return invoke(handler,parsed);
 }
 function auditSeries(events){
  const groups=new Map();
@@ -16,9 +50,9 @@ function auditSeries(events){
 }
 
 async function readVerifiedArchive(checkedAt){
- const response=await fetch('https://tradinglab-macro-terminal.vercel.app/assets/economic-archive.json',{cache:'no-store',signal:AbortSignal.timeout(22000)});
- if(!response.ok)throw new Error('archive HTTP '+response.status);
- const archive=await response.json();
+ // Read the same versioned archive bundled with this deployment. Do not self-fetch
+ // the protected Vercel alias: SSO protection blocks unauthenticated server-to-server probes.
+ const archive=economicArchive;
  const currencies=G10.map(currency=>{
   const groups=new Map();
   for(const row of archive.currencies?.[currency]||[]){
