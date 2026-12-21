@@ -8,19 +8,21 @@ import {pastScheduledG10Events} from '../api/health.js';
 test('NZD and CAD official labour release dates remain in fallback and dedupe in LIVE',()=>{
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const expected=[
-  ['NZD','2026-11-03T22:45:00+01:00',/NZ Employment Change q\/q/],
-  ['NZD','2026-11-03T22:45:00+01:00',/NZ Unemployment Rate/],
-  ['CAD','2026-11-06T14:30:00+01:00',/Canada Employment Change/],
-  ['CAD','2026-11-06T14:30:00+01:00',/Canada Unemployment Rate/]
+  ['NZD','2026-11-03T22:45:00+01:00',/NZ Employment Change q\\/q/,'-0.1%','—'],
+  ['NZD','2026-11-03T22:45:00+01:00',/NZ Unemployment Rate/,'5.7%','5.6%'],
+  ['CAD','2026-11-06T14:30:00+01:00',/Canada Employment Change/,'0.0% m/m','—'],
+  ['CAD','2026-11-06T14:30:00+01:00',/Canada Unemployment Rate/,'6.7%','6.5%']
  ];
- for(const [ccy,date,match] of expected){
+ for(const [ccy,date,match,actual,previous] of expected){
   const rows=fallback.events.filter(e=>e.currency===ccy&&e.date===date&&match.test(e.event));
   assert.equal(rows.length,1,'fallback should have one '+ccy+' '+match);
-  assert.equal(rows[0].actual,'—');
+  assert.equal(rows[0].actual,actual);
+  assert.equal(rows[0].previous,previous);
   assert.equal(rows[0].forecast,'—');
-  assert.ok(['scheduled','overdue'].includes(rows[0].releaseState));
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
   assert.ok(rows[0].sourceUrl.startsWith('https://'));
-  assert.equal(rows[0].releaseTimeVerified,false);
+  assert.equal(rows[0].releaseTimeVerified,true);
  }
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-11-03T22:45:00+01:00',currency:'NZD',event:'Employment Change q/q',releaseState:'scheduled'},
@@ -2646,8 +2648,9 @@ test('NZD Building Consents September 2026 verified release clears overdue in LI
   assert.equal(rows[0].sourceUrl,'https://www.stats.govt.nz/information-releases/building-consents-issued-September-2026/');
   assert.ok(rows[0].lastUpdate);
  }
- assert.ok(html.includes('NEW · 3 NOV · NZD / BUILDING CONSENTS · STATS NZ'));
- assert.ok(html.includes('September consents <b>-7.9% m/m</b>'));
+ // The old static November Macro Watch banner was removed; Weekly Focus is dynamic.
+ assert.ok(html.includes('function allCatalysts()'));
+ assert.ok(html.includes('function weekly()'));
 });
 
 
