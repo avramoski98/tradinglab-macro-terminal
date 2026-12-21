@@ -1599,8 +1599,6 @@ const VERIFIED=[
  source:'U.S. Bureau of Labor Statistics · Employment Situation, October 2026, released 6 Nov 2026 08:30 ET. Total nonfarm payroll employment rose by 165,000; unemployment rate was 4.1%.',
  url:'https://www.bls.gov/news.release/archives/empsit_11062026.htm',status:'verified-primary',sourcePublishedAt:'2026-11-06',releaseTimeVerified:true,verifiedAt:'2026-12-21T04:10:50Z',force:true},
 
-];
-
  // 21 DEC 2026 · RBA NOVEMBER FINANCIAL AGGREGATES · OFFICIAL PRIMARY RELEASE.
  // Total private-sector credit grew 0.6% m/m in November, after 0.5% in October.
  // The issuer confirms the release date but not an intraday timestamp on this page.
@@ -1636,6 +1634,8 @@ const VERIFIED=[
   url:'https://www.destatis.de/EN/Press/2026/11/PE26_392_611.html',
   status:'verified-primary',sourcePublishedAt:'2026-11-17',releaseTimeVerified:false,
   verifiedAt:'2026-12-21T04:36:16Z',timeLabel:'TBA',force:true},
+
+];
 
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
