@@ -2,6 +2,19 @@
 // Source-confirmed releases, added without inventing market consensus.
 const VERIFIED_AT='2026-10-30T07:00:03.000Z';
 const VERIFIED=[
+// 21 DEC 2026 · DEUTSCHE BUNDESBANK DECEMBER MONTHLY REPORT · PRIMARY PUBLICATION VERIFIED.
+ // Official Bundesbank calendar and publication page confirm release at 12:00 CET.
+ // This is a qualitative report; no single numeric Actual or market consensus is fabricated.
+ {day:'2026-12-21',time:'12:00',dateOverride:'2026-12-21T12:00:00+01:00',ccy:'EUR',
+  match:/^German Buba Monthly Report$/i,
+  event:'German Buba Monthly Report · Dec 2026',
+  actual:'—',previous:'—',forecast:'—',importance:'MED',
+  label:'RELEASED · BUNDESBANK PRIMARY · DECEMBER MONTHLY REPORT',
+  source:'Deutsche Bundesbank official publication calendar and December 2026 Monthly Report page confirm publication on 21 Dec 2026 at 12:00 CET. Qualitative publication; no single numeric Actual or consensus.',
+  url:'https://publikationen.bundesbank.de/publikationen-en/reports-studies/monthly-reports/monthly-report-december-2026-1017854',
+  status:'verified-primary-publication',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-21T11:00:00Z',releaseTimeVerified:true,
+  verifiedAt:'2026-12-21T12:40:00Z',force:true},
 
 // 3 NOV NZDT · STATS NZ SEPTEMBER 2026 BUILDING CONSENTS · PUBLICATION VERIFIED.
 // Official Stats NZ release is live. The full numeric statement was independently
@@ -1953,13 +1966,17 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'US Durable Goods Orders m/m · Nov 2026',match:/^Durable Goods Orders m\/m$/i,importance:'MED',source:'U.S. Census Bureau · Advance Report on Durable Goods, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'US Core Durable Goods Orders m/m · Nov 2026',match:/^Core Durable Goods Orders m\/m$/i,importance:'MED',source:'U.S. Census Bureau · Advance Report on Durable Goods, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T16:00:00+01:00',ccy:'USD',event:'US New Home Sales · Nov 2026',match:/^New Home Sales$/i,importance:'MED',source:'U.S. Census Bureau / HUD · New Residential Sales, November 2026, 23 Dec 2026 10:00 EST',url:'https://www.census.gov/construction/soc/schedule.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-24T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · 19 Dec 2026',match:/^Unemployment Claims$/i,matchDays:['2026-12-24'],importance:'MED',source:'Federal Reserve Bank of St. Louis FRED release calendar lists Thursday, 24 Dec 2026 at 07:30 CST (08:30 EST); the DOL UI Weekly Claims report is released at 08:30 ET. No DOL-specific holiday notice was found.',url:'https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-31T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · 26 Dec 2026',match:/^Unemployment Claims$/i,matchDays:['2026-12-31'],importance:'MED',source:'Federal Reserve Bank of St. Louis FRED release calendar lists Thursday, 31 Dec 2026 at 07:30 CST (08:30 EST); the DOL UI Weekly Claims report is released at 08:30 ET.',url:'https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2027-01-07T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · 02 Jan 2027',match:/^Unemployment Claims$/i,matchDays:['2027-01-07'],importance:'MED',source:'Federal Reserve Bank of St. Louis FRED release calendar lists Thursday, 7 Jan 2027 at 07:30 CST (08:30 EST); the DOL UI Weekly Claims report is released at 08:30 ET.',url:'https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2027-01-31&view=year&vs=2027-01-01',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · week ending 19 Dec 2026',match:/^Unemployment Claims$/i,matchDays:['2026-12-24','2026-12-23'],importance:'MED',source:'U.S. Department of Labor official UI Weekly Claims publication schedule confirms Wednesday, 23 Dec 2026 at 08:30 EST (14:30 CET) as the Christmas-week exception. Standard Thursday 08:30 EST publication resumes 31 Dec.',url:'https://oui.doleta.gov/unemploy/archive.asp',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-31T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · week ending 26 Dec 2026',match:/^Unemployment Claims$/i,matchDays:['2026-12-31'],importance:'MED',source:'U.S. Department of Labor official schedule: standard Thursday UI Weekly Claims release at 08:30 EST; the only listed Christmas-week exception is Wednesday 23 Dec.',url:'https://oui.doleta.gov/unemploy/archive.asp',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2027-01-07T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · week ending 02 Jan 2027',match:/^Unemployment Claims$/i,matchDays:['2027-01-07'],importance:'MED',source:'U.S. Department of Labor official schedule: standard Thursday UI Weekly Claims release at 08:30 EST.',url:'https://oui.doleta.gov/unemploy/archive.asp',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',match:/^(?:Payroll Employment.*|Employment Change)$/i,importance:'MED',source:'Statistics Canada · Release schedule, 23 Dec 2026 08:30 ET',url:'https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T00:50:00+01:00',ccy:'JPY',event:'Services Producer Price Index y/y · Nov 2026',match:/^SPPI y\/y$/i,importance:'MED',source:'Bank of Japan · Release Schedule, 24 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T06:00:00+01:00',ccy:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',match:/^Leading Indicators$/i,importance:'LOW',source:'Cabinet Office ESRI · Release Schedule, 24 Dec 2026 14:00 JST',url:'https://www.esri.cao.go.jp/en/stat/stat-schedule-e.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Japan Unemployment Rate · Nov 2026',match:/^Unemployment Rate$/i,importance:'MED',source:'Statistics Bureau of Japan · Labour Force Survey release schedule, 25 Dec 2026 08:30 JST',url:'https://www.stat.go.jp/english/data/roudou/1543.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+// 21 DEC 2026 · CBI DISTRIBUTIVE TRADES SURVEY · OFFICIAL SCHEDULE, PUBLICATION UNCONFIRMED.
+ // CBI lists the monthly survey release at 11:00 UK time; no public Actual was located.
+ // Once the scheduled time passes, keep this as awaiting-confirmation rather than inventing an Actual.
+ {date:'2026-12-21T12:00:00+01:00',ccy:'GBP',event:'CBI Distributive Trades Survey · Dec 2026',match:/^(?:CBI Realized Sales|CBI Distributive Trades(?: Survey)?)$/i,importance:'MED',source:'Confederation of British Industry official survey releases page lists the Monthly Distributive Trades Survey for 21 Dec 2026 at 11:00 UK time. Public Actual not independently confirmed.',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 // Riksbank minutes from the 15 Dec 2026 policy meeting are scheduled for 22 Dec at 09:30 CET.
 // Keep this high-impact policy communication in the calendar even if the provider feed omits it.
 {date:'2026-12-22T09:30:00+01:00',ccy:'SEK',event:'Riksbank Minutes · 15 Dec 2026 Monetary Policy Meeting',match:/Riksbank.*Minutes|Minutes of the (?:Monetary Policy|Executive Board).*Meeting/i,importance:'HIGH',source:'Sveriges Riksbank · official calendar confirms publication of the 15 Dec meeting minutes on 22 Dec 2026 at 09:30 CET',url:'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2026/2026-12-22/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
@@ -1971,7 +1988,7 @@ function officialScheduleState(o,now=new Date()){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return 'scheduled';
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  const timeUnverified=o.releaseTimeVerified===false||String(o.timeLabel||'').toUpperCase()==='TBA'||o.approximate===true;
- const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|monetary policy accounts)\b/i.test(String(o.event||''));
+ const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|survey|monthly report|monetary policy accounts)\b/i.test(String(o.event||''));
  const past=timeUnverified?day<today:(Number.isFinite(Date.parse(o.date))&&Date.parse(o.date)<=now.getTime());
  if(!past)return 'scheduled';
  return timeUnverified||nonNumericPublication?'awaiting-confirmation':'overdue';
