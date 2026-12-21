@@ -1998,7 +1998,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   String(e.date||'').slice(0,10)==='2026-10-28'&&
   /^Autumn Forecast Statement(?: ·.*)?$/i.test(String(e.event||''))&&
   uniqueRows.some(v=>v.currency==='GBP'&&String(v.date||'').slice(0,10)==='2026-10-28'&&
-   /^UK Budget Statement & OBR Forecast/.test(String(v.event||''))&&v.releaseState==='released')));
+   /^UK Budget Statement & OBR Forecast/.test(String(v.event||''))&&v.releaseState==='released')))&&!(e.currency==='USD'&&String(e.date||'').slice(0,10)==='2026-11-04'&&/^ISM Services PMI(?: ·.*)?$/i.test(String(e.event||''))&&e.releaseState!=='released'&&uniqueRows.some(v=>v.currency==='USD'&&String(v.date||'').slice(0,10)==='2026-11-05'&&/^ISM Services PMI(?: ·.*)?$/i.test(String(v.event||''))&&v.releaseState==='released'&&v.verificationStatus==='verified-primary'));
  dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
   overdue:dedupedRows.filter(e=>e.releaseState==='overdue').length,
