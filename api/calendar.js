@@ -1822,7 +1822,7 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'GDP m/m',match:/^GDP m\/m$/i,importance:'HIGH',source:'Statistics Canada',url:'https://www150.statcan.gc.ca/n1/en/subjects-calendar',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T19:30:00+01:00',ccy:'CAD',event:'Summary of Deliberations',match:/^Summary of Deliberations$/i,importance:'HIGH',source:'Bank of Canada',url:'https://www.bankofcanada.ca/press/upcoming-events/',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Tokyo Core CPI y/y',match:/^Tokyo Core CPI y\/y$/i,importance:'HIGH',source:'Statistics Bureau of Japan',url:'https://www.stat.go.jp/english/data/cpi/1582.htm',fullScheduleOnly:true,releaseTimeVerified:true},
-{date:'2026-12-24T00:00:00+01:00',ccy:'JPY',event:'BOJ Gov Ueda Speaks',match:/^BOJ Gov Ueda Speaks$/i,importance:'HIGH',source:'Bank of Japan',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
+// No 24 Dec Ueda speech is listed on the official BoJ speeches calendar; omit the unconfirmed secondary schedule entry.
 {date:'2026-12-23T00:50:00+01:00',ccy:'JPY',event:'Monetary Policy Meeting Minutes',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Bank of Japan · Release Schedule, 23 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
