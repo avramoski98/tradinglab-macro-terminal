@@ -3177,3 +3177,15 @@ test('21 Dec CFNAI November release is secondary-verified without fabricated con
   assert.equal(out.events.filter(e=>e.currency==='USD'&&/Chicago Fed National Activity Index/.test(e.event)&&e.releaseState==='overdue').length,0);
  }
 });
+
+
+test('21 Dec CFNAI is visible in the static calendar fallback with secondary provenance',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const STATIC_CAL=[');
+ const end=html.indexOf('\\n];',start);
+ assert.ok(start>=0&&end>start,'STATIC_CAL array is present');
+ const rows=html.slice(start,end);
+ assert.match(rows,/Chicago Fed National Activity Index · Nov 2026/);
+ assert.match(rows,/-0\.15/);
+ assert.match(rows,/secondary-verified by FX Blue and TokenPost/i);
+});
