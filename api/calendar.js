@@ -4,26 +4,26 @@ const VERIFIED_AT='2026-10-30T07:00:03.000Z';
 const VERIFIED=[
 // 18 DEC 2026 · CBI INDUSTRIAL TRENDS · OFFICIAL CBI PRIMARY RELEASE.
 // The public summary confirms total order books at -15, but does not state the prior balance.
-{day:'2026-12-18',time:'TBA',dateOverride:'2026-12-18T00:00:00+01:00',ccy:'GBP',
+{day:'2026-12-18',time:'11:00',dateOverride:'2026-12-18T12:00:00+01:00',ccy:'GBP',
  match:/^(?:CBI Industrial Trends Orders|CBI Monthly Industrial Trends Survey)(?: · Dec 2026)?$/i,
  event:'CBI Total Order Books · Dec 2026',
  actual:'-15',previous:'—',forecast:'—',importance:'MED',
  label:'RELEASED · CBI TOTAL ORDER BOOKS -15 · PRIMARY',
- source:'CBI official Industrial Trends Survey published 18 Dec 2026 reports December total order books balance -15, close to its long-run average of -14. The public release does not state the previous total-orders balance, so Previous is withheld. Exact publication time is not stated; TradingLab displays TBA.',
+ source:'CBI official Industrial Trends Survey published 18 Dec 2026 reports December total order books balance -15, close to its long-run average of -14. The public summary does not state the previous total-orders balance, so Previous is withheld. CBI schedule lists publication at 11:00 GMT (12:00 CET).',
  url:'https://www.cbi.org.uk/media-centre/articles/manufacturing-output-stabilises-as-selling-price-pressures-strengthen-cbi-industrial-trends-survey/',
  status:'verified-primary',numericActualVerified:true,
- sourcePublishedAt:'2026-12-18',releaseTimeVerified:false,timeLabel:'TBA',
+ sourcePublishedAt:'2026-12-18T11:00:00Z',releaseTimeVerified:true,timeLabel:'12:00',
  verifiedAt:'2026-12-21T23:36:16Z',force:true},
 // 21 DEC 2026 · CBI DISTRIBUTIVE TRADES · OFFICIAL CBI PRIMARY RELEASE.
-{day:'2026-12-21',time:'TBA',dateOverride:'2026-12-21T00:00:00+01:00',ccy:'GBP',
+{day:'2026-12-21',time:'11:00',dateOverride:'2026-12-21T12:00:00+01:00',ccy:'GBP',
  match:/^(?:CBI Realized Sales|CBI Distributive Trades(?: Survey)?)(?: · Dec 2026)?$/i,
  event:'CBI Distributive Trades Survey · Dec 2026',
  actual:'-16',previous:'9',forecast:'—',importance:'MED',
  label:'RELEASED · CBI PRIMARY · DEC 2026',
- source:'CBI official Distributive Trades Survey published 21 Dec 2026; weighted balance -16% from +9% in November. The public release page does not specify a publication time, so TradingLab displays TBA.',
+ source:'CBI official Distributive Trades Survey published 21 Dec 2026; weighted balance -16% from +9% in November. CBI schedule lists publication at 11:00 GMT (12:00 CET).',
  url:'https://www.cbi.org.uk/media-centre/articles/retail-downturn-resumes-in-december-cbi-distributive-trades-survey/',
  status:'verified-primary',numericActualVerified:true,
- sourcePublishedAt:'2026-12-21',releaseTimeVerified:false,timeLabel:'TBA',
+ sourcePublishedAt:'2026-12-21T11:00:00Z',releaseTimeVerified:true,timeLabel:'12:00',
  verifiedAt:'2026-12-21T23:36:16Z',force:true},
 // 21 DEC 2026 · DEUTSCHE BUNDESBANK DECEMBER MONTHLY REPORT · PRIMARY PUBLICATION VERIFIED.
  // Official Bundesbank calendar and publication page confirm release at 12:00 CET.
