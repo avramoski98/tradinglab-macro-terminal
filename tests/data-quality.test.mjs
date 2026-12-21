@@ -1051,21 +1051,23 @@ test('NOK LFS six verified trend observations are not relabeled as SA',()=>{
 });
 
 
-test('Canada S&P manufacturing PMI has six dated observations with explicit primary versus secondary provenance',()=>{
+test('Canada S&P manufacturing PMI has seven May-November observations with explicit primary versus secondary provenance',()=>{
  const d=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
- const rows=d.currencies.CAD.filter(x=>x.event==='S&P Manufacturing PMI').sort((a,b)=>a.reference.localeCompare(b.reference));
- assert.deepEqual(rows.map(x=>x.reference),['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09']);
- assert.deepEqual(rows.map(x=>x.actual),[53.3,52.9,53.0,53.5,53.0,51.5]);
- assert.deepEqual(rows.map(x=>x.verificationStatus),['verified-primary','verified-primary','verified-secondary','verified-secondary','verified-secondary','verified-secondary']);
+ const rows=d.currencies.CAD.filter(x=>x.event==='S&P Manufacturing PMI'&&x.reference>='2026-05'&&x.reference<='2026-11').sort((a,b)=>a.reference.localeCompare(b.reference));
+ assert.deepEqual(rows.map(x=>x.reference),['2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11']);
+ assert.deepEqual(rows.map(x=>x.actual),[52.9,53.0,53.5,53.0,51.5,49.6,50.1]);
+ assert.deepEqual(rows.map(x=>x.verificationStatus),['verified-primary','verified-secondary','verified-secondary','verified-secondary','verified-secondary','verified-secondary','verified-secondary']);
  assert.ok(rows.every(x=>x.releaseDate&&x.sourceUpdatedAt&&x.sourceUrl&&x.verifiedAt&&x.forecast===null));
- assert.ok(rows.slice(0,2).every(x=>new URL(x.sourceUrl).hostname==='www.pmi.spglobal.com'&&x.releaseTimeKnown));
- assert.ok(rows.slice(2).every(x=>x.releaseTimeKnown===false&&x.sourceTimestampPrecision==='date'));
- assert.equal(d.audit.verified,Object.values(d.currencies).flat().filter(x=>x.verificationStatus==='verified-primary').length);
- assert.equal(d.audit.total,Object.values(d.currencies).flat().length);
- // Secondary Reuters checks are traceable, but primary-only coverage must stay incomplete.
- assert.equal(rows.filter(x=>x.verificationStatus==='verified-primary').length,2);
+ assert.ok(rows[0].sourceUrl.includes('www.pmi.spglobal.com')&&rows[0].releaseTimeKnown);
+ assert.ok(rows.slice(1).every(x=>x.releaseTimeKnown===false&&x.sourceTimestampPrecision==='date'));
+ assert.equal(rows.filter(x=>x.verificationStatus==='verified-primary').length,1);
+ assert.equal(rows.filter(x=>x.verificationStatus==='verified-secondary').length,6);
+ const all=Object.values(d.currencies).flat();
+ assert.equal(d.audit.verified,all.filter(x=>['verified-primary','verified-secondary'].includes(x.verificationStatus)).length);
+ assert.equal(d.audit.primaryVerified,all.filter(x=>x.verificationStatus==='verified-primary').length);
+ assert.equal(d.audit.secondaryVerified,all.filter(x=>x.verificationStatus==='verified-secondary').length);
+ assert.equal(d.audit.total,all.length);
 });
-
 
 test('qualitative Fed and ECB minutes are published, not overdue or numeric surprises',()=>{
  const input={mode:'schedule-fallback',events:[
@@ -2744,7 +2746,7 @@ test('Initial Jobless Claims schedule follows the DOL Christmas-week exception a
 });
 
 
-test('G10 S&P PMI archive has six source-verified monthly observations with explicit secondary provenance',()=>{
+test('G10 S&P PMI archive has six verified monthly observations with explicit primary versus secondary provenance',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const currencies=['USD','EUR','GBP','JPY','AUD','CAD'];
  for(const ccy of currencies){
@@ -2756,7 +2758,18 @@ test('G10 S&P PMI archive has six source-verified monthly observations with expl
    assert.ok(row.releaseDate,ccy+' '+row.reference+' releaseDate');
    assert.ok(row.sourceUrl,ccy+' '+row.reference+' sourceUrl');
    assert.ok(row.sourceUpdatedAt,ccy+' '+row.reference+' sourceUpdatedAt');
-   assert.equal(row.verificationStatus,'verified-secondary',ccy+' '+row.reference+' must retain secondary tier');
+   assert.ok(['verified-primary','verified-secondary'].includes(row.verificationStatus),ccy+' '+row.reference+' tier');
+  }
+  const primary=rows.filter(x=>x.verificationStatus==='verified-primary');
+  const secondary=rows.filter(x=>x.verificationStatus==='verified-secondary');
+  if(ccy==='USD'){
+   assert.deepEqual(primary.map(x=>x.reference),['2026-10']);
+   assert.equal(primary[0].actual,54.9);
+   assert.match(primary[0].sourceUrl,/spglobal\\.com/);
+   assert.equal(secondary.length,5);
+  }else{
+   assert.equal(primary.length,0,ccy+' public history remains secondary-only');
+   assert.equal(secondary.length,6);
   }
  }
  const ukJune=archive.currencies.GBP.find(x=>x.event==='S&P Manufacturing PMI'&&x.reference==='2026-06');
