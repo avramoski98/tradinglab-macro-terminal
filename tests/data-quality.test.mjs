@@ -2717,3 +2717,22 @@ test('normalized calendar events preserve verification provenance and render unv
  assert.equal(released.sourceUrl,'https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1126.html');
  assert.equal(released.lastUpdate,'2026-12-21T00:30:00Z');
 });
+test('Weekly Focus deduplication prefers verified calendar provenance over legacy local cache rows',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes("verificationStatus:x.verificationStatus||null,sourceUrl:x.sourceUrl||null"));
+ assert.ok(html.includes("forecastVerified=['verified-primary','verified-secondary'].includes(x.forecastVerificationStatus)"));
+ const start=html.indexOf('function catalystSourcePriority(');
+ const end=html.indexOf('\\nfunction allCatalysts()',start);
+ assert.ok(start>=0&&end>start,'verified catalyst dedupe helper is present');
+ const source=html.slice(start,end);
+ const helpers=vm.runInNewContext('(()=>{'+source+';return {dedupeCatalysts,catalystSourcePriority}})()',{
+  skopjeDate:v=>String(v).slice(0,10),
+  canonicalCatalystEvent:v=>String(v).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+ });
+ const legacy={date:'2026-12-21',ccy:'AUD',event:'Private Sector Credit m/m · Nov 2026',actual:'+0.6%',score:0};
+ const verified={...legacy,verificationStatus:'verified-primary',sourceUrl:'https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1126.html',source:'RBA'};
+ const rows=helpers.dedupeCatalysts([legacy,verified],new Date('2026-12-20T00:00:00Z'),new Date('2026-12-22T00:00:00Z'));
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].verificationStatus,'verified-primary');
+ assert.equal(rows[0].sourceUrl,verified.sourceUrl);
+});
