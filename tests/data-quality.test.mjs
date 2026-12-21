@@ -3077,7 +3077,7 @@ test('verified CBI December publications suppress duplicate awaiting-confirmatio
   {date:'2026-12-21T12:00:00+01:00',currency:'GBP',event:'CBI Distributive Trades · Dec 2026',actual:'—',releaseState:'awaiting-confirmation',verificationStatus:'official-schedule'}
  ]};
  const out=applyVerifiedReleaseOverlay(payload);
- const industrial=out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-18')&&/CBI.*Industrial Trends|Industrial Trends.*CBI/i.test(e.event));
+ const industrial=out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-18')&&/CBI.*Total Order Books|CBI.*Industrial Trends|Industrial Trends.*CBI/i.test(e.event));
  assert.equal(industrial.length,1,'one CBI Industrial Trends row after verified-primary overlay');
  assert.equal(industrial[0].actual,'-15');
  assert.equal(industrial[0].releaseState,'released');
