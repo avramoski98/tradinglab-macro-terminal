@@ -3210,6 +3210,18 @@ test('21 Dec CFNAI November numeric release remains secondary until FRED updates
 });
 
 
+test('25 Dec Japan CPI and unemployment keep unlisted release times as TBA',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const cpi=out.events.find(e=>e.currency==='JPY'&&e.event==='Tokyo Core CPI y/y');
+ const labor=out.events.find(e=>e.currency==='JPY'&&e.event==='Japan Unemployment Rate · Nov 2026');
+ assert.ok(cpi);assert.ok(labor);
+ assert.equal(cpi.date,'2026-12-25T00:00:00+01:00');
+ assert.equal(labor.date,'2026-12-25T00:00:00+01:00');
+ assert.equal(cpi.time,'TBA');assert.equal(labor.time,'TBA');
+ assert.equal(cpi.releaseTimeVerified,false);assert.equal(labor.releaseTimeVerified,false);
+ assert.equal(cpi.verificationStatus,'official-schedule');assert.equal(labor.verificationStatus,'official-schedule');
+});
+ 
 test('22 Dec BoJ Indicators for Core CPI is scheduled at the official JST time',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const row=out.events.find(e=>e.currency==='JPY'&&e.event==='BoJ Indicators for Core CPI · Nov 2026');
