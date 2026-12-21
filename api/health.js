@@ -85,7 +85,8 @@ export default async function handler(req,res){
  const checkedAt=new Date().toISOString(),configured=!!process.env.TRADING_ECONOMICS_KEY;
  if(req.query?.deep!=='1')return res.status(200).json({ok:true,service:'tradinglab-macro-terminal',checkedAt,version:'data-quality-v3',economicProviderConfigured:configured,dataReady:null,notice:'Liveness only; use deep=1 for provider and history checks.'});
  const names=['calendar','rates','economic','markets','news','sectors','commodity-calendar'];
- const checks=await Promise.all(names.map(async name=>{
+ const checks=[];
+ for(const name of names){
   try{
    const {ok,status,data:d}=await read(name);
    let ready=ok&&d.mode==='live',reason=ready?'live':d.mode||'upstream error',overdue=0,overdueEvents=[];
@@ -103,9 +104,11 @@ export default async function handler(req,res){
    if(name==='markets'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available prices without a verifiable quote timestamp';}
    if(name==='sectors'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available sector data without a verifiable quote timestamp';}
    if(name==='news'&&(!Array.isArray(d.items)||!d.items.length||!(d.financialJuiceLive===true||(d.reutersConfigured===true&&Array.isArray(d.reuters)&&d.reuters.length>0)))){ready=false;reason='No live news provider returned items';}
-   return {service:name,ready,httpStatus:status,mode:d.mode||null,reason,overdue,overdueEvents,sourceUpdatedAt:d.sourceUpdatedAt||null};
-  }catch(e){return {service:name,ready:false,reason:'timeout or invalid response',error:String(e?.message||e)};}
- }));
+   checks.push({service:name,ready,httpStatus:status,mode:d.mode||null,reason,overdue,overdueEvents,sourceUpdatedAt:d.sourceUpdatedAt||null});
+  }catch(e){
+   checks.push({service:name,ready:false,reason:'timeout or invalid response',error:String(e?.message||e)});
+  }
+ }
  const economicHistory=await Promise.all(G10.map(async currency=>{
   if(!configured)return {currency,ready:false,mode:'not-configured',series:[]};
   try{
