@@ -1781,6 +1781,21 @@ const VERIFIED=[
   verifiedAt:'2026-12-21T04:36:16Z',timeLabel:'13:30 CET',force:true},
 
 
+ // 21 DEC 2026 · EURO AREA FLASH CONSUMER CONFIDENCE · EUROPEAN COMMISSION PRIMARY RELEASE.
+ // DG ECFIN's 21 Dec PDF reports euro-area flash CCI -16.1 (November -16.9).
+ // The official schedule confirms the 16:00 CET slot; retain primary provenance and do not infer a forecast.
+ {day:'2026-12-21',time:'16:00',dateOverride:'2026-12-21T16:00:00+01:00',ccy:'EUR',
+  match:/^(?:Euro Area )?(?:Flash )?Consumer Confidence(?: ·.*)?$/i,
+  event:'Euro Area Flash Consumer Confidence · Dec 2026',
+  actual:'-16.1',previous:'-16.9',forecast:'—',importance:'MED',
+  label:'RELEASED · EUROPEAN COMMISSION PRIMARY · DEC 2026',
+  source:'European Commission DG ECFIN · Flash Consumer Confidence Indicator for the EU and euro area, 21 Dec 2026; euro-area reading -16.1, previous -16.9.',
+  url:'https://economy-finance.ec.europa.eu/document/download/e5a73381-87b3-463f-8502-11a8c2f67171_en?filename=Flash_consumer_2026_12_en.pdf',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-21',releaseTimeVerified:true,
+  verifiedAt:'2026-12-21T15:37:00Z',force:true},
+
+
 ];
 
 const OFFICIAL_UPCOMING=[
