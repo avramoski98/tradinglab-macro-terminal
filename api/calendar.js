@@ -1600,6 +1600,31 @@ const VERIFIED=[
  url:'https://www.bls.gov/news.release/archives/empsit_11062026.htm',status:'verified-primary',sourcePublishedAt:'2026-11-06',releaseTimeVerified:true,verifiedAt:'2026-12-21T04:10:50Z',force:true},
 
 ];
+
+ // 21 DEC 2026 · RBA NOVEMBER FINANCIAL AGGREGATES · OFFICIAL PRIMARY RELEASE.
+ // Total private-sector credit grew 0.6% m/m in November, after 0.5% in October.
+ // The issuer confirms the release date but not an intraday timestamp on this page.
+ {day:'2026-12-21',time:'00:00',dateOverride:'2026-12-21T01:30:00+01:00',ccy:'AUD',
+  match:/^Private Sector Credit m\/m(?: ·.*)?$/i,
+  event:'Private Sector Credit m/m · Nov 2026',
+  actual:'+0.6%',previous:'+0.5%',forecast:'—',importance:'MED',
+  label:'RELEASED · RBA PRIMARY · NOVEMBER FINANCIAL AGGREGATES',
+  source:'Reserve Bank of Australia · Financial Aggregates November 2026, released 21 Dec 2026. Total credit +0.6% m/m in November versus +0.5% in October.',
+  url:'https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1126.html',
+  status:'verified-primary',sourcePublishedAt:'2026-12-21',releaseTimeVerified:false,
+  verifiedAt:'2026-12-21T04:36:16Z',timeLabel:'TBA',force:true},
+
+ // 21 DEC 2026 · RBNZ C13 NOVEMBER CREDIT-CARD DATA · OFFICIAL PRIMARY RELEASE.
+ {day:'2026-12-21',time:'00:00',dateOverride:'2026-12-21T00:00:00+01:00',ccy:'NZD',
+  match:/^Credit Card Spending y\/y(?: ·.*)?$/i,
+  event:'Credit Card Spending y/y · Nov 2026',
+  actual:'+1.8%',previous:'+4.9%',forecast:'—',importance:'MED',
+  label:'RELEASED · RBNZ PRIMARY · C13 NOVEMBER DATA',
+  source:'Reserve Bank of New Zealand · Credit card spending (C13), released 21 Dec 2026. Total billings in New Zealand on a seasonally adjusted y/y basis were +1.8% in November versus +4.9% in October.',
+  url:'https://www.rbnz.govt.nz/statistics/series/lending-and-monetary/credit-card-spending',
+  status:'verified-primary',sourcePublishedAt:'2026-12-21',releaseTimeVerified:false,
+  verifiedAt:'2026-12-21T04:36:16Z',timeLabel:'TBA',force:true},
+
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
 // Luxembourg schedule. These remain SCHEDULED until actuals are independently
@@ -1819,7 +1844,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    importance:rank[base?.importance]>rank[o.importance]?base.importance:o.importance,
    label:o.label||'Verified actual',impact:'Neutral',releaseState:'released',
    source:o.source,sourceUrl:o.url,verificationStatus:o.status,
-   actualVerifiedAt:o.numericActualVerified===false?null:(o.verifiedAt||VERIFIED_AT),lastUpdate:o.sourcePublishedAt||o.verifiedAt||VERIFIED_AT,
+   actualVerifiedAt:o.numericActualVerified===false?null:(o.verifiedAt||VERIFIED_AT),lastUpdate:o.sourcePublishedAt||o.verifiedAt||VERIFIED_AT,time:o.timeLabel||base?.time,
    ...(o.numericActualVerified===false?{numericActualVerified:false}:{}),
    releaseTimeVerified:o.releaseTimeVerified??base?.releaseTimeVerified??null,
    forecastVerificationStatus:'provider-unverified'
@@ -1898,58 +1923,65 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    impact:'Neutral',releaseState:upcoming?'scheduled':'overdue',source:o.source,sourceUrl:o.url,
    verificationStatus:o.scheduleVerificationStatus||'official-schedule',releaseTimeVerified:o.releaseTimeVerified??(o.scheduleVerificationStatus?false:(o.approximate?false:((o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event))||(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event))?true:null))),lastUpdate:null,forecastVerificationStatus:'provider-unverified'});
  }
- // ForexFactory's "all day" German preliminary CPI slot is not an 08:29
- // publication. Destatis October 2026 flash CPI is scheduled for 14:00 CET
- // on 30 Oct (cross-checked with Econfeed/Destatis and Investing.com).
- // Do not flag it OVERDUE before that time, or treat the feed's arbitrary
- // all-day display time as a verified source timestamp.
- const germanCpiTime='2026-10-30T14:00:00+01:00';
- const germanCpiSource='Destatis CPI release calendar (via Econfeed, checked 28 Oct 2026); Investing.com calendar confirms 14:00 CET';
- const germanCpiUrl='https://econfeed.io/releases/de-destatis-cpi/';
- let germanCpiPresent=false;
- for(let i=0;i<rows.length;i++){
-  const e=rows[i];
-  const name=String(e.event||'').toLowerCase();
-  if(e.currency!=='EUR'||String(e.date||'').slice(0,10)!=='2026-10-30'||
-     !['german prelim cpi','german preliminary cpi','german flash cpi'].some(prefix=>name.startsWith(prefix)))continue;
-  germanCpiPresent=true;
-  if(e.releaseState==='released')continue; // Preserve independently verified Actual if available.
-  const state=Date.parse(germanCpiTime)>Date.now()?'scheduled':'overdue';
-  rows[i]={...e,date:germanCpiTime,sourceDate:germanCpiTime,timeZone:'Europe/Skopje',
-   actual:'—',releaseState:state,
-   label:state==='scheduled'?'SCHEDULED · 14:00 CET (calendar cross-check)':'OVERDUE · Actual not verified',
-   source:germanCpiSource,sourceUrl:germanCpiUrl,
-   verificationStatus:'verified-secondary-schedule',releaseTimeVerified:false,
-   forecastVerificationStatus:'provider-unverified',lastUpdate:null};
+
+ // Destatis' October 2026 preliminary CPI was published on 30 Oct.
+ // Primary release: CPI m/m -0.2%; the September comparison was +0.6%.
+ // Keep the event as RELEASED even if the current-week provider feed omits history.
+ const germanCpiDate='2026-10-30T00:00:00Z';
+ const germanCpiSource='Destatis · Press Release No. 382, 30 October 2026 · preliminary October CPI';
+ const germanCpiUrl='https://www.destatis.de/EN/Press/2026/10/PE26_382_611.html';
+ const germanCpiIndex=rows.findIndex(e=>e.currency==='EUR'&&String(e.date||'').slice(0,10)==='2026-10-30'&&
+  /^(?:German Prelim CPI|German Preliminary CPI|German Flash CPI)(?: ·.*)?$/i.test(String(e.event||'')));
+ const germanCpiRecord={
+  ...(germanCpiIndex>=0?rows[germanCpiIndex]:{}),
+  date:germanCpiDate,sourceDate:germanCpiDate,timeZone:'Europe/Skopje',time:'TBA',
+  country:'EUR',currency:'EUR',event:'German Prelim CPI m/m · Oct 2026',
+  importance:'HIGH',actual:'-0.2%',previous:'+0.6%',forecast:'—',
+  label:'RELEASED · DESTatis PRIMARY · OCTOBER CPI',
+  releaseState:'released',source:germanCpiSource,sourceUrl:germanCpiUrl,
+  verificationStatus:'verified-primary',releaseTimeVerified:false,
+  actualVerifiedAt:'2026-10-30',lastUpdate:'2026-10-30',
+  forecastVerificationStatus:'provider-unverified',
+  revisionNote:'Destatis preliminary October 2026 CPI: -0.2% m/m; September was +0.6%.'
+ };
+ if(germanCpiIndex>=0)rows[germanCpiIndex]=germanCpiRecord;
+ else if(options.includeFullSchedule)rows.push(germanCpiRecord);
+
+ // Nationwide's October HPI was released 30 Oct and later revised in its
+ // official November release: October m/m -0.1%, November m/m -0.2%.
+ const nationwideDate='2026-10-30T00:00:00Z';
+ const nationwideSource='Nationwide House Price Index · November 2026 release (1 Dec), revising October m/m to -0.1%.';
+ const nationwideUrl='https://www.nationwide.co.uk/media/hpi/download/nov-2026';
+ const nationwideIndex=rows.findIndex(e=>e.currency==='GBP'&&String(e.date||'').slice(0,10)==='2026-10-30'&&
+  /^Nationwide HPI m\/m(?: ·.*)?$/i.test(String(e.event||'')));
+ const nationwideRecord={
+  ...(nationwideIndex>=0?rows[nationwideIndex]:{}),
+  date:nationwideDate,sourceDate:nationwideDate,timeZone:'Europe/Skopje',time:'TBA',
+  country:'GBP',currency:'GBP',event:'Nationwide HPI m/m · Oct 2026',
+  importance:'MED',actual:'-0.1%',previous:'-0.3%',forecast:'—',
+  label:'RELEASED · NATIONWIDE PRIMARY · OCTOBER REVISED',
+  releaseState:'released',source:nationwideSource,sourceUrl:nationwideUrl,
+  verificationStatus:'verified-primary',releaseTimeVerified:false,
+  actualVerifiedAt:'2026-12-01',lastUpdate:'2026-12-01',
+  forecastVerificationStatus:'provider-unverified',
+  revisionNote:'October m/m was revised from unchanged in the 30 Oct first print to -0.1% in Nationwide’s 1 Dec November release.'
+ };
+ if(nationwideIndex>=0)rows[nationwideIndex]=nationwideRecord;
+ else if(options.includeFullSchedule)rows.push(nationwideRecord);
+ const nationwideNovDate='2026-12-01T00:00:00Z';
+ if(!rows.some(e=>e.currency==='GBP'&&String(e.date||'').slice(0,10)==='2026-12-01'&&/^Nationwide HPI m\/m · Nov 2026$/i.test(String(e.event||'')))){
+  rows.push({
+   date:nationwideNovDate,sourceDate:nationwideNovDate,timeZone:'Europe/Skopje',time:'TBA',
+   country:'GBP',currency:'GBP',event:'Nationwide HPI m/m · Nov 2026',
+   importance:'MED',actual:'-0.2%',previous:'-0.1%',forecast:'—',
+   label:'RELEASED · NATIONWIDE PRIMARY · NOVEMBER HPI',
+   releaseState:'released',source:'Nationwide House Price Index · November 2026 release, 1 Dec 2026.',
+   sourceUrl:nationwideUrl,verificationStatus:'verified-primary',releaseTimeVerified:false,
+   actualVerifiedAt:'2026-12-01',lastUpdate:'2026-12-01',
+   forecastVerificationStatus:'provider-unverified'
+  });
  }
- if(!germanCpiPresent&&options.includeFullSchedule){
-  // Only append to full production schedules; isolated regression fixtures omit unrelated dates.
-  const state=Date.parse(germanCpiTime)>Date.now()?'scheduled':'overdue';
-  rows.push({date:germanCpiTime,sourceDate:germanCpiTime,timeZone:'Europe/Skopje',
-   country:'EUR',currency:'EUR',event:'German Prelim CPI m/m · Oct 2026',
-   importance:'HIGH',actual:'—',previous:'—',forecast:'—',
-   label:state==='scheduled'?'SCHEDULED · 14:00 CET (calendar cross-check)':'OVERDUE · Actual not verified',
-   releaseState:state,source:germanCpiSource,sourceUrl:germanCpiUrl,
-   verificationStatus:'verified-secondary-schedule',releaseTimeVerified:false,
-   forecastVerificationStatus:'provider-unverified',lastUpdate:null});
- }
- // Keep the 30 Oct UK Nationwide HPI schedule visible even when the live
- // ForexFactory feed is unavailable. A calendar listing confirms the
- // 07:00 GMT slot, but Nationwide has not published a new numeric report
- // on its primary press page at verification time. Do not invent Actual.
- const nationwideDate='2026-10-30T08:00:00+01:00';
- if(!rows.some(e=>e.currency==='GBP'&&String(e.date||'').slice(0,10)==='2026-10-30'&&
-  /^Nationwide HPI m\/m(?: ·.*)?$/i.test(String(e.event||'')))){
-  const state=Date.parse(nationwideDate)>Date.now()?'scheduled':'overdue';
-  rows.push({date:nationwideDate,sourceDate:nationwideDate,timeZone:'Europe/Skopje',
-   country:'GBP',currency:'GBP',event:'Nationwide HPI m/m · Oct 2026',
-   importance:'MED',actual:'—',previous:'—',forecast:'—',
-   label:state==='scheduled'?'SCHEDULED · secondary calendar':'OVERDUE · numeric Actual unverified',
-   releaseState:state,source:'Investing.com economic calendar (secondary schedule; Nationwide primary October report not yet confirmed)',
-   sourceUrl:'https://www.investing.com/economic-calendar/nationwide-hpi-363',
-   verificationStatus:'verified-secondary-schedule',releaseTimeVerified:false,
-   forecastVerificationStatus:'provider-unverified',lastUpdate:null});
- }
+
  // The fallback archive can contain the same release under a different title.
  // Prefer a source-verified overlay over the manually inherited duplicate.
  // Explicit aliases avoid merging genuinely distinct metrics (e.g. CPI y/y vs core CPI).
