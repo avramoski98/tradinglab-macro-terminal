@@ -2903,7 +2903,7 @@ test('USDA commodity calendar includes official ERS and month-end NASS releases'
  }
 });
 
-test('EIA holiday schedule keeps the Dec 23 noon ET gas release, skips Dec 24 and Dec 31, and resumes Jan 7',()=>{
+test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 standard Thursday release',()=>{
  const context={Date,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
@@ -2917,24 +2917,30 @@ test('EIA holiday schedule keeps the Dec 23 noon ET gas release, skips Dec 24 an
  assert.ok(dec23,'EIA moves the Christmas-week WNGSR to 23 Dec at noon ET');
  assert.equal(dec23.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
  assert.equal(dec23.releaseState,'scheduled');
- assert.equal(dec24,undefined,'EIA explicitly cancels 24 Dec WNGSR');
- assert.equal(dec31,undefined,'EIA explicitly cancels 31 Dec WNGSR');
+ assert.equal(dec24,undefined,'main WNGSR is moved off 24 Dec');
+ assert.ok(dec31,'Dec 31 remains the standard Thursday 10:30 ET main WNGSR release');
+ assert.equal(dec31.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
  assert.ok(crude23,'standard Wednesday crude release remains 23 Dec');
  assert.ok(jan6,'standard Wednesday 10:30 ET crude release resumes 6 Jan');
  assert.ok(jan7,'standard Thursday 10:30 ET gas release resumes 7 Jan');
+ assert.equal(jan7.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
  const providerRows=context.reconcileEia([
   {date:'2026-12-23T18:00:00+01:00',title:'Natural Gas Storage',event:'Natural Gas Storage',actual:'—'},
   {date:'2026-12-24T16:30:00+01:00',title:'Natural Gas Storage',event:'Natural Gas Storage',actual:'—'},
   {date:'2026-12-31T16:30:00+01:00',title:'Natural Gas Storage',event:'Natural Gas Storage',actual:'—'}
  ]);
  const dec23Provider=providerRows.find(e=>String(e.date).startsWith('2026-12-23')&&/Natural Gas Storage/i.test(e.event));
+ const dec31Provider=providerRows.find(e=>String(e.date).startsWith('2026-12-31')&&/Natural Gas Storage/i.test(e.event));
  assert.ok(dec23Provider,'retain the official Dec 23 gas release');
  assert.equal(dec23Provider.date,'2026-12-23T18:00:00+01:00');
  assert.equal(dec23Provider.releaseState,'scheduled');
- assert.equal(providerRows.some(e=>['2026-12-24','2026-12-31'].includes(String(e.date).slice(0,10))&&/Natural Gas Storage/i.test(e.event)),false,'suppress cancelled 24 and 31 Dec provider placeholders');
- assert.equal(jan7.sourceUrl,'https://www.eia.gov/naturalgas/weekly/supplement/');
+ assert.ok(dec31Provider,'retain the standard Dec 31 main WNGSR release');
+ assert.equal(dec31Provider.releaseState,'scheduled');
+ assert.equal(dec31Provider.verificationStatus,'official-schedule');
+ assert.equal(providerRows.some(e=>String(e.date).startsWith('2026-12-24')&&/Natural Gas Storage/i.test(e.event)),false,'suppress only the moved 24 Dec provider placeholder');
+ assert.equal(jan7.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
  assert.equal(jan6.sourceUrl,'https://www.eia.gov/petroleum/supply/weekly/schedule.php');
- for(const row of [dec23,jan6,jan7])assert.equal(row.verificationStatus,'official-schedule');
+ for(const row of [dec23,dec31,jan6,jan7])assert.equal(row.verificationStatus,'official-schedule');
 });
 
 
