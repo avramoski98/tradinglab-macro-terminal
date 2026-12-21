@@ -1660,7 +1660,7 @@ const VERIFIED=[
  // 28 OCT 2026 · AUSTRALIAN CPI · OFFICIAL ABS RELEASE.
  {day:'2026-10-28',time:'01:30',dateOverride:'2026-10-28T01:30:00+01:00',ccy:'AUD',
   match:/^CPI y\/y(?: ·.*)?$/i,
-  event:'CPI y/y · Sep 2026',
+  event:'CPI y/y · Sep (ABS Australia)',
   actual:'+4.3%',previous:'+4.0%',forecast:'—',importance:'HIGH',
   label:'RELEASED · ABS PRIMARY · SEPTEMBER CPI',
   source:'Australian Bureau of Statistics · September 2026 CPI, released 28 Oct 2026 11:30 AEDT. Annual CPI 4.3%, up from 4.0% in August.',
@@ -1671,7 +1671,7 @@ const VERIFIED=[
  // 30 OCT 2026 · AUSTRALIAN PRODUCER PRICE INDEXES · OFFICIAL ABS RELEASE.
  {day:'2026-10-30',time:'01:30',dateOverride:'2026-10-30T01:30:00+01:00',ccy:'AUD',
   match:/^Producer Price Indexes(?: ·.*)?$/i,
-  event:'Producer Price Indexes · Sep 2026 quarter',
+  event:'Producer Price Indexes · Sep quarter (ABS Australia)',
   actual:'+1.1% q/q',previous:'—',forecast:'—',importance:'MED',
   label:'RELEASED · ABS PRIMARY · SEPTEMBER QUARTER',
   source:'Australian Bureau of Statistics · Producer Price Indexes, September 2026 quarter, released 30 Oct 2026 11:30 AEDT. Final demand excluding exports rose 1.1% q/q.',
@@ -1682,7 +1682,7 @@ const VERIFIED=[
  // 29 OCT 2026 · BEA ADVANCE GDP · OFFICIAL RELEASE.
  {day:'2026-10-29',time:'13:30',dateOverride:'2026-10-29T13:30:00+01:00',ccy:'USD',
   match:/^Advance GDP q\/q(?: ·.*)?$/i,
-  event:'Advance GDP q/q · Q3 2026',
+  event:'Advance GDP q/q · Q3 (annualized, BEA)',
   actual:'+3.4% SAAR',previous:'+2.2% SAAR',forecast:'—',importance:'HIGH',
   label:'RELEASED · BEA PRIMARY · Q3 ADVANCE ESTIMATE',
   source:'U.S. Bureau of Economic Analysis · GDP Advance Estimate, Q3 2026, released 29 Oct 2026 08:30 EDT. Real GDP +3.4% SAAR versus +2.2% in Q2.',
@@ -1693,7 +1693,7 @@ const VERIFIED=[
  // 29 OCT 2026 · BEA CORE PCE · OFFICIAL RELEASE.
  {day:'2026-10-29',time:'13:30',dateOverride:'2026-10-29T13:30:00+01:00',ccy:'USD',
   match:/^Core PCE Price Index m\/m(?: ·.*)?$/i,
-  event:'Core PCE Price Index m/m · Sep 2026',
+  event:'Core PCE Price Index m/m · Sep (BEA)',
   actual:'+0.3%',previous:'+0.3%',forecast:'—',importance:'HIGH',
   label:'RELEASED · BEA PRIMARY · SEPTEMBER PCE',
   source:'U.S. Bureau of Economic Analysis · Personal Income and Outlays, September 2026, released 29 Oct 2026 08:30 EDT. Core PCE price index +0.3% m/m, unchanged from August.',
@@ -1703,8 +1703,8 @@ const VERIFIED=[
 
  // 28 OCT 2026 · RBNZ OFFICIAL CASH RATE DECISION · OFFICIAL RELEASE.
  {day:'2026-10-28',time:'02:00',dateOverride:'2026-10-28T02:00:00+01:00',ccy:'NZD',
-  match:/^Official Cash Rate Decision(?: ·.*)?$/i,
-  event:'Official Cash Rate Decision · Oct 2026',
+  match:/^RBNZ Official Cash Rate Decision(?: ·.*)?$/i,
+  event:'RBNZ Official Cash Rate Decision',
   actual:'2.75%',previous:'2.75%',forecast:'—',importance:'HIGH',
   label:'RELEASED · RBNZ PRIMARY · OCR HELD',
   source:'Reserve Bank of New Zealand · OCR held at 2.75% on 28 Oct 2026; official page updated at 2:00pm NZDT.',
@@ -1715,7 +1715,7 @@ const VERIFIED=[
  // 28 OCT 2026 · BANK OF CANADA RATE DECISION · OFFICIAL RELEASE.
  {day:'2026-10-28',time:'14:45',dateOverride:'2026-10-28T14:45:00+01:00',ccy:'CAD',
   match:/^Bank of Canada Rate Decision & Monetary Policy Report(?: ·.*)?$/i,
-  event:'Bank of Canada Rate Decision · Oct 2026',
+  event:'Bank of Canada Rate Decision & Monetary Policy Report',
   actual:'2.50%',previous:'2.25%',forecast:'—',importance:'HIGH',
   label:'RELEASED · BANK OF CANADA PRIMARY',
   source:'Bank of Canada · 28 Oct 2026 decision: overnight rate increased 25 bps to 2.50%, from 2.25%.',
@@ -1725,8 +1725,8 @@ const VERIFIED=[
 
  // 30 OCT 2026 · BOJ GOVERNOR UEDA PRESS CONFERENCE · PUBLICATION/HELD STATUS.
  {day:'2026-10-30',time:'00:00',dateOverride:'2026-10-30T00:00:00Z',ccy:'JPY',
-  match:/^BoJ Governor Ueda Press Conference(?: ·.*)?$/i,
-  event:'BoJ Governor Ueda Press Conference · Oct 2026',
+  match:/^BoJ Governor Ueda Press Conference(?: ·.*|\s*\(.*)?$/i,
+  event:'BoJ Governor Ueda Press Conference (rate decision & Outlook Report time TBA)',
   actual:'Held',previous:'—',forecast:'—',importance:'HIGH',
   label:'HELD · BOJ PRIMARY · MEETING-DAY EVENT',
   source:'Bank of Japan · 29–30 Oct 2026 Monetary Policy Meeting concluded on 30 Oct. The press-conference event is marked held; no numeric actual applies.',
@@ -1736,8 +1736,8 @@ const VERIFIED=[
 
  // 30 OCT 2026 · BLS EMPLOYMENT COST INDEX · OFFICIAL RELEASE.
  {day:'2026-10-30',time:'13:30',dateOverride:'2026-10-30T13:30:00+01:00',ccy:'USD',
-  match:/^Employment Cost Index q\/q(?: ·.*)?$/i,
-  event:'Employment Cost Index q/q · Q3 2026',
+  match:/^Employment Cost Index(?: q\/q)?(?: ·.*)?$/i,
+  event:'Employment Cost Index · Q3',
   actual:'+0.8%',previous:'+0.9%',forecast:'—',importance:'HIGH',
   label:'RELEASED · BLS PRIMARY · SEPTEMBER 2026',
   source:'U.S. Bureau of Labor Statistics · Employment Cost Index, September 2026, released 30 Oct 2026 08:30 ET. Civilian compensation costs +0.8% q/q.',
