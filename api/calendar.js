@@ -2229,7 +2229,19 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   const duplicateAbs=absTradePublished&&e.currency==='AUD'&&String(e.date||'').slice(0,10)==='2026-10-29'&&/^(?:Import Prices q\/q|Import Price Index)/i.test(String(e.event||''));
   const duplicateBudget=e.currency==='GBP'&&String(e.date||'').slice(0,10)==='2026-10-28'&&/^Autumn Forecast Statement(?: ·.*)?$/i.test(String(e.event||''))&&uniqueRows.some(v=>v.currency==='GBP'&&String(v.date||'').slice(0,10)==='2026-10-28'&&/^UK Budget Statement & OBR Forecast/.test(String(v.event||''))&&v.releaseState==='released');
   const supersededIsm=e.currency==='USD'&&String(e.date||'').slice(0,10)==='2026-11-04'&&/^ISM Services PMI(?: ·.*)?$/i.test(String(e.event||''))&&e.releaseState!=='released'&&uniqueRows.some(v=>v.currency==='USD'&&String(v.date||'').slice(0,10)==='2026-11-05'&&/^ISM Services PMI(?: ·.*)?$/i.test(String(v.event||''))&&v.releaseState==='released'&&v.verificationStatus==='verified-primary');
-  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm);
+  // CBI's public schedule and the verified release overlay can both be present in
+  // provider rows under different labels. Once a dated, source-tiered Actual exists,
+  // suppress only the matching official-schedule placeholder for that same survey.
+  const cbiDay=String(e.date||'').slice(0,10);
+  const duplicateCbiPlaceholder=e.currency==='GBP'&&e.releaseState!=='released'&&
+   e.verificationStatus==='official-schedule'&&e.actual==='—'&&/CBI/i.test(String(e.event||''))&&
+   (cbiDay==='2026-12-18'||cbiDay==='2026-12-21')&&
+   uniqueRows.some(v=>v!==e&&v.currency==='GBP'&&String(v.date||'').slice(0,10)===cbiDay&&
+    v.releaseState==='released'&&/^verified-(primary|secondary)$/.test(v.verificationStatus||'')&&
+    /CBI/i.test(String(v.event||''))&&
+    ((cbiDay==='2026-12-18'&&/Industrial Trends/i.test(String(e.event||''))&&/Industrial Trends/i.test(String(v.event||'')))||
+     (cbiDay==='2026-12-21'&&/Distributive Trades/i.test(String(e.event||''))&&/Distributive Trades/i.test(String(v.event||'')))));
+  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
