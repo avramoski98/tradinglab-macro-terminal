@@ -3032,3 +3032,28 @@ test('verified CBI December publications suppress duplicate awaiting-confirmatio
  assert.equal(distributive[0].verificationStatus,'verified-secondary');
  assert.equal(out.events.filter(e=>e.currency==='GBP'&&/CBI/i.test(e.event)&&e.releaseState==='awaiting-confirmation').length,0);
 });
+
+
+test('per-currency Weekly Focus retains same-day TBA high-impact events',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const pick=(start,end)=>{const i=html.indexOf(start);assert.ok(i>=0,start+' exists');const j=html.indexOf(end,i);assert.ok(j>i,end+' follows '+start);return html.slice(i,j)};
+ const source=[
+  pick('function eventTime(x)','function isUpcomingCalendarRow'),
+  pick('function isUpcomingCalendarRow','function calendarSortTime'),
+  pick('function calendarSortTime','function major'),
+  pick('function major','function nextMajor'),
+  pick('function nextFocusEvent(c)','function recentFocusCatalysts')
+ ].join('\n');
+ const fixedNow=Date.parse('2026-12-23T11:00:00Z');
+ const FixedDate=class extends Date{static now(){return fixedNow}};
+ const rows=[
+  ['2026-12-22','09:30','JPY','Past policy event','—','—','—','HIGH'],
+  ['2026-12-24','TBA','JPY','Speech by Governor UEDA at Keidanren','—','—','—','HIGH'],
+  ['2026-12-25','00:30','JPY','Tokyo Core CPI y/y','—','—','—','HIGH']
+ ];
+ const helper=vm.runInNewContext('(()=>{'+source+';return nextFocusEvent})()', {Date:FixedDate,Intl,mergedCalendarRows:()=>rows});
+ const next=helper('JPY');
+ assert.ok(next,'a future TBA event remains eligible for Weekly Focus');
+ assert.equal(next[1],'TBA');
+ assert.match(next[3],/UEDA/);
+});
