@@ -3208,6 +3208,7 @@ test('21 Dec Stats NZ activity index is primary-verified with an unverified time
  assert.equal(rows.length,1);
  const row=rows[0];
  assert.equal(row.actual,'+1.7% y/y');
+ assert.ok(String(row.date).startsWith('2026-12-21'));
  assert.equal(row.previous,'+1.9% y/y');
  assert.equal(row.releaseState,'released');
  assert.equal(row.verificationStatus,'verified-primary');
