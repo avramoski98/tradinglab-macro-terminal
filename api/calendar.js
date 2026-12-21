@@ -1943,10 +1943,22 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'GDP Third Estimate q/q · Q3 2026',match:/^(?:Final GDP q\/q|GDP Third Estimate q\/q)$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis · GDP Third Estimate, 3rd Quarter 2026, 23 Dec 2026 08:30 EST',url:'https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Core PCE Price Index m/m · Nov 2026',match:/^(?:Core PCE Price Index m\/m|Core PCE)$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis · Personal Income and Outlays, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.bea.gov/news/2026/personal-income-and-outlays-October-2026/',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'GDP by Industry m/m · Oct 2026',match:/^(?:GDP m\/m|GDP by Industry m\/m)$/i,importance:'HIGH',source:'Statistics Canada · GDP by industry, October 2026, confirmed for 23 Dec 2026 08:30 ET',url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261130/dq261130b-eng.htm',fullScheduleOnly:true,releaseTimeVerified:true},
-{date:'2026-12-23T19:30:00+01:00',ccy:'CAD',event:'Summary of Deliberations',match:/^Summary of Deliberations$/i,importance:'HIGH',source:'Bank of Canada',url:'https://www.bankofcanada.ca/press/upcoming-events/',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-23T19:30:00+01:00',ccy:'CAD',event:'Summary of Deliberations',match:/^(?:BOC )?Summary of Deliberations$/i,importance:'HIGH',source:'Bank of Canada',url:'https://www.bankofcanada.ca/press/upcoming-events/',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Tokyo Core CPI y/y',match:/^Tokyo Core CPI y\/y$/i,importance:'HIGH',source:'Statistics Bureau of Japan',url:'https://www.stat.go.jp/english/data/cpi/1582.htm',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-24T00:00:00+01:00',ccy:'JPY',event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren',match:/^Speech by Governor UEDA at the Meeting of Councillors of Keidanren$/i,importance:'HIGH',source:'Bank of Japan Release Schedule · event listed 24 Dec 2026; time undecided',url:'https://www.boj.or.jp/en/about/calendar/index.htm',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T00:50:00+01:00',ccy:'JPY',event:'BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Bank of Japan · Minutes release schedule, 23 Dec 2026 08:50 JST (meeting held 29–30 Oct 2026)',url:'https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-22T16:00:00+01:00',ccy:'USD',event:'Conference Board Consumer Confidence · Dec 2026',match:/^(?:CB )?Consumer Confidence$/i,importance:'MED',source:'The Conference Board · December 2026 Consumer Confidence release, 22 Dec 2026 10:00 ET',url:'https://www.conference-board.org/topics/consumer-confidence/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-22T16:00:00+01:00',ccy:'USD',event:'Richmond Fed Manufacturing Survey · Dec 2026',match:/^Richmond Manufacturing Index$/i,importance:'MED',source:'Federal Reserve Bank of Richmond · official release schedule, 22 Dec 2026 10:00 ET',url:'https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'UK Current Account · Q3 2026',match:/^Current Account$/i,importance:'MED',source:'Office for National Statistics · Balance of payments, UK: July to September 2026, 22 Dec 2026 07:00 GMT',url:'https://www.ons.gov.uk/releases/balanceofpaymentsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'US Durable Goods Orders m/m · Nov 2026',match:/^Durable Goods Orders m\/m$/i,importance:'MED',source:'U.S. Census Bureau · Advance Report on Durable Goods, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'US Core Durable Goods Orders m/m · Nov 2026',match:/^Core Durable Goods Orders m\/m$/i,importance:'MED',source:'U.S. Census Bureau · Advance Report on Durable Goods, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-23T16:00:00+01:00',ccy:'USD',event:'US New Home Sales · Nov 2026',match:/^New Home Sales$/i,importance:'MED',source:'U.S. Census Bureau / HUD · New Residential Sales, November 2026, 23 Dec 2026 10:00 EST',url:'https://www.census.gov/construction/soc/schedule.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · 19 Dec 2026',match:/^Unemployment Claims$/i,matchDays:['2026-12-24'],importance:'MED',source:'U.S. Department of Labor · holiday-adjusted weekly claims release, 23 Dec 2026 08:30 EST',url:'https://oui.doleta.gov/unemploy/claims_arch.asp/laws.asp',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',match:/^(?:Payroll Employment.*|Employment Change)$/i,importance:'MED',source:'Statistics Canada · Release schedule, 23 Dec 2026 08:30 ET',url:'https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-24T00:50:00+01:00',ccy:'JPY',event:'Services Producer Price Index y/y · Nov 2026',match:/^SPPI y\/y$/i,importance:'MED',source:'Bank of Japan · Release Schedule, 24 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-24T06:00:00+01:00',ccy:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',match:/^Leading Indicators$/i,importance:'LOW',source:'Cabinet Office ESRI · Release Schedule, 24 Dec 2026 14:00 JST',url:'https://www.esri.cao.go.jp/en/stat/stat-schedule-e.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Japan Unemployment Rate · Nov 2026',match:/^Unemployment Rate$/i,importance:'MED',source:'Statistics Bureau of Japan · Labour Force Survey release schedule, 25 Dec 2026 08:30 JST',url:'https://www.stat.go.jp/english/data/roudou/1543.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 export function applyVerifiedReleaseOverlay(payload,options={}){
@@ -1977,7 +1989,8 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
  for(const o of OFFICIAL_UPCOMING){
   // Isolated test fixtures intentionally omit the complete weekly schedule.
   if(o.fullScheduleOnly&&!options.includeFullSchedule)continue;
-  const matching=rows.findIndex(e=>e.currency===o.ccy&&String(e.date||'').slice(0,10)===o.date.slice(0,10)&&o.match.test(String(e.event||'')));
+  const matchDays=new Set([o.date.slice(0,10),...(o.matchDays||[])]);
+  const matching=rows.findIndex(e=>e.currency===o.ccy&&matchDays.has(String(e.date||'').slice(0,10))&&o.match.test(String(e.event||'')));
   if(matching>=0){
    // ForexFactory has shown 06:30 CET for the BoJ 15:30 JST press conference;
    // 15:30 JST is 07:30 CET after the 25 Oct DST change. Override the feed time.
@@ -2036,7 +2049,18 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
      verificationStatus:'official-schedule',releaseTimeVerified:true};
    }
    const preserveVerified=rows[matching].releaseState==='released'&&rows[matching].verificationStatus==='verified-primary';
-   rows[matching]={...rows[matching],source:preserveVerified?(rows[matching].source||o.source):(o.source||rows[matching].source),sourceUrl:preserveVerified?(rows[matching].sourceUrl||o.url):(o.url||rows[matching].sourceUrl),releaseTimeVerified:preserveVerified?rows[matching].releaseTimeVerified:(o.releaseTimeVerified??rows[matching].releaseTimeVerified),time:o.timeLabel||rows[matching].time};
+   const preserveReleased=rows[matching].releaseState==='released',current=rows[matching];
+   rows[matching]={...current,
+    date:preserveReleased?current.date:o.date,
+    sourceDate:preserveReleased?(current.sourceDate||current.date):o.date,
+    timeZone:'Europe/Skopje',
+    event:preserveReleased?current.event:(o.event||current.event),
+    importance:rank[o.importance]>rank[current.importance]?o.importance:current.importance,
+    source:preserveVerified?(current.source||o.source):(o.source||current.source),
+    sourceUrl:preserveVerified?(current.sourceUrl||o.url):(o.url||current.sourceUrl),
+    verificationStatus:preserveReleased?current.verificationStatus:(o.scheduleVerificationStatus||'official-schedule'),
+    releaseTimeVerified:preserveReleased?current.releaseTimeVerified:(o.releaseTimeVerified??current.releaseTimeVerified),
+    time:o.timeLabel||current.time};
 
    continue;
   }
