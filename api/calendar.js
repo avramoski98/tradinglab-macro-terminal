@@ -1963,11 +1963,13 @@ const OFFICIAL_UPCOMING=[
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){
  const day=String(o.date||'').slice(0,10);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return 'scheduled';
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))return 'scheduled';
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  const timeUnverified=o.releaseTimeVerified===false||String(o.timeLabel||'').toUpperCase()==='TBA'||o.approximate===true;
+ const nonNumericPublication=/\\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|monetary policy accounts)\\b/i.test(String(o.event||''));
  const past=timeUnverified?day<today:(Number.isFinite(Date.parse(o.date))&&Date.parse(o.date)<=now.getTime());
- return past?'overdue':'scheduled';
+ if(!past)return 'scheduled';
+ return timeUnverified||nonNumericPublication?'awaiting-confirmation':'overdue';
 }
 export function applyVerifiedReleaseOverlay(payload,options={}){
  if(!Array.isArray(payload?.events))return payload;
@@ -2018,7 +2020,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
     verificationStatus:'official-schedule',releaseTimeVerified:true,
     actual:'—',forecast:'—',releaseState:state,
-    label:state==='scheduled'?'Scheduled · official':'OVERDUE · publication unverified',
+    label:state==='awaiting-confirmation'?'Awaiting confirmation · publication':state==='scheduled'?'Scheduled · official':'OVERDUE · publication unverified',
     forecastVerificationStatus:'provider-unverified',lastUpdate:null};
   }
   if(o.ccy==='NZD'&&/Building Consents/.test(o.event)&&rows[matching].releaseState!=='released'){
@@ -2036,7 +2038,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:true,
-     actual:'—',forecast:'—',releaseState:state,label:state==='scheduled'?'Scheduled · official':'OVERDUE · unverified',
+     actual:'—',forecast:'—',releaseState:state,label:state==='awaiting-confirmation'?'Awaiting confirmation · publication':state==='scheduled'?'Scheduled · official':'OVERDUE · unverified',
      forecastVerificationStatus:'provider-unverified'};
    }
    // ForexFactory often labels the euro-area series simply "Unemployment Rate".
@@ -2059,7 +2061,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    const preserveVerified=rows[matching].releaseState==='released'&&rows[matching].verificationStatus==='verified-primary';
    const preserveReleased=rows[matching].releaseState==='released',current=rows[matching];
    const state=preserveReleased?'released':officialScheduleState(o);
-   const label=preserveReleased?(current.label||'RELEASED'):(state==='overdue'?'OVERDUE · publication unverified':o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official');
+   const label=preserveReleased?(current.label||'RELEASED'):(state==='overdue'?'OVERDUE · publication unverified':state==='awaiting-confirmation'?'Awaiting confirmation · publication':o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official');
    rows[matching]={...current,
     date:preserveReleased?current.date:o.date,
     sourceDate:preserveReleased?(current.sourceDate||current.date):o.date,
@@ -2077,7 +2079,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   }
   const state=officialScheduleState(o),upcoming=state==='scheduled';
   rows.push({date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',country:o.ccy,currency:o.ccy,event:o.event,
-   importance:o.importance,previous:'—',forecast:'—',actual:'—',label:upcoming?(o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
+   importance:o.importance,previous:'—',forecast:'—',actual:'—',label:state==='awaiting-confirmation'?'Awaiting confirmation · publication':upcoming?(o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
    impact:'Neutral',releaseState:state,source:o.source,sourceUrl:o.url,
    verificationStatus:o.scheduleVerificationStatus||'official-schedule',releaseTimeVerified:o.releaseTimeVerified??(o.scheduleVerificationStatus?false:(o.approximate?false:((o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event))||(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event))?true:null))),lastUpdate:null,forecastVerificationStatus:'provider-unverified'});
  }
