@@ -1961,6 +1961,14 @@ const OFFICIAL_UPCOMING=[
 
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
+function officialScheduleState(o,now=new Date()){
+ const day=String(o.date||'').slice(0,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return 'scheduled';
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+ const timeUnverified=o.releaseTimeVerified===false||String(o.timeLabel||'').toUpperCase()==='TBA'||o.approximate===true;
+ const past=timeUnverified?day<today:(Number.isFinite(Date.parse(o.date))&&Date.parse(o.date)<=now.getTime());
+ return past?'overdue':'scheduled';
+}
 export function applyVerifiedReleaseOverlay(payload,options={}){
  if(!Array.isArray(payload?.events))return payload;
  const rows=payload.events.map(e=>({...e}));
@@ -2005,7 +2013,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    if(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event)&&rows[matching].releaseState!=='released'){
    // ForexFactory may use an approximate 20:03 CET time; the Fed confirms 20:00 CET.
    // A past scheduled multi-metric survey without verified publication remains OVERDUE.
-   const state=Date.parse(o.date)>Date.now()?'scheduled':'overdue';
+   const state=officialScheduleState(o);
    rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
     event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
     verificationStatus:'official-schedule',releaseTimeVerified:true,
@@ -2014,7 +2022,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     forecastVerificationStatus:'provider-unverified',lastUpdate:null};
   }
   if(o.ccy==='NZD'&&/Building Consents/.test(o.event)&&rows[matching].releaseState!=='released'){
-    const state=Date.parse(o.date)>Date.now()?'scheduled':'overdue';
+    const state=officialScheduleState(o);
     rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'verified-secondary-schedule',releaseTimeVerified:false,
@@ -2024,7 +2032,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    }
    if(o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event)&&rows[matching].releaseState!=='released'){
     // Prefer the official ECB time and schedule metadata over unverified provider fields.
-    const state=Date.parse(o.date)>Date.now()?'scheduled':'overdue';
+    const state=officialScheduleState(o);
     rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:true,
@@ -2035,7 +2043,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    // Match and normalize it to the official Eurostat row instead of adding a
    // duplicate OVERDUE event in LIVE mode. Never fabricate September Actual.
    if(o.ccy==='EUR'&&/^Euro Area Unemployment Rate/.test(o.event)&&rows[matching].releaseState!=='released'){
-    const state=Date.parse(o.date)>Date.now()?'scheduled':'overdue';
+    const state=officialScheduleState(o);
     rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:false,
@@ -2050,6 +2058,8 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    }
    const preserveVerified=rows[matching].releaseState==='released'&&rows[matching].verificationStatus==='verified-primary';
    const preserveReleased=rows[matching].releaseState==='released',current=rows[matching];
+   const state=preserveReleased?'released':officialScheduleState(o);
+   const label=preserveReleased?(current.label||'RELEASED'):(state==='overdue'?'OVERDUE · publication unverified':o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official');
    rows[matching]={...current,
     date:preserveReleased?current.date:o.date,
     sourceDate:preserveReleased?(current.sourceDate||current.date):o.date,
@@ -2060,14 +2070,15 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     sourceUrl:preserveVerified?(current.sourceUrl||o.url):(o.url||current.sourceUrl),
     verificationStatus:preserveReleased?current.verificationStatus:(o.scheduleVerificationStatus||'official-schedule'),
     releaseTimeVerified:preserveReleased?current.releaseTimeVerified:(o.releaseTimeVerified??current.releaseTimeVerified),
+    releaseState:state,label,lastUpdate:preserveReleased?current.lastUpdate:null,
     time:o.timeLabel||current.time};
 
    continue;
   }
-  const upcoming=Date.parse(o.date)>Date.now();
+  const state=officialScheduleState(o),upcoming=state==='scheduled';
   rows.push({date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',country:o.ccy,currency:o.ccy,event:o.event,
-   importance:o.importance,previous:'—',forecast:'—',actual:'—',label:upcoming?(o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
-   impact:'Neutral',releaseState:upcoming?'scheduled':'overdue',source:o.source,sourceUrl:o.url,
+   importance:o.importance,previous:'—',forecast:'—',actual:'—',label:upcoming?(o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
+   impact:'Neutral',releaseState:state,source:o.source,sourceUrl:o.url,
    verificationStatus:o.scheduleVerificationStatus||'official-schedule',releaseTimeVerified:o.releaseTimeVerified??(o.scheduleVerificationStatus?false:(o.approximate?false:((o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event))||(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event))?true:null))),lastUpdate:null,forecastVerificationStatus:'provider-unverified'});
  }
 
