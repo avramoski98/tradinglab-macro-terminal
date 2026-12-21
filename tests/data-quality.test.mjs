@@ -2732,11 +2732,12 @@ test('Weekly Focus deduplication prefers verified calendar provenance over legac
  assert.equal(rows[0].verificationStatus,'verified-primary');
  assert.equal(rows[0].sourceUrl,verified.sourceUrl);
 });
-test('Initial Jobless Claims holiday schedule links to the official DOL publication calendar',()=>{
+test('Initial Jobless Claims holiday schedule follows the FRED release calendar for 24 Dec',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
- assert.ok(calendar.includes("url:'https://oui.doleta.gov/unemploy/claims_arch.asp'"));
- assert.ok(!calendar.includes("url:'https://oui.doleta.gov/unemploy/archive.asp'"));
- assert.ok(calendar.includes("Wednesday, 23 Dec 2026 at 08:30 EST"));
+ assert.ok(calendar.includes("url:'https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01'"));
+ assert.ok(calendar.includes("2026-12-24T14:30:00+01:00"));
+ assert.ok(calendar.includes("Thursday, 24 Dec 2026 at 07:30 CST (08:30 EST)"));
+ assert.ok(!calendar.includes("Wednesday, 23 Dec 2026 at 08:30 EST"));
 });
 
 
