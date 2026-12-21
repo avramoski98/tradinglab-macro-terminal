@@ -1625,6 +1625,18 @@ const VERIFIED=[
   status:'verified-primary',sourcePublishedAt:'2026-12-21',releaseTimeVerified:false,
   verifiedAt:'2026-12-21T04:36:16Z',timeLabel:'TBA',force:true},
 
+
+ // 11 NOV 2026 · DESTatis FINAL OCTOBER CPI · OFFICIAL CORRECTION PUBLISHED 17 NOV.
+ {day:'2026-11-11',time:'00:00',dateOverride:'2026-11-11T00:00:00Z',ccy:'EUR',
+  match:/^German CPI m\/m(?: ·.*)?$/i,
+  event:'German CPI m/m · Oct 2026 Final',
+  actual:'-0.1%',previous:'+0.6%',forecast:'—',importance:'HIGH',
+  label:'RELEASED · DESTatis FINAL · CORRECTED 17 NOV',
+  source:'Destatis · Press Release No. 392, October 2026 final CPI, corrected 17 Nov 2026. Final CPI m/m -0.1%; September m/m +0.6%.',
+  url:'https://www.destatis.de/EN/Press/2026/11/PE26_392_611.html',
+  status:'verified-primary',sourcePublishedAt:'2026-11-17',releaseTimeVerified:false,
+  verifiedAt:'2026-12-21T04:36:16Z',timeLabel:'TBA',force:true},
+
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
 // Luxembourg schedule. These remain SCHEDULED until actuals are independently
@@ -1928,8 +1940,8 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
  // Primary release: CPI m/m -0.2%; the September comparison was +0.6%.
  // Keep the event as RELEASED even if the current-week provider feed omits history.
  const germanCpiDate='2026-10-30T00:00:00Z';
- const germanCpiSource='Destatis · Press Release No. 382, 30 October 2026 · preliminary October CPI';
- const germanCpiUrl='https://www.destatis.de/EN/Press/2026/10/PE26_382_611.html';
+ const germanCpiSource='Destatis · October 2026 preliminary CPI release (30 Oct) and official correction (17 Nov 2026).';
+ const germanCpiUrl='https://www.destatis.de/EN/Press/2026/11/PE26_392_611.html';
  const germanCpiIndex=rows.findIndex(e=>e.currency==='EUR'&&String(e.date||'').slice(0,10)==='2026-10-30'&&
   /^(?:German Prelim CPI|German Preliminary CPI|German Flash CPI)(?: ·.*)?$/i.test(String(e.event||'')));
  const germanCpiRecord={
@@ -1940,9 +1952,9 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   label:'RELEASED · DESTatis PRIMARY · OCTOBER CPI',
   releaseState:'released',source:germanCpiSource,sourceUrl:germanCpiUrl,
   verificationStatus:'verified-primary',releaseTimeVerified:false,
-  actualVerifiedAt:'2026-10-30',lastUpdate:'2026-10-30',
+  actualVerifiedAt:'2026-10-30',lastUpdate:'2026-11-17',
   forecastVerificationStatus:'provider-unverified',
-  revisionNote:'Destatis preliminary October 2026 CPI: -0.2% m/m; September was +0.6%.'
+  revisionNote:'The 30 Oct preliminary print was -0.2% m/m (September +0.6%); Destatis corrected the final October CPI to -0.1% m/m on 17 Nov 2026. This event preserves the preliminary print.'
  };
  if(germanCpiIndex>=0)rows[germanCpiIndex]=germanCpiRecord;
  else if(options.includeFullSchedule)rows.push(germanCpiRecord);
