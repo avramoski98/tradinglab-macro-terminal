@@ -3202,6 +3202,25 @@ test('21 Dec CFNAI November numeric release remains secondary until FRED updates
 });
 
 
+test('21 Dec Stats NZ activity index is primary-verified with an unverified time label',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const rows=out.events.filter(e=>e.currency==='NZD'&&e.event==='New Zealand Activity Index · Nov 2026');
+ assert.equal(rows.length,1);
+ const row=rows[0];
+ assert.equal(row.actual,'+1.7% y/y');
+ assert.equal(row.previous,'+1.9% y/y');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.releaseTimeVerified,false);
+ assert.equal(row.timeLabel,'TBA');
+ assert.equal(row.sourceUrl,'https://www.stats.govt.nz/indicators/new-zealand-activity-index/');
+ assert.match(row.source,/not a GDP growth estimate/);
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/New Zealand Activity Index · Nov 2026/);
+ assert.match(html,/STATS NZ PRIMARY · COMPOSITE ACTIVITY \+1\.7% Y\/Y/);
+ assert.match(html,/verificationStatus:'verified-primary',sourceUrl:'https:\/\/www\.stats\.govt\.nz\/indicators\/new-zealand-activity-index\//);
+});
+ 
 test('21 Dec CFNAI static fallback preserves secondary numeric provenance',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('const STATIC_CAL=[');
