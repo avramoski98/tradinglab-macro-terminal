@@ -74,7 +74,7 @@ function auditSeries(events,currency,checkedAt){
  }
  return [...groups].map(([key,rows])=>{
   const [category,...parts]=key.split('|'),name=parts.join('|');
-  const quarterly=/q\\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
+  const quarterly=/q\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
   const frequency=quarterly?'quarterly':'monthly',required=quarterly?2:6;
   const visible=rows.filter(row=>{
    const date=Date.parse(row.releaseDate||row.referenceDate||'');
@@ -109,7 +109,7 @@ async function readVerifiedArchive(checkedAt){
   }
   const series=[...groups].map(([key,rows])=>{
    const [category,...parts]=key.split('|'),name=parts.join('|');
-   const quarterly=/q\\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
+   const quarterly=/q\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
    const frequency=quarterly?'quarterly':'monthly',required=quarterly?2:6;
    const visible=rows.filter(row=>{
     const date=Date.parse(row.releaseDate||row.referenceDate||'');
