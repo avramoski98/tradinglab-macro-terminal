@@ -2679,7 +2679,7 @@ test('holiday-week USDA commodity calendar includes official NASS releases and s
 test('normalized calendar events preserve verification provenance and render unverified midnight as TBA',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('function normalizeEvent(');
- const end=html.indexOf('\\nfunction countryToCcy',start);
+ const end=html.indexOf('\nfunction countryToCcy',start);
  assert.ok(start>=0&&end>start,'normalizeEvent function is present');
  const fn=html.slice(start,end);
  const normalize=vm.runInNewContext('('+fn+')',{countryToCcy:()=>'',inferImpact:()=> 'Neutral',inferSurprise:()=> 'Update'});
@@ -2722,7 +2722,7 @@ test('Weekly Focus deduplication prefers verified calendar provenance over legac
  assert.ok(html.includes("verificationStatus:x.verificationStatus||null,sourceUrl:x.sourceUrl||null"));
  assert.ok(html.includes("forecastVerified=['verified-primary','verified-secondary'].includes(x.forecastVerificationStatus)"));
  const start=html.indexOf('function catalystSourcePriority(');
- const end=html.indexOf('\\nfunction allCatalysts()',start);
+ const end=html.indexOf('\nfunction allCatalysts()',start);
  assert.ok(start>=0&&end>start,'verified catalyst dedupe helper is present');
  const source=html.slice(start,end);
  const helpers=vm.runInNewContext('(()=>{'+source+';return {dedupeCatalysts,catalystSourcePriority}})()',{
