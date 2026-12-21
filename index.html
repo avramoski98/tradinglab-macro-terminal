@@ -508,8 +508,8 @@ function renderRelease(x){let cls=impactClass(x);return `<div class="release"><d
 
 let RATE_STATE=null;
 const RATE_SNAPSHOT_KEY='tl_rates_snapshot_v2';
-function rateProbFmt(n){n=Number(n);return Number.isFinite(n)?n.toFixed(2)+'%':'—'}
-function rateDeltaFmt(n){n=Number(n);return Number.isFinite(n)?`${n>0?'+':''}${n.toFixed(2)}pp`:'—'}
+function rateProbFmt(n){if(n===null||n===undefined||n===''||n==='—')return '—';n=Number(n);return Number.isFinite(n)?n.toFixed(2)+'%':'—'}
+function rateDeltaFmt(n){if(n===null||n===undefined||n===''||n==='—')return '—';n=Number(n);return Number.isFinite(n)?`${n>0?'+':''}${n.toFixed(2)}pp`:'—'}
 function rateValues(rows,field){let out={};for(let r of rows||[]){let raw=r[field];if(raw===null||raw===undefined||raw===''||raw==='—')continue;let v=Number(raw);if(Number.isFinite(v))out[r.rate]=v}return out}
 function rateSnapshot(stamp,values,kind='market'){return {stamp:String(stamp||''),values,kind}}
 function rateHistory(payload){
