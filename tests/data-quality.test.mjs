@@ -2893,3 +2893,42 @@ test('EIA weekly holiday schedule preserves Dec 31 and resumes Jan 6/7 standard 
  assert.equal(jan6.sourceUrl,'https://www.eia.gov/petroleum/supply/weekly/schedule.php');
  for(const row of [dec31,jan6,jan7])assert.equal(row.verificationStatus,'official-schedule');
 });
+
+
+test('USDA December 2026 NASS calendar includes the missing official releases from 1–18 December',()=>{
+ const context={Date,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const rows=context.usdaRows();
+ const expected=[
+  ['2026-12-01','Cotton System','6660'],
+  ['2026-12-01','Fats & Oils','6661'],
+  ['2026-12-01','Grain Crushings','6662'],
+  ['2026-12-02','Broiler Hatchery','6663'],
+  ['2026-12-03','Dairy Products','6664'],
+  ['2026-12-03','Slaughter Weekly','6665'],
+  ['2026-12-04','Peanut Prices','6666'],
+  ['2026-12-08','Broiler Hatchery','6667'],
+  ['2026-12-10','Slaughter Weekly','6670'],
+  ['2026-12-11','Cost of Pollination','6671'],
+  ['2026-12-11','North American Potatoes','6672'],
+  ['2026-12-11','Peanut Prices','6673'],
+  ['2026-12-14','Turkey Hatchery','6674'],
+  ['2026-12-15','Local Food Marketing Practices Survey','12612'],
+  ['2026-12-16','Broiler Hatchery','6675'],
+  ['2026-12-17','Slaughter Weekly','6676'],
+  ['2026-12-18','Cattle on Feed','6677'],
+  ['2026-12-18','County Estimates Barley, Oats, Winter Wheat, Durum Wheat, Spring Wheat','6678'],
+  ['2026-12-18','National Hop Report','6679'],
+  ['2026-12-18','Peanut Prices','6680'],
+  ['2026-12-18','Potato Stocks','6681']
+ ];
+ for(const [day,event,id] of expected){
+  const row=rows.find(x=>x.date===day+'T21:00:00+01:00'&&x.event===event);
+  assert.ok(row,event+' should be present on '+day);
+  assert.equal(row.releaseState,'released',event+' publication is linked to its official NASS release page');
+  assert.equal(row.verificationStatus,'verified-primary');
+  assert.equal(row.actual,'—','do not fabricate a numeric Actual for a multi-metric report');
+  assert.equal(row.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/'+id);
+ }
+});
