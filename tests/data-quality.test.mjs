@@ -2878,9 +2878,9 @@ test('USDA commodity calendar includes official ERS and month-end NASS releases'
   ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
   ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS','https://usda.azureedge.us/about-usda/reports-and-data/agency-reports'],
-  ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
-  ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
-  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-24T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-24T21:00:00+01:00','Peanut Prices','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
+  ['2026-12-24T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
   ['2026-12-28T21:00:00+01:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
   ['2026-12-30T21:00:00+01:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
   ['2026-12-30T21:00:00+01:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026'],
@@ -2897,8 +2897,8 @@ test('USDA commodity calendar includes official ERS and month-end NASS releases'
   if(Date.parse(date)>Date.now())assert.equal(row.sourceUrl,url);
  }
  for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
-  assert.equal(rows.some(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event),true,event+' is scheduled for 23 Dec per USDA NASS');
-  assert.equal(rows.some(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event),false,event+' is not scheduled on the 24 Dec federal holiday');
+  assert.equal(rows.some(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event),true,event+' is scheduled for 24 Dec per USDA NASS');
+  assert.equal(rows.some(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event),false,event+' is not scheduled on 23 Dec');
  }
 });
 
