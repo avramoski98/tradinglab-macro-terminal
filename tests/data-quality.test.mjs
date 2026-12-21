@@ -3064,9 +3064,11 @@ test('USD weekly initial claims Oct 31–Dec 12 2026 are primary-verified from o
  const rows=archive.currencies.USD.filter(x=>x.event==='Initial Jobless Claims'&&x.frequency==='weekly'&&/^2026-(10-31|11-(07|14|21|28)|12-(05|12))$/.test(x.reference)).sort((a,b)=>a.reference.localeCompare(b.reference));
  assert.equal(rows.length,7);
  assert.deepEqual(rows.map(x=>[x.reference,x.actual]),[
-  ['2026-10-31',191],['2026-11-07',200],['2026-11-14',203],['2026-11-21',191],['2026-11-28',181],['2026-12-05',195],['2026-12-12',181]
+  ['2026-10-31',191],['2026-11-07',202],['2026-11-14',203],['2026-11-21',191],['2026-11-28',181],['2026-12-05',195],['2026-12-12',181]
  ]);
  assert.ok(rows.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl.startsWith('https://oui.doleta.gov/press/2026/')&&x.releaseDate&&x.sourceUpdatedAt&&x.verifiedAt));
+ assert.equal(rows.find(x=>x.reference==='2026-11-07').revisionVintage,'2026-11-19');
+ assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
  assert.equal(archive.audit.total,540);
