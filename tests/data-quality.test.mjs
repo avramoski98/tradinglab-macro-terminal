@@ -3187,7 +3187,7 @@ test('21 Dec Euro Area Flash Consumer Confidence is primary-verified and no long
 });
 
 
-test('21 Dec CFNAI November numeric release remains secondary until FRED updates',()=>{
+test('21 Dec CFNAI November release is primary-verified from FRED',()=>{
  for(const payload of [
   {mode:'live',events:[{date:'2026-12-21T14:30:00+01:00',currency:'USD',event:'Chicago Fed National Activity Index',actual:'—',previous:'-0.06',releaseState:'overdue',importance:'LOW'}]},
   {mode:'schedule-fallback',events:[]}
@@ -3200,11 +3200,11 @@ test('21 Dec CFNAI November numeric release remains secondary until FRED updates
   assert.equal(row.previous,'0.00');
   assert.equal(row.forecast,'—');
   assert.equal(row.releaseState,'released');
-  assert.equal(row.verificationStatus,'verified-secondary');
+  assert.equal(row.verificationStatus,'verified-primary');
   assert.equal(row.releaseTimeVerified,true);
-  assert.equal(row.sourceUrl,'https://tradingeconomics.com/united-states/chicago-fed-national-activity-index/news/611469');
-  assert.match(row.source,/Trading Economics.*November CFNAI -0\.15/);
-  assert.match(row.source,/FRED table data still ends at October/);
+  assert.equal(row.sourceUrl,'https://fred.stlouisfed.org/series/CFNAI');
+  assert.match(row.source,/FRED series CFNAI.*Federal Reserve Bank of Chicago/);
+  assert.match(row.source,/FRED updated 21 Dec 2026 at 07:35 CST/);
   assert.equal(out.events.filter(e=>e.currency==='USD'&&/Chicago Fed National Activity Index/.test(e.event)&&e.releaseState==='overdue').length,0);
  }
 });
@@ -3253,7 +3253,7 @@ test('21 Dec Stats NZ activity index is primary-verified with an unverified time
  assert.match(html,/verificationStatus:'verified-primary',sourceUrl:'https:\/\/www\.stats\.govt\.nz\/indicators\/new-zealand-activity-index\//);
 });
  
-test('21 Dec CFNAI static fallback preserves secondary numeric provenance',()=>{
+test('21 Dec CFNAI static fallback preserves primary FRED provenance',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('const STATIC_CAL=[');
  const end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
@@ -3261,8 +3261,8 @@ test('21 Dec CFNAI static fallback preserves secondary numeric provenance',()=>{
  const rows=html.slice(start,end);
  assert.match(rows,/Chicago Fed National Activity Index · Nov 2026/);
  assert.match(rows,/-0\.15/);
- assert.match(rows,/Trading Economics 21 Dec report.*November CFNAI -0\.15/i);
- assert.match(rows,/Secondary-verified numeric growth catalyst/i);
+ assert.match(rows,/FRED series CFNAI.*Federal Reserve Bank of Chicago/i);
+ assert.match(rows,/Primary-verified official FRED growth catalyst/i);
 });
 
 test('Economic Trends top summary uses verified archive series instead of stale static fallback',()=>{
