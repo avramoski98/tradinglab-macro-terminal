@@ -38,6 +38,23 @@ async function read(name,query=''){
  const parsed=Object.fromEntries(params.entries());
  return invoke(handler,parsed);
 }
+function pastScheduledG10Events(events,checkedAt){
+ const now=Date.parse(checkedAt);
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(checkedAt));
+ return (events||[]).filter(e=>{
+  const currency=String(e.currency||e.ccy||'').toUpperCase();
+  if(!G10.includes(currency))return false;
+  const state=String(e.releaseState||e.status||'').toLowerCase();
+  const label=String(e.label||'').toLowerCase();
+  const pending=['pending','scheduled','checking','awaiting-confirmation'].includes(state)||label.includes('pending');
+  if(!pending)return false;
+  const day=String(e.date||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+  const timeUnverified=e.releaseTimeVerified===false||String(e.timeLabel||e.time||'').toUpperCase()==='TBA';
+  const past=timeUnverified?day<today:(Number.isFinite(Date.parse(e.date))&&Date.parse(e.date)<now);
+  return past;
+ }).map(e=>({date:e.date,currency:e.currency||e.ccy,event:e.event,releaseState:e.releaseState||e.status||null,label:e.label||null,source:e.source||null,verificationStatus:e.verificationStatus||null}));
+}
 function auditSeries(events){
  const groups=new Map();
  for(const e of events||[]){
@@ -89,11 +106,15 @@ export default async function handler(req,res){
  for(const name of names){
   try{
    const {ok,status,data:d}=await read(name);
-   let ready=ok&&d.mode==='live',reason=ready?'live':d.mode||'upstream error',overdue=0,overdueEvents=[];
+   let ready=ok&&d.mode==='live',reason=ready?'live':d.mode||'upstream error',overdue=0,overdueEvents=[],pastScheduledEvents=[];
    if(name==='calendar'){
     overdueEvents=(d.events||[]).filter(e=>e.releaseState==='overdue').map(e=>({date:e.date,currency:e.currency,event:e.event,source:e.source||null,verificationStatus:e.verificationStatus||null}));
     overdue=overdueEvents.length;
-    if(overdue){ready=false;reason=overdue+' overdue releases';}
+    pastScheduledEvents=pastScheduledG10Events(d.events,checkedAt);
+    if(overdue||pastScheduledEvents.length){
+     ready=false;
+     reason=[overdue?overdue+' overdue releases':null,pastScheduledEvents.length?pastScheduledEvents.length+' past scheduled/pending G10 events':null].filter(Boolean).join('; ');
+    }
    }
    if(name==='commodity-calendar'){
     overdueEvents=(d.events||[]).filter(e=>e.releaseState==='overdue').map(e=>({date:e.date,currency:e.currency,event:e.event,source:e.source||null,verificationStatus:e.verificationStatus||null}));
@@ -104,7 +125,7 @@ export default async function handler(req,res){
    if(name==='markets'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available prices without a verifiable quote timestamp';}
    if(name==='sectors'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available sector data without a verifiable quote timestamp';}
    if(name==='news'&&(!Array.isArray(d.items)||!d.items.length||!(d.financialJuiceLive===true||(d.reutersConfigured===true&&Array.isArray(d.reuters)&&d.reuters.length>0)))){ready=false;reason='No live news provider returned items';}
-   checks.push({service:name,ready,httpStatus:status,mode:d.mode||null,reason,overdue,overdueEvents,sourceUpdatedAt:d.sourceUpdatedAt||null});
+   checks.push({service:name,ready,httpStatus:status,mode:d.mode||null,reason,overdue,overdueEvents,pastScheduled:pastScheduledEvents.length,pastScheduledEvents,sourceUpdatedAt:d.sourceUpdatedAt||null});
   }catch(e){
    checks.push({service:name,ready:false,reason:'timeout or invalid response',error:String(e?.message||e)});
   }
