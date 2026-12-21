@@ -1796,19 +1796,19 @@ const VERIFIED=[
   verifiedAt:'2026-12-21T15:37:00Z',force:true},
 
 
-// 21 DEC 2026 · CHICAGO FED NATIONAL ACTIVITY INDEX · SECONDARY-VERIFIED ACTUAL.
-// Chicago Fed's official release calendar confirms the 21 Dec 08:30 ET release.
-// Trading Economics reports November at -0.15 and October revised to 0.00.
-// FRED still displays October as its latest observation, so keep this secondary.
+// 21 DEC 2026 · CHICAGO FED NATIONAL ACTIVITY INDEX · PRIMARY-VERIFIED FROM FRED.
+// FRED's CFNAI series, sourced from the Federal Reserve Bank of Chicago, shows Nov 2026 at -0.15
+// and Oct revised to 0.00; FRED updated 21 Dec 2026 at 07:35 CST.
+// Chicago Fed's official release calendar confirms publication on 21 Dec at 08:30 ET.
 {day:'2026-12-21',time:'14:30',dateOverride:'2026-12-21T14:30:00+01:00',ccy:'USD',
  match:/^(?:Chicago Fed )?National Activity Index(?: ·.*)?$/i,
  event:'Chicago Fed National Activity Index · Nov 2026',
  actual:'-0.15',previous:'0.00',forecast:'—',importance:'LOW',
- label:'RELEASED · CFNAI -0.15 · SECONDARY VERIFIED',
- source:'Trading Economics reports the Chicago Fed November 2026 CFNAI at -0.15 and October revised to 0.00. The Chicago Fed release calendar confirms publication on 21 Dec at 08:30 ET. FRED still displays October as its latest observation, so November remains secondary-verified pending an accessible primary data update. No consensus forecast was supplied.',
- url:'https://tradingeconomics.com/united-states/chicago-fed-national-activity-index/news/611469',
- status:'verified-secondary',numericActualVerified:true,
- releaseTimeVerified:true,sourcePublishedAt:'2026-12-21T13:40:00Z',verifiedAt:'2026-12-21T21:36:16Z',force:true},
+ label:'RELEASED · CFNAI -0.15 · PRIMARY VERIFIED',
+ source:'FRED series CFNAI, sourced from the Federal Reserve Bank of Chicago, shows November 2026 at -0.15 and October revised to 0.00. FRED updated 21 Dec 2026 at 07:35 CST; the Chicago Fed official release calendar confirms publication on 21 Dec at 08:30 ET. No consensus forecast was supplied.',
+ url:'https://fred.stlouisfed.org/series/CFNAI',
+ status:'verified-primary',numericActualVerified:true,
+ releaseTimeVerified:true,sourcePublishedAt:'2026-12-21T13:35:00Z',verifiedAt:'2026-12-21T22:36:16Z',force:true},
 ];
 
 const OFFICIAL_UPCOMING=[
