@@ -579,7 +579,7 @@ test('displayed G10 calendar respects verified qualitative releases without nume
 test('headline inflation series never mixes CPI q/q or m/m with y/y',()=>{const src=html.slice(html.indexOf('function verifiedArchiveSeries'),html.indexOf('function econIndicatorList'));const c={ARCHIVE_ECON_POINTS:{NZD:[{category:'inflation',event:'Quarterly CPI y/y',reference:'2026-09',actual:3.7,releaseDate:'2026-10-22',verificationStatus:'verified-primary'},{category:'inflation',event:'Quarterly CPI q/q',reference:'2026-09',actual:0.7,releaseDate:'2026-10-22',verificationStatus:'verified-primary'}],GBP:[{category:'inflation',event:'CPI y/y',reference:'2026-09',actual:3.5,releaseDate:'2026-10-21',verificationStatus:'verified-primary'},{category:'inflation',event:'CPI m/m',reference:'2026-09',actual:0.4,releaseDate:'2026-10-21',verificationStatus:'verified-primary'}]}};vm.createContext(c);vm.runInContext(src,c);assert.equal(c.verifiedArchiveSeries('NZD','inflation',{primary:true}).length,1);assert.equal(c.verifiedArchiveSeries('NZD','inflation',{primary:true})[0][1],3.7);assert.equal(c.verifiedArchiveSeries('GBP','inflation',{primary:true}).length,1);assert.equal(c.verifiedArchiveSeries('GBP','inflation',{primary:true})[0][1],3.5);});
 test('G10 summary and verified snapshot both select annual headline CPI only',()=>{const annual='latest(rr,/^(?:Headline CPI|Monthly CPI|Quarterly CPI|CPI|HICP)';assert.equal(html.split(annual).length-1,2);});
 test('monthly coverage cannot be mislabeled quarterly',()=>{const a=html.slice(html.indexOf('function observationMonthKey'),html.indexOf('function freshnessInfo'));vm.runInContext(a,ctx);const c=ctx.coverageInfo([['2026-08',1],['2026-09',2]],'claims');assert.equal(c.required,6);assert.equal(c.complete,false);});
-test('null rates do not display 0%',()=>{const a=html.slice(html.indexOf('function rateNumber'),html.indexOf('function rateSnapshot'));vm.runInContext(a,ctx);assert.equal(ctx.rateProbFmt(null),'—');assert.equal(ctx.rateProbFmt(0),'0.00%');assert.deepEqual(JSON.parse(JSON.stringify(ctx.rateValues([{rate:'2%',latest:null}],'latest'))),{});});
+test('null rates do not display 0%',()=>{const a=html.slice(html.indexOf('function rateProbFmt'),html.indexOf('function rateSnapshot'));vm.runInContext(a,ctx);assert.equal(ctx.rateProbFmt(null),'—');assert.equal(ctx.rateProbFmt(0),'0.00%');assert.deepEqual(JSON.parse(JSON.stringify(ctx.rateValues([{rate:'2%',latest:null}],'latest'))),{});});
 test('bank sections never borrow another bank probabilities',()=>{const source=ctx.cleanText(fs.readFileSync('tests/fixtures/rates-source.txt','utf8'));const boj=ctx.parseProbabilities(ctx.bankSection(source,{name:'Bank of Japan'}));assert.equal(boj.hike,0);assert.equal(boj.hold,95.1);assert.equal(ctx.parseProbabilities(ctx.bankSection(source,{name:'Reserve Bank of New Zealand'})),null);assert.equal(ctx.bankSection(source,{name:'Bank of Canada'}),'');});
 test('verified snapshot has traceable, non-future observations and honest coverage totals',()=>{const d=JSON.parse(fs.readFileSync('assets/economic-archive.json')),rows=Object.values(d.currencies).flat(),verified=rows.filter(x=>x.verificationStatus==='verified-primary');assert.equal(d.audit.verified,verified.length);assert.equal(d.audit.total,rows.length);const keys=new Set();for(const x of verified){assert.ok(Number.isFinite(x.actual));assert.equal(new URL(x.sourceUrl).protocol,'https:');assert.ok(Date.parse(x.verifiedAt)<=Date.now());if(x.releaseDate)assert.ok(Date.parse(x.releaseDate)<=Date.now());assert.equal(x.forecast,null,'primary statistics do not supply verified market consensus');const key=[x.event,x.reference,x.source].join('|');assert.ok(!keys.has(key),key);keys.add(key)}for(const [c,rr] of Object.entries(d.currencies))assert.ok(rr.some(x=>x.verificationStatus==='verified-primary'&&/GDP/.test(x.event)),c+' GDP coverage');});
 test('reviewed calendar actuals preserve forecasts without claiming consensus verification',()=>{const context={Date,Intl,console,AbortSignal,process,setTimeout,clearTimeout};vm.createContext(context);vm.runInContext(fs.readFileSync('lib/calendar-legacy.mjs','utf8').replace('export default async function','async function'),context);const result=context.applyPrimaryActuals([{date:'2026-10-07T01:30:00+02:00',currency:'JPY',event:'Labor Cash Earnings y/y',actual:'—',forecast:'3.3%',previous:'2.4%'}])[0];assert.equal(result.actual,'3.8%');assert.equal(result.forecast,'3.3%');assert.equal(result.verificationStatus,'verified-primary');assert.equal(result.forecastVerificationStatus,'provider-unverified');});
@@ -707,15 +707,12 @@ test('October 23 CAD retail and Michigan final releases resolve overdue without 
  assert.equal(unresolvedNonScheduleOverdue(out),0);
 });
 
-test('weekly focus includes late October 23 verified-secondary catalysts and caveats',()=>{
+test('Weekly Focus does not surface October catalysts in the current seven-day window',()=>{
  const h=fs.readFileSync('index.html','utf8');
- assert.ok(h.includes('US Michigan final (23 Oct, 16:00 CEST)'));
- assert.ok(h.includes('Canada August Retail Sales (23 Oct, 14:30 CEST)'));
- assert.ok(h.includes('not independently verified against the University of Michigan primary bulletin'));
- assert.ok(h.includes('NEW / PRIMARY VERIFIED — Canada August Retail Sales'));
- assert.ok(h.includes('Statistics Canada · Retail trade, August 2026'));
- assert.ok(h.includes('market forecast is provider-unverified'));
- assert.ok(!h.includes('primary bulletin not independently retrieved'));
+ assert.ok(h.includes('const now=Date.now(),cutoff=now-7*86400000'));
+ assert.ok(h.includes('t>=cutoff&&t<=now'));
+ assert.ok(h.includes('Latest verified releases · last 7 days'));
+ assert.ok(h.includes('No primary/secondary verified G10 release has been recorded in the last 7 days yet.'));
 });
 
 test('G10 revised quarterly GDP Q1/Q2 history has two primary-source observations',()=>{
@@ -1211,11 +1208,10 @@ test('official Japan Oct 6 Ueda speech and Oct 8 Economy Watchers are released w
  }
 });
 
-test('Weekly Focus and Overview never claim a fixed October freshness date',()=>{
- assert.ok(html.includes('Currency Focus · Latest verified catalysts + upcoming policy week'));
- assert.ok(html.includes('Source verification and publication timestamps are shown per release'));
- assert.ok(!html.includes('Official releases below were checked on 7 October 2026'));
- assert.ok(!html.includes('Currency Focus · 23 October catalysts + next policy week'));
+test('Weekly Focus clearly separates live weekly catalysts from the archived 3M baseline',()=>{
+ assert.ok(html.includes('TRADINGLAB WEEKLY OVERVIEW · LIVE CALENDAR / ARCHIVED 3M BASE'));
+ assert.ok(html.includes('Currency Focus · Verified releases + upcoming high-impact events'));
+ assert.ok(html.includes('the 3M currency baseline is archived; weekly catalysts are separate'));
 });
 
 test('Oct 7 CHF foreign currency reserves are released with secondary-only provenance',()=>{
