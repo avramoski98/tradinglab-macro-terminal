@@ -1511,6 +1511,18 @@ const VERIFIED=[
  url:'https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1126.html',status:'verified-primary',
  sourcePublishedAt:'2026-12-21',releaseTimeVerified:true,verifiedAt:'2026-12-21T04:04:05Z',force:true},
 
+
+// 21 Dec 2026 · RBNZ November credit-card spending. The official C13 table
+// reports total billings y/y +1.8% for Nov and revised Oct +4.9%.
+// The exact 03:00 CET slot comes from the calendar feed; keep it unverified as a time.
+{day:'2026-12-21',time:'03:00',dateOverride:'2026-12-21T03:00:00+01:00',ccy:'NZD',
+ match:/^Credit Card Spending y\/y(?: ·.*)?$/i,
+ event:'Credit Card Spending y/y · Nov 2026',actual:'1.8%',previous:'4.9%',forecast:'—',importance:'LOW',
+ label:'RELEASED · RBNZ CREDIT CARD SPENDING +1.8% Y/Y',
+ source:'Reserve Bank of New Zealand · Credit card spending (C13), November 2026. Total billings y/y seasonally adjusted +1.8% in November; October revised to +4.9%. Official release date 21 Dec 2026; intraday time follows the calendar feed and is not independently confirmed by RBNZ.',
+ url:'https://www.rbnz.govt.nz/statistics/series/lending-and-monetary/credit-card-spending',status:'verified-primary',
+ sourcePublishedAt:'2026-12-21',releaseTimeVerified:false,verifiedAt:'2026-12-21T04:04:05Z',force:true},
+
 ];
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
