@@ -2932,3 +2932,81 @@ test('USDA December 2026 NASS calendar includes the missing official releases fr
   assert.equal(row.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/'+id);
  }
 });
+
+
+test('USDA October and November 2026 NASS calendars include all omitted official releases',()=>{
+ const context={Date,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const rows=context.usdaRows();
+ const expected=[
+  ['2026-10-01','21:00','Cotton System','6586'],
+  ['2026-10-01','21:00','Fats & Oils','6587'],
+  ['2026-10-01','21:00','Grain Crushings','6588'],
+  ['2026-10-01','21:00','Slaughter Weekly','6589'],
+  ['2026-10-02','21:00','Peanut Prices','6590'],
+  ['2026-10-05','21:00','Dairy Products','6591'],
+  ['2026-10-07','21:00','Broiler Hatchery','6593'],
+  ['2026-10-08','21:00','Slaughter Weekly','6594'],
+  ['2026-10-09','21:00','Peanut Prices','6597'],
+  ['2026-10-13','21:00','Turkey Hatchery','6599'],
+  ['2026-10-14','21:00','Broiler Hatchery','6601'],
+  ['2026-10-15','21:00','Slaughter Weekly','6602'],
+  ['2026-10-16','21:00','Peanut Prices','6603'],
+  ['2026-10-20','21:00','Chickens and Eggs','6605'],
+  ['2026-10-21','21:00','Broiler Hatchery','6606'],
+  ['2026-10-22','18:00','Rice Stocks','6608'],
+  ['2026-10-22','21:00','Livestock Slaughter','6609'],
+  ['2026-10-22','21:00','Milk Production','6610'],
+  ['2026-10-22','21:00','Slaughter Weekly','6611'],
+  ['2026-10-23','21:00','Cattle on Feed','6612'],
+  ['2026-10-23','21:00','Cold Storage','6613'],
+  ['2026-10-23','21:00','Peanut Prices','6614'],
+  ['2026-10-23','21:00','Poultry Slaughter','6615'],
+  ['2026-10-27','21:00','Peanut Stocks and Processing','6617'],
+  ['2026-10-28','21:00','Broiler Hatchery','6618'],
+  ['2026-10-29','21:00','Slaughter Weekly','6619'],
+  ['2026-10-30','18:00','Organics','12119'],
+  ['2026-10-30','21:00','Agricultural Prices','6620'],
+  ['2026-10-30','21:00','Egg Products','6621'],
+  ['2026-10-30','21:00','Peanut Prices','6622'],
+  ['2026-11-02','21:00','Cotton System','6623'],
+  ['2026-11-02','21:00','Fats & Oils','6624'],
+  ['2026-11-02','21:00','Flour Milling','6625'],
+  ['2026-11-02','21:00','Grain Crushings','6626'],
+  ['2026-11-04','21:00','Broiler Hatchery','6628'],
+  ['2026-11-05','21:00','Dairy Products','6629'],
+  ['2026-11-05','21:00','Slaughter Weekly','6630'],
+  ['2026-11-06','21:00','Peanut Prices','6631'],
+  ['2026-11-12','21:00','Broiler Hatchery','6636'],
+  ['2026-11-12','21:00','Slaughter Weekly','6637'],
+  ['2026-11-13','21:00','Peanut Prices','6638'],
+  ['2026-11-13','21:00','Turkey Hatchery','6639'],
+  ['2026-11-16','22:00','Crop Progress','6640'],
+  ['2026-11-18','21:00','Broiler Hatchery','6641'],
+  ['2026-11-19','21:00','Livestock Slaughter','6642'],
+  ['2026-11-19','21:00','Slaughter Weekly','6643'],
+  ['2026-11-20','21:00','Cattle on Feed','6644'],
+  ['2026-11-20','21:00','Milk Production','6645'],
+  ['2026-11-20','21:00','Peanut Prices','6646'],
+  ['2026-11-23','21:00','Chickens and Eggs','6648'],
+  ['2026-11-23','22:00','Crop Progress','6649'],
+  ['2026-11-24','21:00','Cold Storage','6650'],
+  ['2026-11-25','21:00','Broiler Hatchery','6651'],
+  ['2026-11-25','21:00','Peanut Stocks and Processing','6652'],
+  ['2026-11-25','21:00','Poultry Slaughter','6653'],
+  ['2026-11-27','21:00','Peanut Prices','6655'],
+  ['2026-11-27','21:00','Slaughter Weekly','6656'],
+  ['2026-11-30','21:00','Agricultural Prices','6657'],
+  ['2026-11-30','21:00','Egg Products','6658'],
+  ['2026-11-30','22:00','Crop Progress','6659']
+ ];
+ for(const [day,time,event,id] of expected){
+  const row=rows.find(x=>x.date===day+'T'+time+':00+01:00'&&x.event===event);
+  assert.ok(row,event+' should be present on '+day);
+  assert.equal(row.releaseState,'released',event+' should link to the official NASS release');
+  assert.equal(row.verificationStatus,'verified-primary');
+  assert.equal(row.actual,'—','do not fabricate a numeric Actual');
+  assert.equal(row.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/'+id);
+ }
+});
