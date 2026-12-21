@@ -3234,7 +3234,7 @@ test('21 Dec USDA Chickens and Eggs stays overdue until ESMIS confirms publicati
  assert.equal(row.verificationStatus,'unverified');
  assert.equal(row.label,'UNVERIFIED');
  assert.equal(row.actual,'—','multi-metric report must not be collapsed into a fabricated numeric Actual');
- assert.equal(row.sourceUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php');
+ assert.equal(row.sourceUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026');
  assert.equal(row.lastUpdate,null);
  assert.match(row.note,/past scheduled time alone does not verify publication/);
 });
