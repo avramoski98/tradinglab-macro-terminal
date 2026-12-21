@@ -958,7 +958,7 @@ function mergeEconHistory(staticPts,dynamicPts){
 }
 function observationMonthKey(v){let s=String(v||'');return /^\d{4}-\d{2}/.test(s)?s.slice(0,7):s}
 function coverageInfo(points,id){
- const p=points||[],quarterly=/gdp|quarterly|q\\/q/i.test(id),required=quarterly?2:6;
+ const p=points||[],quarterly=/gdp|quarterly|q\/q/i.test(id),required=quarterly?2:6;
  const valid=x=>x&&['verified-primary','verified-secondary'].includes(x[3])&&Number.isFinite(Number(x[1]))&&Number.isFinite(Date.parse(x[2]))&&Date.parse(x[2])<=Date.now();
  const verified=p.filter(valid),primary=verified.filter(x=>x[3]==='verified-primary'),secondary=verified.filter(x=>x[3]==='verified-secondary');
  const periods=[...new Set(verified.map(x=>observationMonthKey(x[0])).filter(Boolean))].sort();
@@ -982,7 +982,7 @@ function freshnessInfo(latest,quarterly=false,latestTier=null){
  const label=latestTier==='verified-secondary'?base+' · SECONDARY':base;
  return {label,tone:base==='FRESH'?'green':base==='WATCH'?'amber':'red',days};
 }
-function verifiedArchiveSeries(ccy,cat,def){return (ARCHIVE_ECON_POINTS[ccy]||[]).filter(e=>{if(e.category!==cat||!['verified-primary','verified-secondary'].includes(e.verificationStatus)||!e.releaseDate||!Number.isFinite(Number(e.actual)))return false;let ev=String(e.event||'');if(def.primary)return cat==='inflation'?/^(?:Headline CPI|Monthly CPI|Quarterly CPI|CPI|HICP)\\s+y\\/y\\b/i.test(ev):cat==='labor'?(ccy==='NOK'?/^Unemployment rate · trend$/i.test(ev):/^Unemployment rate/i.test(ev)):/manufacturing|proxy/i.test(ev);return (def.re&&def.re.test(ev))||(def.id==='core'&&/CPI-ATE|CPIF|trimmed mean|Core HICP/i.test(ev))}).map(e=>[e.reference,Number(e.actual),e.releaseDate,e.verificationStatus])}
+function verifiedArchiveSeries(ccy,cat,def){return (ARCHIVE_ECON_POINTS[ccy]||[]).filter(e=>{if(e.category!==cat||!['verified-primary','verified-secondary'].includes(e.verificationStatus)||!e.releaseDate||!Number.isFinite(Number(e.actual)))return false;let ev=String(e.event||'');if(def.primary)return cat==='inflation'?/^(?:Headline CPI|Monthly CPI|Quarterly CPI|CPI|HICP)\s+y\/y\b/i.test(ev):cat==='labor'?(ccy==='NOK'?/^Unemployment rate · trend$/i.test(ev):/^Unemployment rate/i.test(ev)):/manufacturing|proxy/i.test(ev);return (def.re&&def.re.test(ev))||(def.id==='core'&&/CPI-ATE|CPIF|trimmed mean|Core HICP/i.test(ev))}).map(e=>[e.reference,Number(e.actual),e.releaseDate,e.verificationStatus])}
 function econIndicatorList(ccy,cat){
  let cfg=econCfg(cat),base=cfg.data[ccy],defs=(ccy==='JPY'&&cat==='labor')?[...ECON_INDICATOR_DEFS[cat].map(d=>d.id==='wages'?{...d,re:/^average cash earnings y\/y$/i}:d),{id:'realwages',label:'Real Wage Growth y/y',re:/^real wage growth y\/y$/i,unit:'%',decimals:1}]:ECON_INDICATOR_DEFS[cat],out=[];
  if(ccy==='JPY'&&cat==='growth')defs=[...defs,{id:'household',label:'Household Consumption y/y · real',re:/^household consumption expenditure y\/y · real$/i,unit:'%',decimals:1}];
