@@ -135,6 +135,7 @@ export default async function handler(req,res){
   const banks=await Promise.all(BANKS.map((bank,index)=>fetchBankFromRoot(bank,index,rootText,rootError)));
   const cards=banks.map(bank=>({
     id:bank.id,ccy:bank.ccy,name:bank.name,nextMeeting:bank.nextMeeting,current:bank.current,
+     policyRateUpdatedAt:bank.policyRateUpdatedAt||null,policyRateSource:bank.policyRateSource||null,policyNote:bank.policyNote||null,
     source:bank.source,live:bank.live,stale:bank.stale,checkedAt:bank.checkedAt,
     sourceUpdatedAt:bank.sourceUpdatedAt,error:bank.error||null,
     probabilities:bank.probabilities||{hike:NaN,hold:NaN,cut:NaN},
