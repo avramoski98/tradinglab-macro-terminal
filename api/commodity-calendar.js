@@ -45,7 +45,7 @@ const USDA_EVENTS=[
   ['2026-10-30','18:00','Organics','AGRI','MED','USDA NASS','Organic Agriculture','Annual report'],
   ['2026-10-30','21:00','Agricultural Prices','AGRI','MED','USDA NASS','Farm Prices · Livestock · Crops','Monthly price report'],
   ['2026-10-30','21:00','Egg Products','LIVESTOCK','LOW','USDA NASS','Eggs','Monthly report'],
-  ['2026-10-30','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Weekly price report']
+  ['2026-10-30','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Weekly price report'],
   ['2026-10-05','22:00','Crop Progress','AGRI','MED','USDA NASS','Corn · Soybeans · Cotton · Wheat','Weekly progress/condition'],
   ['2026-10-09','18:00','WASDE','AGRI','HIGH','USDA','Wheat · Corn · Soybeans · Cotton','Multi-metric report'],
   ['2026-10-09','18:00','Crop Production','AGRI','HIGH','USDA NASS','Corn · Soybeans · Cotton · Wheat','Multi-metric report'],
@@ -83,7 +83,7 @@ const USDA_EVENTS=[
   ['2026-11-27','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
   ['2026-11-30','21:00','Agricultural Prices','AGRI','MED','USDA NASS','Farm Prices · Livestock · Crops','Monthly price report'],
   ['2026-11-30','21:00','Egg Products','LIVESTOCK','LOW','USDA NASS','Eggs','Monthly report'],
-  ['2026-11-30','22:00','Crop Progress','AGRI','MED','USDA NASS','Corn · Soybeans · Cotton · Wheat','Weekly progress/condition']
+  ['2026-11-30','22:00','Crop Progress','AGRI','MED','USDA NASS','Corn · Soybeans · Cotton · Wheat','Weekly progress/condition'],
   ['2026-11-02','22:00','Crop Progress','AGRI','MED','USDA NASS','Corn · Soybeans · Cotton · Wheat','Weekly progress/condition'],
   ['2026-11-09','22:00','Crop Progress','AGRI','MED','USDA NASS','Corn · Soybeans · Cotton · Wheat','Weekly progress/condition'],
   ['2026-11-10','18:00','WASDE','AGRI','HIGH','USDA','Wheat · Corn · Soybeans · Cotton','Multi-metric report'],
