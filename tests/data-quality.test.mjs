@@ -3102,3 +3102,20 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.equal(archive.audit.primaryVerified,485);
  assert.equal(archive.audit.secondaryVerified,35);
 });
+
+test('DOL Christmas-week Initial Jobless Claims is scheduled for 24 Dec, not 23 Dec',()=>{
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const matches=fallback.events.filter(e=>e.currency==='USD'&&/Initial Jobless Claims · week ending 19 Dec 2026/.test(e.event));
+ assert.equal(matches.length,1,'one Christmas-week claims release');
+ assert.equal(matches[0].date,'2026-12-24T14:30:00+01:00');
+ assert.equal(matches[0].releaseState,'scheduled');
+ assert.equal(matches[0].sourceUrl,'https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01');
+ assert.equal(fallback.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-23')&&/Initial Jobless Claims/.test(e.event)).length,0,'no false 23 Dec claims release');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-23T14:30:00+01:00',currency:'USD',event:'Unemployment Claims',releaseState:'scheduled',importance:'MED'},
+  {date:'2026-12-24T14:30:00+01:00',currency:'USD',event:'Unemployment Claims',releaseState:'scheduled',importance:'MED'}
+ ]},{includeFullSchedule:true});
+ const liveMatches=live.events.filter(e=>e.currency==='USD'&&/Initial Jobless Claims · week ending 19 Dec 2026/.test(e.event));
+ assert.equal(liveMatches.length,1,'live and official schedule reconcile to one release');
+ assert.equal(liveMatches[0].date,'2026-12-24T14:30:00+01:00');
+});
