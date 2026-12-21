@@ -3213,7 +3213,7 @@ test('21 Dec Stats NZ activity index is primary-verified with an unverified time
  assert.equal(row.releaseState,'released');
  assert.equal(row.verificationStatus,'verified-primary');
  assert.equal(row.releaseTimeVerified,false);
- assert.equal(row.timeLabel,'TBA');
+ assert.equal(row.time,'TBA');
  assert.equal(row.sourceUrl,'https://www.stats.govt.nz/indicators/new-zealand-activity-index/');
  assert.match(row.source,/not a GDP growth estimate/);
  const html=fs.readFileSync('index.html','utf8');
