@@ -2676,3 +2676,44 @@ test('holiday-week USDA commodity calendar includes official NASS releases and s
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
 });
+test('normalized calendar events preserve verification provenance and render unverified midnight as TBA',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('function normalizeEvent(');
+ const end=html.indexOf('\\nfunction countryToCcy',start);
+ assert.ok(start>=0&&end>start,'normalizeEvent function is present');
+ const fn=html.slice(start,end);
+ const normalize=vm.runInNewContext('('+fn+')',{countryToCcy:()=>'',inferImpact:()=> 'Neutral',inferSurprise:()=> 'Update'});
+ const ueda=normalize({
+  date:'2026-12-24T00:00:00+01:00',
+  currency:'JPY',
+  event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren',
+  releaseTimeVerified:false,
+  releaseState:'scheduled',
+  verificationStatus:'official-schedule',
+  source:'Bank of Japan official calendar',
+  sourceUrl:'https://www.boj.or.jp/en/about/calendar/index.htm',
+  forecastVerificationStatus:'provider-unverified',
+  actual:'—'
+ });
+ assert.equal(ueda.time,'TBA');
+ assert.equal(ueda.releaseTimeVerified,false);
+ assert.equal(ueda.verificationStatus,'official-schedule');
+ assert.equal(ueda.sourceUrl,'https://www.boj.or.jp/en/about/calendar/index.htm');
+ assert.equal(ueda.source,'Bank of Japan official calendar');
+ assert.equal(ueda.forecastVerificationStatus,'provider-unverified');
+ const released=normalize({
+  date:'2026-12-21T01:30:00+01:00',
+  currency:'AUD',
+  event:'Private Sector Credit m/m · Nov 2026',
+  releaseTimeVerified:true,
+  releaseState:'released',
+  verificationStatus:'verified-primary',
+  sourceUrl:'https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1126.html',
+  sourceUpdatedAt:'2026-12-21T00:30:00Z',
+  actual:'+0.6%'
+ });
+ assert.equal(released.time,'01:30');
+ assert.equal(released.verificationStatus,'verified-primary');
+ assert.equal(released.sourceUrl,'https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1126.html');
+ assert.equal(released.lastUpdate,'2026-12-21T00:30:00Z');
+});
