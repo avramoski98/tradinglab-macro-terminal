@@ -2769,6 +2769,19 @@ test('G10 S&P PMI archive has six source-verified monthly observations with expl
  assert.ok(html.includes('P/S'));
 });
 
+test('CBI December 2026 survey releases are sourced and unpublished past reports await confirmation',()=>{
+ const calendar=fs.readFileSync('api/calendar.js','utf8');
+ assert.ok(calendar.includes('CBI Monthly Industrial Trends Survey'));
+ assert.ok(calendar.includes('CBI Distributive Trades Survey'));
+ assert.ok(calendar.includes('CBI Monthly Service Sector Survey'));
+ assert.ok(calendar.includes('CBI December Growth Indicator'));
+ assert.ok(calendar.includes('2026-12-18T12:00:00+01:00'));
+ assert.ok(calendar.includes('2026-12-21T12:00:00+01:00'));
+ assert.ok(calendar.includes('2026-12-22T01:01:00+01:00'));
+ assert.ok(calendar.includes("url:'https://www.cbi.org.uk/economics/surveys/'"));
+ assert.ok(calendar.includes('survey|monthly report|growth indicator'));
+});
+
 test('per-currency Weekly Focus catalysts are restricted to verified releases from the last seven days',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('function recentFocusCatalysts(');
