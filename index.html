@@ -839,8 +839,9 @@ function sparkSvg(points){
  let pts=coords.map(x=>x.join(',')).join(' '),last=coords[coords.length-1];
  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" aria-label="Six month trend"><line class="spark-bg" x1="0" y1="'+(H-4)+'" x2="'+W+'" y2="'+(H-4)+'"></line><polyline class="spark-line" points="'+pts+'"></polyline><circle class="spark-dot" cx="'+last[0]+'" cy="'+last[1]+'" r="3"></circle></svg><div class="trend-history">'+points.map(x=>econMonth(x[0])+' '+x[1].toFixed(1)).join(' · ')+'</div>';
 }
-function topSummary(cfg){
- let rows=G10_ORDER.map(c=>{let o=cfg.data[c],p=o?.p||[],last=p[p.length-1],d6=deltaFrom(p,6)||deltaFrom(p,3)||deltaFrom(p,1);return{c,o,p,last,d:d6?.v??0}});
+function topSummary(cfg,id){
+ const category=id==='labortrends'?'labor':id==='growthtrends'?'growth':'inflation';
+ let rows=G10_ORDER.map(c=>{let o=cfg.data[c],verified=econIndicatorList(c,category)[0],p=verified?.p||o?.p||[],last=p[p.length-1],d6=deltaFrom(p,6)||deltaFrom(p,3)||deltaFrom(p,1);return{c,o,p,last,d:d6?.v??0}});
  let highest=[...rows].filter(x=>x.last).sort((a,b)=>b.last[1]-a.last[1])[0],lowest=[...rows].filter(x=>x.last).sort((a,b)=>a.last[1]-b.last[1])[0],up=[...rows].sort((a,b)=>b.d-a.d)[0],down=[...rows].sort((a,b)=>a.d-b.d)[0];
  return '<div class="trend-strip"><div><div class="k">Highest latest</div><div class="v">'+highest.c+' '+fmtTrendVal(cfg,highest.last[1])+'</div></div><div><div class="k">Lowest latest</div><div class="v">'+lowest.c+' '+fmtTrendVal(cfg,lowest.last[1])+'</div></div><div><div class="k">Strongest rise</div><div class="v">'+up.c+' '+(up.d>0?'+':'')+up.d.toFixed(1)+'</div></div><div><div class="k">Strongest fall</div><div class="v">'+down.c+' '+(down.d>0?'+':'')+down.d.toFixed(1)+'</div></div></div>';
 }
@@ -860,7 +861,7 @@ function econTrendSection(id){
    +'<td>'+sparkSvg(p)+'</td><td><div class="trend-num" style="color:#ffb000">'+focusText+'</div><div class="mini">'+view.toUpperCase()+' focus</div></td></tr>';
  }).join('');
  el.innerHTML='<div class="trend-hero"><div class="kicker">TRADINGLAB · ECONOMIC TRENDS</div><h2 style="margin:3px 0 7px;font-size:17px">'+cfg.title+'</h2><div class="mini" style="font-size:12px">'+cfg.subtitle+'</div></div>'
-  +'<div class="trend-tabs">'+tabs+'</div>'+topSummary(cfg)
+  +'<div class="trend-tabs">'+tabs+'</div>'+topSummary(cfg,id)
   +'<div class="trend-table"><table><thead><tr><th>CCY / Metric</th><th>Latest</th><th>Latest Δ</th><th>3M Δ</th><th>6M Δ</th><th>Trend</th><th>Coverage</th><th>Last Update</th><th>History</th><th>Selected</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
   +'<div class="trend-note"><span class="trend-source">DATA:</span> '+cfg.source+' · Coverage requires 6 monthly or 2 quarterly source-verified observations spanning the required window. Primary and secondary verified observations count separately and are shown as P/S; unverified legacy values do not count. LAST UPDATE uses the latest verified source publication date and its source tier is labelled.</div>';
  el.querySelectorAll('.trend-tab').forEach(b=>b.addEventListener('click',()=>{TREND_VIEW[id]=b.dataset.view;econTrendSection(id)}));
