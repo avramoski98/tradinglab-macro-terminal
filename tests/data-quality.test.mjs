@@ -2782,6 +2782,14 @@ test('CBI December 2026 survey releases are sourced and unpublished past reports
  assert.ok(calendar.includes('survey|monthly report|growth indicator'));
 });
 
+test('calendar and degraded news provider responses use bounded CDN caching',()=>{
+ const calendar=fs.readFileSync('lib/calendar-legacy.mjs','utf8');
+ const news=fs.readFileSync('api/news.js','utf8');
+ assert.ok(calendar.includes("s-maxage=30, stale-while-revalidate=180"));
+ assert.ok(news.includes("s-maxage=30, stale-while-revalidate=180"));
+ assert.ok(news.includes("Retry-After','60'"));
+});
+
 test('per-currency Weekly Focus catalysts are restricted to verified releases from the last seven days',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('function recentFocusCatalysts(');
