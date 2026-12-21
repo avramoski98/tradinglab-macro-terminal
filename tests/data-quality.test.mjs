@@ -2813,15 +2813,23 @@ test('calendar and degraded news provider responses use bounded CDN caching',()=
  assert.ok(news.includes("Retry-After','60'"));
 });
 
-test('CBI Industrial Trends and Distributive Trades releases carry official primary provenance',()=>{
+test('CBI December releases use official actuals, withhold unsupported previous and time fields',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
- assert.ok(calendar.includes("actual:'-15',previous:'-12'"));
+ assert.ok(calendar.includes("event:'CBI Total Order Books · Dec 2026'"));
+ assert.ok(calendar.includes("actual:'-15',previous:'—'"));
  assert.ok(calendar.includes("actual:'-16',previous:'9'"));
+ assert.ok(calendar.includes("releaseTimeVerified:false,timeLabel:'TBA'"));
  assert.ok(calendar.includes("status:'verified-primary',numericActualVerified:true"));
  assert.ok(calendar.includes("url:'https://www.cbi.org.uk/media-centre/articles/retail-downturn-resumes-in-december-cbi-distributive-trades-survey/'"));
- assert.ok(calendar.includes('CBI official Distributive Trades Survey published 21 Dec 2026'));
- assert.ok(calendar.includes('CBI official Industrial Trends Survey published 18 Dec 2026'));
- assert.ok(!calendar.includes('FinancialJuice RSS published 21 Dec 2026 11:00:17 GMT'));
+ assert.ok(calendar.includes('public release does not state the previous total-orders balance'));
+ assert.ok(calendar.includes('public release page does not specify a publication time'));
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const industrial=out.events.find(e=>e.currency==='GBP'&&e.event==='CBI Total Order Books · Dec 2026');
+ const retail=out.events.find(e=>e.currency==='GBP'&&e.event==='CBI Distributive Trades Survey · Dec 2026');
+ assert.ok(industrial);assert.equal(industrial.actual,'-15');assert.equal(industrial.previous,'—');
+ assert.equal(industrial.releaseState,'released');assert.equal(industrial.time,'TBA');assert.equal(industrial.releaseTimeVerified,false);
+ assert.ok(retail);assert.equal(retail.actual,'-16');assert.equal(retail.previous,'9');
+ assert.equal(retail.releaseState,'released');assert.equal(retail.time,'TBA');assert.equal(retail.releaseTimeVerified,false);
 });
 
 test('per-currency Weekly Focus catalysts are restricted to verified releases from the last seven days',()=>{
