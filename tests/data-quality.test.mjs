@@ -2734,15 +2734,20 @@ test('Weekly Focus deduplication prefers verified calendar provenance over legac
  assert.equal(rows[0].verificationStatus,'verified-primary');
  assert.equal(rows[0].sourceUrl,verified.sourceUrl);
 });
-test('Initial Jobless Claims schedule follows the DOL Christmas-week exception and standard Thursday dates',()=>{
+test('Initial Jobless Claims schedule follows the FRED Christmas-week date and standard Thursday dates',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
- assert.ok(calendar.includes("url:'https://oui.doleta.gov/unemploy/archive.asp'"));
- assert.ok(calendar.includes("2026-12-23T14:30:00+01:00"));
- assert.ok(calendar.includes("Wednesday, 23 Dec 2026 at 08:30 EST (14:30 CET)"));
- assert.ok(calendar.includes("2026-12-31T14:30:00+01:00"));
- assert.ok(calendar.includes("standard Thursday UI Weekly Claims release at 08:30 EST"));
+ const source="https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01";
+ const christmas=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 19 Dec 2026"));
+ assert.ok(christmas,'Christmas-week claims override exists');
+ assert.match(christmas,/date:'2026-12-24T14:30:00\+01:00'/);
+ assert.match(christmas,/FRED release calendar/);
+ assert.ok(christmas.includes("url:'"+source+"'"));
+ assert.doesNotMatch(christmas,/date:'2026-12-23T14:30:00\+01:00'/);
+ const yearEnd=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 26 Dec 2026"));
+ assert.ok(yearEnd,'year-end claims override exists');
+ assert.match(yearEnd,/date:'2026-12-31T14:30:00\+01:00'/);
+ assert.ok(yearEnd.includes("url:'"+source+"'"));
  assert.ok(calendar.includes("2027-01-07T14:30:00+01:00"));
- assert.ok(!calendar.includes("2026-12-24T14:30:00+01:00"));
 });
 
 
