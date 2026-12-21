@@ -25,10 +25,10 @@ test('NZD and CAD official labour release dates remain in fallback and dedupe in
   assert.equal(rows[0].releaseTimeVerified,true);
  }
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[
-  {date:'2026-11-03T22:45:00+01:00',currency:'NZD',event:'Employment Change q/q',releaseState:'scheduled'},
-  {date:'2026-11-03T22:45:00+01:00',currency:'NZD',event:'Unemployment Rate',releaseState:'scheduled'},
-  {date:'2026-11-06T14:30:00+01:00',currency:'CAD',event:'Employment Change',releaseState:'scheduled'},
-  {date:'2026-11-06T14:30:00+01:00',currency:'CAD',event:'Unemployment Rate',releaseState:'scheduled'}
+  {date:'2026-11-03T22:45:00+01:00',currency:'NZD',event:'NZ Employment Change q/q',releaseState:'scheduled'},
+  {date:'2026-11-03T22:45:00+01:00',currency:'NZD',event:'NZ Unemployment Rate',releaseState:'scheduled'},
+  {date:'2026-11-06T14:30:00+01:00',currency:'CAD',event:'Canada Employment Change',releaseState:'scheduled'},
+  {date:'2026-11-06T14:30:00+01:00',currency:'CAD',event:'Canada Unemployment Rate',releaseState:'scheduled'}
  ]},{includeFullSchedule:true});
  for(const [ccy,date,match] of expected){
   const rows=live.events.filter(e=>e.currency===ccy&&e.date===date&&
