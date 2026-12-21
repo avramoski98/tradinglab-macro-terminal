@@ -1,4 +1,5 @@
 const TARGET_TZ='Europe/Skopje';
+const USDA_SCHEDULE_URL='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026';
 const FF_THIS_WEEK='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 const FF_NEXT_WEEK='https://nfs.faireconomy.media/ff_calendar_nextweek.json';
 
@@ -31,7 +32,16 @@ const USDA_EVENTS=[
   ['2026-12-10','18:00','WASDE','AGRI','HIGH','USDA','Wheat · Corn · Soybeans · Cotton','Multi-metric report'],
   ['2026-12-10','18:00','Crop Production','AGRI','HIGH','USDA NASS','Corn · Soybeans · Cotton · Wheat','Multi-metric report'],
   ['2026-12-10','18:00','Cotton Ginnings','COTTON','MED','USDA NASS','Cotton','Multi-metric report'],
-  ['2026-12-22','18:00','Cotton Ginnings','COTTON','MED','USDA NASS','Cotton','Multi-metric report']
+  ['2026-12-21','21:00','Chickens and Eggs','LIVESTOCK','LOW','USDA NASS','Eggs · Poultry','Monthly report'],
+  ['2026-12-22','18:00','Cotton Ginnings','COTTON','MED','USDA NASS','Cotton','Multi-metric report'],
+  ['2026-12-22','21:00','Milk Production','DAIRY','HIGH','USDA NASS','Milk · Dairy','Monthly report'],
+  ['2026-12-23','21:00','Broiler Hatchery','LIVESTOCK','LOW','USDA NASS','Poultry','Weekly report'],
+  ['2026-12-23','21:00','Cold Storage','MEAT','HIGH','USDA NASS','Beef · Pork · Poultry','Cold storage report'],
+  ['2026-12-23','21:00','Hogs and Pigs','LIVESTOCK','HIGH','USDA NASS','Lean Hogs','Inventory report'],
+  ['2026-12-23','21:00','Poultry Slaughter','LIVESTOCK','MED','USDA NASS','Poultry','Slaughter report'],
+  ['2026-12-24','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
+  ['2026-12-24','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
+  ['2026-12-24','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report']
 ];
 
 
@@ -75,7 +85,7 @@ function usdaRows(){
  const now=Date.now();
  return USDA_EVENTS.map(([date,time,event,category,importance,source,markets,format])=>{
   const releaseDate=iso(date,time),past=now>=new Date(releaseDate).getTime();
-  const sourceUrl=past?OFFICIAL_REPORTS[date+'|'+event]:null,published=Boolean(sourceUrl);
+  const officialReportUrl=OFFICIAL_REPORTS[date+'|'+event],published=Boolean(officialReportUrl),sourceUrl=officialReportUrl||(!past?USDA_SCHEDULE_URL:null);
   return {date:releaseDate,timeZone:TARGET_TZ,country:'COM',currency:'COM',event,category,markets,importance,source,
    sourceUrl:sourceUrl||null,verificationStatus:published?'verified-primary':past?'unverified':'official-schedule',
    lastUpdate:published?releaseDate:null,previous:'—',forecast:format,actual:'—',
