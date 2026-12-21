@@ -847,19 +847,19 @@ function econTrendSection(id){
  let rows=G10_ORDER.map(c=>{
   let o=cfg.data[c],category=id==='labortrends'?'labor':id==='growthtrends'?'growth':'inflation',verifiedSeries=econIndicatorList(c,category)[0],p=verifiedSeries?.p||o?.p||[],last=p[p.length-1],d1=deltaFrom(p,1),d3=deltaFrom(p,3),d6=deltaFrom(p,6),state=semanticState(cfg,p),focus=view==='latest'?last?.[1]:view==='1m'?d1?.v:view==='3m'?d3?.v:d6?.v;
   let focusText=view==='latest'?fmtTrendVal(cfg,focus):focus==null?'—':((focus>0?'+':'')+focus.toFixed(1)+(cfg.mode==='growth'?' pts':'pp'));
-  let cov=coverageInfo(p,(c==='NZD'&&category==='labor'?'quarterly ':'')+(o.metric||'')),fresh=freshnessInfo(cov.latest,cov.quarterly);
+  let cov=coverageInfo(p,(c==='NZD'&&category==='labor'?'quarterly ':'')+(o.metric||'')),fresh=freshnessInfo(cov.latest,cov.quarterly,cov.latestTier);
   return '<tr><td><div class="trend-ccy">'+c+'</div><div class="trend-metric">'+esc(o.metric)+'</div></td>'
    +'<td><div class="trend-num">'+fmtTrendVal(cfg,last?.[1])+'</div><div class="mini">'+(last?econMonth(last[0]):'—')+'</div></td>'
    +'<td>'+deltaText(cfg,d1)+'</td><td>'+deltaText(cfg,d3)+'</td><td>'+deltaText(cfg,d6)+'</td>'
    +'<td><span class="trend-state '+state.cls+'">'+state.label+'</span></td>'
-   +'<td><span class="tag '+(cov.complete?'green':'red')+'">'+(cov.complete?(cov.quarterly?'2Q VERIFIED':'6M VERIFIED'):'UNVERIFIED '+cov.count+'/'+cov.required)+'</span></td>'
+   +'<td><span class="tag '+(cov.complete?'green':'red')+'">'+(cov.complete?(cov.quarterly?'2Q VERIFIED':'6M VERIFIED'):'UNVERIFIED '+cov.count+'/'+cov.required)+' · '+cov.primaryCount+'P/'+cov.secondaryCount+'S'+'</span></td>'
    +'<td><div class="trend-num">'+(last?econReleaseLabel(last):'—')+'</div><div class="mini"><span class="tag '+fresh.tone+'">'+fresh.label+'</span></div></td>'
    +'<td>'+sparkSvg(p)+'</td><td><div class="trend-num" style="color:#ffb000">'+focusText+'</div><div class="mini">'+view.toUpperCase()+' focus</div></td></tr>';
  }).join('');
  el.innerHTML='<div class="trend-hero"><div class="kicker">TRADINGLAB · ECONOMIC TRENDS</div><h2 style="margin:3px 0 7px;font-size:17px">'+cfg.title+'</h2><div class="mini" style="font-size:12px">'+cfg.subtitle+'</div></div>'
   +'<div class="trend-tabs">'+tabs+'</div>'+topSummary(cfg)
   +'<div class="trend-table"><table><thead><tr><th>CCY / Metric</th><th>Latest</th><th>Latest Δ</th><th>3M Δ</th><th>6M Δ</th><th>Trend</th><th>Coverage</th><th>Last Update</th><th>History</th><th>Selected</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
-  +'<div class="trend-note"><span class="trend-source">DATA:</span> '+cfg.source+' · Coverage requires 6 monthly or 2 quarterly source-verified observations with release dates. Archived values are shown for research but never count as verified. LAST UPDATE is unknown when a source release date is missing.</div>';
+  +'<div class="trend-note"><span class="trend-source">DATA:</span> '+cfg.source+' · Coverage requires 6 monthly or 2 quarterly source-verified observations spanning the required window. Primary and secondary verified observations count separately and are shown as P/S; unverified legacy values do not count. LAST UPDATE uses the latest verified source publication date and its source tier is labelled.</div>';
  el.querySelectorAll('.trend-tab').forEach(b=>b.addEventListener('click',()=>{TREND_VIEW[id]=b.dataset.view;econTrendSection(id)}));
 }
 function inflationTrends(){econTrendSection('inflation')}
@@ -900,7 +900,7 @@ function dynamicIndicatorSeries(ccy,def){
   if((u.ccy||u.currency)!==ccy||!def.re.test(String(u.event||'')))continue;
   let v=parseActualNumber(u.actual,def.mode||'first'),period=dataPeriodFromRelease(u,def),releaseDate=String(u.date||'').slice(0,10);
   if(!period||!Number.isFinite(v))continue;
-  out.push([period,v,releaseDate,u.verificationStatus==='verified-primary'&&u.sourceUrl?'verified-primary':null]);
+  out.push([period,v,releaseDate,['verified-primary','verified-secondary'].includes(u.verificationStatus)&&u.sourceUrl?u.verificationStatus:null]);
   let pv=parseActualNumber(u.previous,def.mode||'first'),pm=prevMonthKey(period);
   if(Number.isFinite(pv))out.push([pm,pv,null,null]);
  }
@@ -958,34 +958,38 @@ function mergeEconHistory(staticPts,dynamicPts){
 }
 function observationMonthKey(v){let s=String(v||'');return /^\d{4}-\d{2}/.test(s)?s.slice(0,7):s}
 function coverageInfo(points,id){
- const p=points||[],quarterly=/gdp|quarterly|q\/q/i.test(id),required=quarterly?2:6;
- const verified=p.filter(x=>x&&x[3]==='verified-primary'&&Number.isFinite(Number(x[1]))&&Number.isFinite(Date.parse(x[2]))&&Date.parse(x[2])<=Date.now());
+ const p=points||[],quarterly=/gdp|quarterly|q\\/q/i.test(id),required=quarterly?2:6;
+ const valid=x=>x&&['verified-primary','verified-secondary'].includes(x[3])&&Number.isFinite(Number(x[1]))&&Number.isFinite(Date.parse(x[2]))&&Date.parse(x[2])<=Date.now();
+ const verified=p.filter(valid),primary=verified.filter(x=>x[3]==='verified-primary'),secondary=verified.filter(x=>x[3]==='verified-secondary');
  const periods=[...new Set(verified.map(x=>observationMonthKey(x[0])).filter(Boolean))].sort();
+ const primaryPeriods=[...new Set(primary.map(x=>observationMonthKey(x[0])).filter(Boolean))].sort();
+ const secondaryPeriods=[...new Set(secondary.map(x=>observationMonthKey(x[0])).filter(Boolean))].sort();
  const available=[...new Set(p.map(x=>observationMonthKey(x[0])).filter(Boolean))].length;
  const now=new Date(),nowMonth=now.getUTCFullYear()*12+now.getUTCMonth()+1;
  const lastMonth=periods.length?monthNum(periods[periods.length-1]):null;
  const recent=lastMonth!==null&&nowMonth-lastMonth<=(quarterly?6:3);
  const span=periods.length?lastMonth-monthNum(periods[0]):0;
  const complete=periods.length>=required&&recent&&span>=(quarterly?3:5);
- const dates=verified.map(x=>x[2]).sort();
- return {count:periods.length,available,required,complete,latest:dates.at(-1)||null,quarterly};
+ const latestRow=[...verified].sort((a,b)=>Date.parse(a[2])-Date.parse(b[2])).at(-1);
+ return {count:periods.length,primaryCount:primaryPeriods.length,secondaryCount:secondaryPeriods.length,available,required,complete,latest:latestRow?.[2]||null,latestTier:latestRow?.[3]||null,quarterly};
 }
-function freshnessInfo(latest,quarterly=false){
+function freshnessInfo(latest,quarterly=false,latestTier=null){
  if(!latest)return {label:'UNVERIFIED',tone:'amber',days:null};
  const d=new Date(latest);
  if(!Number.isFinite(d.getTime()))return {label:'UNKNOWN',tone:'amber',days:null};
  const days=Math.max(0,Math.floor((Date.now()-d.getTime())/86400000));
- const label=days<=(quarterly?110:45)?'FRESH':days<=(quarterly?155:75)?'WATCH':'STALE';
- return {label,tone:label==='FRESH'?'green':label==='WATCH'?'amber':'red',days};
+ const base=days<=(quarterly?110:45)?'FRESH':days<=(quarterly?155:75)?'WATCH':'STALE';
+ const label=latestTier==='verified-secondary'?base+' · SECONDARY':base;
+ return {label,tone:base==='FRESH'?'green':base==='WATCH'?'amber':'red',days};
 }
-function verifiedArchiveSeries(ccy,cat,def){return (ARCHIVE_ECON_POINTS[ccy]||[]).filter(e=>{if(e.category!==cat||e.verificationStatus!=='verified-primary'||!e.releaseDate||!Number.isFinite(Number(e.actual)))return false;let ev=String(e.event||'');if(def.primary)return cat==='inflation'?/^(?:Headline CPI|Monthly CPI|Quarterly CPI|CPI|HICP)\s+y\/y\b/i.test(ev):cat==='labor'?(ccy==='NOK'?/^Unemployment rate · trend$/i.test(ev):/^Unemployment rate/i.test(ev)):/manufacturing|proxy/i.test(ev);return (def.re&&def.re.test(ev))||(def.id==='core'&&/CPI-ATE|CPIF|trimmed mean|Core HICP/i.test(ev))}).map(e=>[e.reference,Number(e.actual),e.releaseDate,'verified-primary'])}
+function verifiedArchiveSeries(ccy,cat,def){return (ARCHIVE_ECON_POINTS[ccy]||[]).filter(e=>{if(e.category!==cat||!['verified-primary','verified-secondary'].includes(e.verificationStatus)||!e.releaseDate||!Number.isFinite(Number(e.actual)))return false;let ev=String(e.event||'');if(def.primary)return cat==='inflation'?/^(?:Headline CPI|Monthly CPI|Quarterly CPI|CPI|HICP)\\s+y\\/y\\b/i.test(ev):cat==='labor'?(ccy==='NOK'?/^Unemployment rate · trend$/i.test(ev):/^Unemployment rate/i.test(ev)):/manufacturing|proxy/i.test(ev);return (def.re&&def.re.test(ev))||(def.id==='core'&&/CPI-ATE|CPIF|trimmed mean|Core HICP/i.test(ev))}).map(e=>[e.reference,Number(e.actual),e.releaseDate,e.verificationStatus])}
 function econIndicatorList(ccy,cat){
  let cfg=econCfg(cat),base=cfg.data[ccy],defs=(ccy==='JPY'&&cat==='labor')?[...ECON_INDICATOR_DEFS[cat].map(d=>d.id==='wages'?{...d,re:/^average cash earnings y\/y$/i}:d),{id:'realwages',label:'Real Wage Growth y/y',re:/^real wage growth y\/y$/i,unit:'%',decimals:1}]:ECON_INDICATOR_DEFS[cat],out=[];
  if(ccy==='JPY'&&cat==='growth')defs=[...defs,{id:'household',label:'Household Consumption y/y · real',re:/^household consumption expenditure y\/y · real$/i,unit:'%',decimals:1}];
  if(ccy==='USD'&&cat==='labor')defs=[...defs,{id:'wagesmom',label:'Average Hourly Earnings m/m',re:/^average hourly earnings m\/m$/i,unit:'%',decimals:1}];
  for(const d of defs){
   let staticKey=ccy+'|'+cat+'|'+d.id,st=ECON_STATIC_HISTORY[staticKey],dyn=mergeEconHistory(dynamicIndicatorSeries(ccy,d),verifiedArchiveSeries(ccy,cat,d)),p=d.primary?mergeEconHistory(base?.p||[],dyn):mergeEconHistory(st?.p||[],dyn);
-  let coverage=coverageInfo(p,(ccy==='NZD'&&cat==='labor'&&d.id==='unemployment'?'quarterly ':'')+(d.primary?(base?.metric||d.id):(st?.label||d.id))),freshness=freshnessInfo(coverage.latest,coverage.quarterly);
+  let coverage=coverageInfo(p,(ccy==='NZD'&&cat==='labor'&&d.id==='unemployment'?'quarterly ':'')+(d.primary?(base?.metric||d.id):(st?.label||d.id))),freshness=freshnessInfo(coverage.latest,coverage.quarterly,coverage.latestTier);
   out.push({
    id:d.id,
    label:d.primary?(base?.metric||d.label):(st?.label||d.label),
