@@ -2813,14 +2813,15 @@ test('calendar and degraded news provider responses use bounded CDN caching',()=
  assert.ok(news.includes("Retry-After','60'"));
 });
 
-test('CBI Industrial Trends and Distributive Trades releases carry verified actuals and source tiers',()=>{
+test('CBI Industrial Trends and Distributive Trades releases carry official primary provenance',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  assert.ok(calendar.includes("actual:'-15',previous:'-12'"));
  assert.ok(calendar.includes("actual:'-16',previous:'9'"));
  assert.ok(calendar.includes("status:'verified-primary',numericActualVerified:true"));
- assert.ok(calendar.includes("status:'verified-secondary',numericActualVerified:true"));
- assert.ok(calendar.includes('FinancialJuice RSS published 21 Dec 2026 11:00:17 GMT'));
+ assert.ok(calendar.includes("url:'https://www.cbi.org.uk/media-centre/articles/retail-downturn-resumes-in-december-cbi-distributive-trades-survey/'"));
+ assert.ok(calendar.includes('CBI official Distributive Trades Survey published 21 Dec 2026'));
  assert.ok(calendar.includes('CBI official Industrial Trends Survey published 18 Dec 2026'));
+ assert.ok(!calendar.includes('FinancialJuice RSS published 21 Dec 2026 11:00:17 GMT'));
 });
 
 test('per-currency Weekly Focus catalysts are restricted to verified releases from the last seven days',()=>{
