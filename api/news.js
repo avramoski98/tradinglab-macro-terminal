@@ -40,7 +40,8 @@ export default async function handler(req,res){
    macroUpdates:freshItems.filter(x=>x.macro).map(x=>({...x.macro,headline:x.title,link:x.link})),errors};
   if(!freshItems.length){
    errors.push('No FinancialJuice or Reuters item has a verifiable publication time within 48 hours');
-   res.setHeader('Cache-Control','no-store');
+   res.setHeader('Cache-Control','s-maxage=30, stale-while-revalidate=180');
+   res.setHeader('Retry-After','60');
    return res.status(503).json({...response,mode:'degraded',errors});
   }
   return res.status(200).json({...response,mode:'live'});
