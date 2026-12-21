@@ -1802,7 +1802,7 @@ const VERIFIED=[
 // the previous October update was +1.9% versus October 2025. This composite uses eight
 // monthly indicators and is not a GDP growth estimate. Exact release time is not stated;
 // most Stats NZ releases are 10:45am NZDT, so keep the displayed time TBA.
-{day:'2026-12-21',time:'TBA',dateOverride:'2026-12-21T00:00:00+13:00',ccy:'NZD',
+{day:'2026-12-21',time:'TBA',dateOverride:'2026-12-21T00:00:00+01:00',ccy:'NZD',
  match:/^New Zealand Activity Index(?: ·.*)?$/i,
  event:'New Zealand Activity Index · Nov 2026',
  actual:'+1.7% y/y',previous:'+1.9% y/y',forecast:'—',importance:'MED',
