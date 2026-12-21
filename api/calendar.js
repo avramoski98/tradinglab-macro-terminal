@@ -1690,6 +1690,13 @@ const OFFICIAL_UPCOMING=[
   url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261009/dq261009a-eng.pdf'},
  // 6 Nov 08:30 EST = 14:30 CET.
  {date:'2026-11-06T14:30:00+01:00',ccy:'USD',event:'US Employment Situation / Nonfarm Payrolls · Oct',match:/Employment Situation|Nonfarm Payrolls|Non-Farm Employment Change|Non-Farm Payrolls/i,importance:'EXTREME',source:'U.S. Bureau of Labor Statistics · official employment release schedule, 6 Nov 08:30 EST',url:'https://www.bls.gov/schedule/news_release/empsit.htm'}
+{date:'2026-12-22T01:30:00+01:00',ccy:'AUD',event:'RBA Monetary Policy Meeting Minutes',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Reserve Bank of Australia',url:'https://www.rba.gov.au/monetary-policy/rba-board-minutes/2026/',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'Final GDP q/q',match:/^Final GDP q\/q$/i,importance:'HIGH',source:'Office for National Statistics',url:'https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/gdpquarterlynationalaccountsuk/julytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Final GDP q/q',match:/^Final GDP q\/q$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis',url:'https://www.bea.gov/news/schedule',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Core PCE Price Index m/m',match:/^Core PCE Price Index m\/m$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis',url:'https://www.bea.gov/news/schedule',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'GDP m/m',match:/^GDP m\/m$/i,importance:'HIGH',source:'Statistics Canada',url:'https://www150.statcan.gc.ca/n1/en/subjects-calendar',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-23T19:30:00+01:00',ccy:'CAD',event:'Summary of Deliberations',match:/^Summary of Deliberations$/i,importance:'HIGH',source:'Bank of Canada',url:'https://www.bankofcanada.ca/press/upcoming-events/',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Tokyo Core CPI y/y',match:/^Tokyo Core CPI y\/y$/i,importance:'HIGH',source:'Statistics Bureau of Japan',url:'https://www.stat.go.jp/english/data/cpi/1582.htm',fullScheduleOnly:true,releaseTimeVerified:true},
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 export function applyVerifiedReleaseOverlay(payload,options={}){
@@ -1778,13 +1785,15 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:true};
    }
+   rows[matching]={...rows[matching],source:o.source||rows[matching].source,sourceUrl:o.url||rows[matching].sourceUrl,releaseTimeVerified:o.releaseTimeVerified??rows[matching].releaseTimeVerified};
+
    continue;
   }
   const upcoming=Date.parse(o.date)>Date.now();
   rows.push({date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',country:o.ccy,currency:o.ccy,event:o.event,
    importance:o.importance,previous:'—',forecast:'—',actual:'—',label:upcoming?(o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
    impact:'Neutral',releaseState:upcoming?'scheduled':'overdue',source:o.source,sourceUrl:o.url,
-   verificationStatus:o.scheduleVerificationStatus||'official-schedule',releaseTimeVerified:o.scheduleVerificationStatus?false:(o.approximate?false:((o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event))||(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event))?true:null)),lastUpdate:null,forecastVerificationStatus:'provider-unverified'});
+   verificationStatus:o.scheduleVerificationStatus||'official-schedule',releaseTimeVerified:o.releaseTimeVerified??(o.scheduleVerificationStatus?false:(o.approximate?false:((o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event))||(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event))?true:null))),lastUpdate:null,forecastVerificationStatus:'provider-unverified'});
  }
  // ForexFactory's "all day" German preliminary CPI slot is not an 08:29
  // publication. Destatis October 2026 flash CPI is scheduled for 14:00 CET
