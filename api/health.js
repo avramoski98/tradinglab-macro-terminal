@@ -71,13 +71,13 @@ export function awaitingConfirmationG10Events(events,checkedAt){
 }
 function periodKey(row){
  const ref=String(row.reference||'');
- if(/^\\d{4}-Q[1-4]$/.test(ref))return ref;
+ if(/^\d{4}-Q[1-4]$/.test(ref))return ref;
  return String(row.referenceDate||ref).slice(0,7);
 }
 function periodMonthIndex(period){
- const q=String(period||'').match(/^(\\d{4})-Q([1-4])$/);
+ const q=String(period||'').match(/^(\d{4})-Q([1-4])$/);
  if(q)return Number(q[1])*12+Number(q[2])*3;
- const m=String(period||'').match(/^(\\d{4})-(\\d{2})/);
+ const m=String(period||'').match(/^(\d{4})-(\d{2})/);
  return m?Number(m[1])*12+Number(m[2]):NaN;
 }
 function freshnessFromDate(date,quarterly,now){
@@ -103,7 +103,7 @@ function auditSeries(events,currency,checkedAt){
  }
  return [...groups].map(([key,rows])=>{
   const [category,...parts]=key.split('|'),name=parts.join('|');
-  const quarterly=/q\\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
+  const quarterly=/q\/q|quarter|GDP/i.test(name)||(currency==='NZD'&&/unemployment rate/i.test(name));
   const frequency=quarterly?'quarterly':'monthly',required=quarterly?2:6;
   const visible=rows.filter(row=>{
    const date=Date.parse(row.releaseDate||row.referenceDate||'');
