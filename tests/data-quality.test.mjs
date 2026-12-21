@@ -2826,8 +2826,8 @@ test('EIA weekly holiday schedule preserves Dec 31 and resumes Jan 6/7 standard 
  assert.ok(dec31,'standard Thursday 10:30 ET gas release remains on 31 Dec');
  assert.ok(jan6,'standard Wednesday 10:30 ET crude release resumes 6 Jan');
  assert.ok(jan7,'standard Thursday 10:30 ET gas release resumes 7 Jan');
- for(const row of [dec31,jan6,jan7]){
-  assert.equal(row.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
-  assert.equal(row.verificationStatus,'official-schedule');
- }
+ assert.equal(dec31.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
+ assert.equal(jan7.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
+ assert.equal(jan6.sourceUrl,'https://www.eia.gov/petroleum/supply/weekly/schedule.php');
+ for(const row of [dec31,jan6,jan7])assert.equal(row.verificationStatus,'official-schedule');
 });
