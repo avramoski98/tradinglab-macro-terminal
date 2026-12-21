@@ -3173,7 +3173,7 @@ test('21 Dec Euro Area Flash Consumer Confidence is primary-verified and no long
 });
 
 
-test('21 Dec CFNAI November release is primary-verified from FRED without fabricated consensus',()=>{
+test('21 Dec CFNAI November release remains secondary until primary data is published',()=>{
  for(const payload of [
   {mode:'live',events:[{date:'2026-12-21T14:30:00+01:00',currency:'USD',event:'Chicago Fed National Activity Index',actual:'—',previous:'-0.06',releaseState:'overdue',importance:'LOW'}]},
   {mode:'schedule-fallback',events:[]}
@@ -3186,17 +3186,16 @@ test('21 Dec CFNAI November release is primary-verified from FRED without fabric
   assert.equal(row.previous,'0.00');
   assert.equal(row.forecast,'—');
   assert.equal(row.releaseState,'released');
-  assert.equal(row.verificationStatus,'verified-primary');
+  assert.equal(row.verificationStatus,'verified-secondary');
   assert.equal(row.releaseTimeVerified,true);
-  assert.match(row.sourceUrl,/fred\.stlouisfed\.org\/series\/CFNAI/);
-  assert.match(row.source,/Federal Reserve Bank of Chicago/);
-  assert.match(row.source,/07:35 CST/);
+  assert.match(row.sourceUrl,/tradingeconomics\.com\/united-states\/chicago-fed-national-activity-index/);
+  assert.match(row.source,/FRED still displays October as its latest observation/);
   assert.equal(out.events.filter(e=>e.currency==='USD'&&/Chicago Fed National Activity Index/.test(e.event)&&e.releaseState==='overdue').length,0);
  }
 });
 
 
-test('21 Dec CFNAI is visible in the static calendar fallback with primary FRED provenance',()=>{
+test('21 Dec CFNAI static fallback preserves secondary provenance until FRED updates',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('const STATIC_CAL=[');
  const end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
@@ -3204,7 +3203,8 @@ test('21 Dec CFNAI is visible in the static calendar fallback with primary FRED 
  const rows=html.slice(start,end);
  assert.match(rows,/Chicago Fed National Activity Index · Nov 2026/);
  assert.match(rows,/-0\.15/);
- assert.match(rows,/FRED series CFNAI, sourced to the Federal Reserve Bank of Chicago/i);
+ assert.match(rows,/Trading Economics reports the Chicago Fed November 2026 CFNAI/i);
+ assert.match(rows,/Secondary-verified supporting growth catalyst/i);
 });
 
 test('Economic Trends top summary uses verified archive series instead of stale static fallback',()=>{
