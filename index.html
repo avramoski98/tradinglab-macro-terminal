@@ -562,7 +562,7 @@ function ratesDesk(){
 }
 
 async function loadRates(){
-  try{let r=await fetch('/api/rates',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);RATE_STATE=rateHistory(await r.json());ratesDesk()}catch(e){if(!RATE_STATE&&$('#rates'))$('#rates').innerHTML=`<div class="card"><h3>Interest Rate Probabilities</h3><div class="call"><b>Rates feed unavailable.</b> ${esc(String(e.message||e))}</div></div>`}
+  try{let r=await fetch('/api/rates',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);RATE_STATE=rateHistory(await r.json());ratesDesk();if($('#g10'))$('#g10').innerHTML=table()}catch(e){if(!RATE_STATE&&$('#rates'))$('#rates').innerHTML=`<div class="card"><h3>Interest Rate Probabilities</h3><div class="call"><b>Rates feed unavailable.</b> ${esc(String(e.message||e))}</div></div>`}
 }
 
 // The 3M RES narrative is an archived research snapshot. Never surface its dated
