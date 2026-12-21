@@ -46,6 +46,9 @@ function pastScheduledG10Events(events,checkedAt){
   if(!G10.includes(currency))return false;
   const state=String(e.releaseState||e.status||'').toLowerCase();
   const label=String(e.label||'').toLowerCase();
+  // A terminal RELEASED state wins over legacy provenance wording such as
+  // "PRIMARY PENDING" in the label. Only non-terminal scheduled states count.
+  if(['released','published','complete','completed','overdue'].includes(state))return false;
   const pending=['pending','scheduled','checking','awaiting-confirmation'].includes(state)||label.includes('pending');
   if(!pending)return false;
   const day=String(e.date||'').slice(0,10);
