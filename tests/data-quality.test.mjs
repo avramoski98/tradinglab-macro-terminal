@@ -3124,3 +3124,25 @@ test('DOL Christmas-week Initial Jobless Claims is scheduled for 24 Dec, not 23 
  assert.equal(liveMatches.length,1,'live and official schedule reconcile to one release');
  assert.equal(liveMatches[0].date,'2026-12-24T14:30:00+01:00');
 });
+
+
+test('21 Dec Euro Area Flash Consumer Confidence is primary-verified and no longer overdue',()=>{
+ const officialUrl='https://economy-finance.ec.europa.eu/document/download/e5a73381-87b3-463f-8502-11a8c2f67171_en?filename=Flash_consumer_2026_12_en.pdf';
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const fallbackRows=fallback.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2026-12-21')&&/Flash Consumer Confidence/.test(e.event));
+ assert.equal(fallbackRows.length,1,'one December euro-area flash confidence release');
+ assert.equal(fallbackRows[0].actual,'-16.1');
+ assert.equal(fallbackRows[0].previous,'-16.9');
+ assert.equal(fallbackRows[0].releaseState,'released');
+ assert.equal(fallbackRows[0].verificationStatus,'verified-primary');
+ assert.equal(fallbackRows[0].sourceUrl,officialUrl);
+ assert.equal(fallbackRows[0].releaseTimeVerified,true);
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-21T16:00:00+01:00',currency:'EUR',event:'Euro Area Flash Consumer Confidence',actual:'—',releaseState:'overdue',importance:'MED'}
+ ]},{includeFullSchedule:true});
+ const liveRows=live.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2026-12-21')&&/Flash Consumer Confidence/.test(e.event));
+ assert.equal(liveRows.length,1,'live feed and official release reconcile to one row');
+ assert.equal(liveRows[0].actual,'-16.1');
+ assert.equal(liveRows[0].releaseState,'released');
+ assert.equal(liveRows[0].verificationStatus,'verified-primary');
+});
