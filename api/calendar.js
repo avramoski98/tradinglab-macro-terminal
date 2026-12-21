@@ -4,7 +4,7 @@ const VERIFIED_AT='2026-10-30T07:00:03.000Z';
 const VERIFIED=[
 // 18 DEC 2026 · CBI INDUSTRIAL TRENDS · OFFICIAL CBI PUBLICATION.
 {day:'2026-12-18',time:'11:00',dateOverride:'2026-12-18T12:00:00+01:00',ccy:'GBP',
- match:/^(?:CBI Industrial Trends Orders|CBI Monthly Industrial Trends Survey)$/i,
+ match:/^(?:CBI Industrial Trends Orders|CBI Monthly Industrial Trends Survey)(?: · Dec 2026)?$/i,
  event:'CBI Industrial Trends Orders · Dec 2026',
  actual:'-15',previous:'-12',forecast:'—',importance:'MED',
  label:'RELEASED · CBI PRIMARY · DEC 2026',
@@ -15,7 +15,7 @@ const VERIFIED=[
  verifiedAt:'2026-12-21T13:40:00Z',force:true},
 // 21 DEC 2026 · CBI DISTRIBUTIVE TRADES · FINANCIALJUICE SECONDARY ACTUAL.
 {day:'2026-12-21',time:'11:00',dateOverride:'2026-12-21T12:00:00+01:00',ccy:'GBP',
- match:/^(?:CBI Realized Sales|CBI Distributive Trades(?: Survey)?)$/i,
+ match:/^(?:CBI Realized Sales|CBI Distributive Trades(?: Survey)?)(?: · Dec 2026)?$/i,
  event:'CBI Distributive Trades Survey · Dec 2026',
  actual:'-16',previous:'9',forecast:'—',importance:'MED',
  label:'RELEASED · FINANCIALJUICE SECONDARY · DEC 2026',
