@@ -3215,3 +3215,18 @@ test('Economic Trends top summary uses verified archive series instead of stale 
  assert.match(out,/EUR 3\.1/);
  assert.doesNotMatch(out,/99|88/);
 });
+
+
+test('21 Dec USDA Chickens and Eggs publication clears the commodity overdue flag without fabricating a single Actual',()=>{
+ const context={Date,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const row=context.usdaRows().find(x=>x.date==='2026-12-21T21:00:00+01:00'&&x.event==='Chickens and Eggs');
+ assert.ok(row,'official Dec 21 NASS Chickens and Eggs row should exist');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.label,'PUBLISHED');
+ assert.equal(row.actual,'—','multi-metric report must not be collapsed into a fabricated numeric Actual');
+ assert.equal(row.sourceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt');
+ assert.equal(row.lastUpdate,'2026-12-21T21:00:00+01:00');
+});
