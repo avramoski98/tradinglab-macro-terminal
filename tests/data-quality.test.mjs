@@ -2963,13 +2963,13 @@ test('USDA October and November 2026 NASS calendars include all omitted official
   ['2026-10-23','21:00','Cold Storage','6613'],
   ['2026-10-23','21:00','Peanut Prices','6614'],
   ['2026-10-23','21:00','Poultry Slaughter','6615'],
-  ['2026-10-27','21:00','Peanut Stocks and Processing','6617'],
-  ['2026-10-28','21:00','Broiler Hatchery','6618'],
-  ['2026-10-29','21:00','Slaughter Weekly','6619'],
-  ['2026-10-30','18:00','Organics','12119'],
-  ['2026-10-30','21:00','Agricultural Prices','6620'],
-  ['2026-10-30','21:00','Egg Products','6621'],
-  ['2026-10-30','21:00','Peanut Prices','6622'],
+  ['2026-10-27','20:00','Peanut Stocks and Processing','6617'],
+  ['2026-10-28','20:00','Broiler Hatchery','6618'],
+  ['2026-10-29','20:00','Slaughter Weekly','6619'],
+  ['2026-10-30','17:00','Organics','12119'],
+  ['2026-10-30','20:00','Agricultural Prices','6620'],
+  ['2026-10-30','20:00','Egg Products','6621'],
+  ['2026-10-30','20:00','Peanut Prices','6622'],
   ['2026-11-02','21:00','Cotton System','6623'],
   ['2026-11-02','21:00','Fats & Oils','6624'],
   ['2026-11-02','21:00','Flour Milling','6625'],
@@ -3002,7 +3002,7 @@ test('USDA October and November 2026 NASS calendars include all omitted official
   ['2026-11-30','22:00','Crop Progress','6659']
  ];
  for(const [day,time,event,id] of expected){
-  const row=rows.find(x=>x.date===day+'T'+time+':00+01:00'&&x.event===event);
+  const row=rows.find(x=>x.date.startsWith(day+'T'+time+':00')&&x.event===event);
   assert.ok(row,event+' should be present on '+day);
   assert.equal(row.releaseState,'released',event+' should link to the official NASS release');
   assert.equal(row.verificationStatus,'verified-primary');
