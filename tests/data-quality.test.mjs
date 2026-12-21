@@ -3010,3 +3010,25 @@ test('USDA October and November 2026 NASS calendars include all omitted official
   assert.equal(row.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/'+id);
  }
 });
+
+
+test('verified CBI December publications suppress duplicate awaiting-confirmation provider placeholders',()=>{
+ const payload={mode:'live',events:[
+  {date:'2026-12-18T12:00:00+01:00',currency:'GBP',event:'CBI Monthly Industrial Trends Survey · Dec 2026',actual:'—',releaseState:'awaiting-confirmation',verificationStatus:'official-schedule'},
+  {date:'2026-12-18T12:00:00+01:00',currency:'GBP',event:'CBI Industrial Trends Orders · Dec 2026',actual:'—',releaseState:'awaiting-confirmation',verificationStatus:'official-schedule'},
+  {date:'2026-12-21T12:00:00+01:00',currency:'GBP',event:'CBI Distributive Trades Survey · Dec 2026',actual:'—',releaseState:'awaiting-confirmation',verificationStatus:'official-schedule'},
+  {date:'2026-12-21T12:00:00+01:00',currency:'GBP',event:'CBI Distributive Trades · Dec 2026',actual:'—',releaseState:'awaiting-confirmation',verificationStatus:'official-schedule'}
+ ]};
+ const out=applyVerifiedReleaseOverlay(payload);
+ const industrial=out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-18')&&/CBI.*Industrial Trends|Industrial Trends.*CBI/i.test(e.event));
+ assert.equal(industrial.length,1,'one CBI Industrial Trends row after verified-primary overlay');
+ assert.equal(industrial[0].actual,'-15');
+ assert.equal(industrial[0].releaseState,'released');
+ assert.equal(industrial[0].verificationStatus,'verified-primary');
+ const distributive=out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-21')&&/CBI.*Distributive Trades|Distributive Trades.*CBI/i.test(e.event));
+ assert.equal(distributive.length,1,'one CBI Distributive Trades row after verified-secondary overlay');
+ assert.equal(distributive[0].actual,'-16');
+ assert.equal(distributive[0].releaseState,'released');
+ assert.equal(distributive[0].verificationStatus,'verified-secondary');
+ assert.equal(out.events.filter(e=>e.currency==='GBP'&&/CBI/i.test(e.event)&&e.releaseState==='awaiting-confirmation').length,0);
+});
