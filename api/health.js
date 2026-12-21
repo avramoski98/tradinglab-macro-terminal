@@ -38,7 +38,7 @@ async function read(name,query=''){
  const parsed=Object.fromEntries(params.entries());
  return invoke(handler,parsed);
 }
-function pastScheduledG10Events(events,checkedAt){
+export function pastScheduledG10Events(events,checkedAt){
  const now=Date.parse(checkedAt);
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(checkedAt));
  return (events||[]).filter(e=>{
