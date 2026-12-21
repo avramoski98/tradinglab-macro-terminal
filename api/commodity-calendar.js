@@ -301,7 +301,7 @@ function knownEiaRows(){return VERIFIED_EIA.map(x=>({...x,country:'COM',currency
 // Local times are Europe/Skopje CET (+01:00) after the US DST change on 1 Nov.
 // Sources: https://www.eia.gov/petroleum/supply/weekly/schedule.php
 //          https://www.eia.gov/naturalgas/weekly/supplement/
-// EIA's current WNGSR supplement shows the 17 Dec report as the latest and 7 Jan 2027 as the next release; there is no WNGSR on 24 or 31 Dec. Suppress stale provider placeholders on 23, 24, and 31 Dec.
+// The main WNGSR schedule moves the Christmas-week report from Thu 24 Dec to Wed 23 Dec at 12:00 ET. Dec 31 remains the standard Thursday 10:30 ET main-report slot; the separate WNGSR Supplement's no-release notice applies only to that companion publication. Suppress only the cancelled Dec 24 main-report placeholder.
 // Scheduled events are NOT verified releases; Actual and Forecast stay blank.
 const EIA_SCHEDULE=[
  ['2026-11-04','16:30','Crude Oil Inventories'],['2026-11-05','16:30','Natural Gas Storage'],
@@ -312,7 +312,7 @@ const EIA_SCHEDULE=[
  ['2026-12-09','16:30','Crude Oil Inventories'],['2026-12-10','16:30','Natural Gas Storage'],
  ['2026-12-16','16:30','Crude Oil Inventories'],['2026-12-17','16:30','Natural Gas Storage'],
  ['2026-12-23','16:30','Crude Oil Inventories'],['2026-12-23','18:00','Natural Gas Storage'],
- ['2026-12-30','16:30','Crude Oil Inventories'],
+ ['2026-12-30','16:30','Crude Oil Inventories'],['2026-12-31','16:30','Natural Gas Storage'],
  ['2027-01-06','16:30','Crude Oil Inventories'],['2027-01-07','16:30','Natural Gas Storage']
 ];
 function scheduledEiaRows(){
@@ -324,7 +324,7 @@ function scheduledEiaRows(){
   return {date,timeZone:TARGET_TZ,country:'COM',currency:'COM',event:'EIA · '+name,
    category:gas?'ENERGY · GAS':'ENERGY · OIL',markets:gas?'Natural Gas':'WTI · Brent · Products',
    importance:'HIGH',source:'U.S. Energy Information Administration · official release schedule',
-   sourceUrl:gas?(day==='2026-12-23'?'https://ir.eia.gov/ngs/schedule.html':'https://www.eia.gov/naturalgas/weekly/supplement/'):'https://www.eia.gov/petroleum/supply/weekly/schedule.php',
+   sourceUrl:gas?'https://ir.eia.gov/ngs/schedule.html':'https://www.eia.gov/petroleum/supply/weekly/schedule.php',
    verificationStatus:'official-schedule',sourceUpdatedAt:null,previous:'—',forecast:'—',actual:'—',
    forecastVerificationStatus:'not-verified',label:past?'OVERDUE':'PENDING',
    releaseState:past?'overdue':'scheduled',impact:'Inventory release',
@@ -333,8 +333,9 @@ function scheduledEiaRows(){
 }
 function reconcileEia(providerRows){
  // Week-boundary exports can overlap; keep only one row per release timestamp/title.
- // EIA's current WNGSR page and holiday schedule confirm the Christmas-week release on Wed 23 Dec at 12:00 ET; only 24 and 31 Dec are cancelled.
- const cancelledGasDates=new Set(['2026-12-24','2026-12-31']);
+ // Main WNGSR: Dec 24 is moved to Dec 23 at noon ET; Dec 31 is a normal Thursday 10:30 ET release.
+ // The separate supplement's Dec 31 pause does not cancel the main storage report.
+ const cancelledGasDates=new Set(['2026-12-24']);
  const eligibleRows=providerRows.filter(row=>!(cancelledGasDates.has(String(row.date||'').slice(0,10))&&/natural gas storage/i.test(String(row.title||row.event||''))));
  const out=eligibleRows.filter((row,i,all)=>all.findIndex(other=>String(other.date)===String(row.date)&&String(other.event)===String(row.event))===i);
  for(const known of knownEiaRows()){
