@@ -2732,18 +2732,42 @@ test('Weekly Focus deduplication prefers verified calendar provenance over legac
  assert.equal(rows[0].verificationStatus,'verified-primary');
  assert.equal(rows[0].sourceUrl,verified.sourceUrl);
 });
-test('Initial Jobless Claims schedule follows the FRED release calendar for 24 and 31 Dec and 7 Jan',()=>{
+test('Initial Jobless Claims schedule follows the DOL Christmas-week exception and standard Thursday dates',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
- assert.ok(calendar.includes("url:'https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01'"));
- assert.ok(calendar.includes("2026-12-24T14:30:00+01:00"));
- assert.ok(calendar.includes("Thursday, 24 Dec 2026 at 07:30 CST (08:30 EST)"));
+ assert.ok(calendar.includes("url:'https://oui.doleta.gov/unemploy/archive.asp'"));
+ assert.ok(calendar.includes("2026-12-23T14:30:00+01:00"));
+ assert.ok(calendar.includes("Wednesday, 23 Dec 2026 at 08:30 EST (14:30 CET)"));
  assert.ok(calendar.includes("2026-12-31T14:30:00+01:00"));
- assert.ok(calendar.includes("Thursday, 31 Dec 2026 at 07:30 CST (08:30 EST)"));
+ assert.ok(calendar.includes("standard Thursday UI Weekly Claims release at 08:30 EST"));
  assert.ok(calendar.includes("2027-01-07T14:30:00+01:00"));
- assert.ok(calendar.includes("Thursday, 7 Jan 2027 at 07:30 CST (08:30 EST)"));
- assert.ok(!calendar.includes("Wednesday, 23 Dec 2026 at 08:30 EST"));
+ assert.ok(!calendar.includes("2026-12-24T14:30:00+01:00"));
 });
 
+
+test('G10 S&P PMI archive has six source-verified monthly observations with explicit secondary provenance',()=>{
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ const currencies=['USD','EUR','GBP','JPY','AUD','CAD'];
+ for(const ccy of currencies){
+  const rows=(archive.currencies[ccy]||[]).filter(x=>x.event==='S&P Manufacturing PMI'&&['2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'].includes(x.reference));
+  assert.equal(rows.length,6,ccy+' must have June-November observations');
+  assert.equal(new Set(rows.map(x=>x.reference)).size,6,ccy+' periods must be distinct');
+  for(const row of rows){
+   assert.ok(Number.isFinite(Number(row.actual)),ccy+' '+row.reference+' Actual');
+   assert.ok(row.releaseDate,ccy+' '+row.reference+' releaseDate');
+   assert.ok(row.sourceUrl,ccy+' '+row.reference+' sourceUrl');
+   assert.ok(row.sourceUpdatedAt,ccy+' '+row.reference+' sourceUpdatedAt');
+   assert.equal(row.verificationStatus,'verified-secondary',ccy+' '+row.reference+' must retain secondary tier');
+  }
+ }
+ const ukJune=archive.currencies.GBP.find(x=>x.event==='S&P Manufacturing PMI'&&x.reference==='2026-06');
+ assert.equal(ukJune.actual,52.5,'UK June final PMI replaces the earlier flash value');
+ const health=fs.readFileSync('api/health.js','utf8');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(health.includes("['verified-primary','verified-secondary']"));
+ assert.ok(health.includes('primaryCoverageComplete'));
+ assert.ok(html.includes("['verified-primary','verified-secondary'].includes(x[3])"));
+ assert.ok(html.includes('P/S'));
+});
 
 test('per-currency Weekly Focus catalysts are restricted to verified releases from the last seven days',()=>{
  const html=fs.readFileSync('index.html','utf8');
