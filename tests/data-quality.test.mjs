@@ -3179,7 +3179,7 @@ test('21 Dec Euro Area Flash Consumer Confidence is primary-verified and no long
 });
 
 
-test('21 Dec CFNAI November release is primary-verified from FRED',()=>{
+test('21 Dec CFNAI November numeric release remains secondary until FRED updates',()=>{
  for(const payload of [
   {mode:'live',events:[{date:'2026-12-21T14:30:00+01:00',currency:'USD',event:'Chicago Fed National Activity Index',actual:'—',previous:'-0.06',releaseState:'overdue',importance:'LOW'}]},
   {mode:'schedule-fallback',events:[]}
@@ -3192,16 +3192,17 @@ test('21 Dec CFNAI November release is primary-verified from FRED',()=>{
   assert.equal(row.previous,'0.00');
   assert.equal(row.forecast,'—');
   assert.equal(row.releaseState,'released');
-  assert.equal(row.verificationStatus,'verified-primary');
+  assert.equal(row.verificationStatus,'verified-secondary');
   assert.equal(row.releaseTimeVerified,true);
-  assert.equal(row.sourceUrl,'https://fred.stlouisfed.org/series/CFNAI');
-  assert.match(row.source,/FRED series CFNAI.*Federal Reserve Bank of Chicago/);
+  assert.equal(row.sourceUrl,'https://tradingeconomics.com/united-states/chicago-fed-national-activity-index/news/611469');
+  assert.match(row.source,/Trading Economics.*November CFNAI -0\.15/);
+  assert.match(row.source,/FRED table data still ends at October/);
   assert.equal(out.events.filter(e=>e.currency==='USD'&&/Chicago Fed National Activity Index/.test(e.event)&&e.releaseState==='overdue').length,0);
  }
 });
 
 
-test('21 Dec CFNAI static fallback preserves primary FRED provenance',()=>{
+test('21 Dec CFNAI static fallback preserves secondary numeric provenance',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('const STATIC_CAL=[');
  const end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
@@ -3209,8 +3210,8 @@ test('21 Dec CFNAI static fallback preserves primary FRED provenance',()=>{
  const rows=html.slice(start,end);
  assert.match(rows,/Chicago Fed National Activity Index · Nov 2026/);
  assert.match(rows,/-0\.15/);
- assert.match(rows,/FRED series CFNAI.*Federal Reserve Bank of Chicago/i);
- assert.match(rows,/Primary-verified official FRED growth catalyst/i);
+ assert.match(rows,/Trading Economics 21 Dec report.*November CFNAI -0\.15/i);
+ assert.match(rows,/Secondary-verified numeric growth catalyst/i);
 });
 
 test('Economic Trends top summary uses verified archive series instead of stale static fallback',()=>{
@@ -3224,17 +3225,18 @@ test('Economic Trends top summary uses verified archive series instead of stale 
 });
 
 
-test('21 Dec USDA Chickens and Eggs stays overdue until ESMIS confirms publication',()=>{
+test('21 Dec USDA Chickens and Eggs is released after ESMIS confirms publication',()=>{
  const context={Date,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
  const row=context.usdaRows().find(x=>x.date==='2026-12-21T21:00:00+01:00'&&x.event==='Chickens and Eggs');
  assert.ok(row,'official Dec 21 NASS Chickens and Eggs row should exist');
- assert.equal(row.releaseState,'overdue');
- assert.equal(row.verificationStatus,'unverified');
- assert.equal(row.label,'UNVERIFIED');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.label,'PUBLISHED');
  assert.equal(row.actual,'—','multi-metric report must not be collapsed into a fabricated numeric Actual');
- assert.equal(row.sourceUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026');
- assert.equal(row.lastUpdate,null);
- assert.match(row.note,/past scheduled time alone does not verify publication/);
+ assert.equal(row.sourceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt');
+ assert.equal(row.lastUpdate,'2026-12-21T21:00:00+01:00');
+ assert.match(row.note,/9\.3786 billion \(\+7% y\/y\)/);
+ assert.match(row.note,/391\.346 million \(\+6%\)/);
 });
