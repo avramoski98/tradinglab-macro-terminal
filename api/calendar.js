@@ -1611,8 +1611,8 @@ const VERIFIED=[
   label:'RELEASED · RBA PRIMARY · NOVEMBER FINANCIAL AGGREGATES',
   source:'Reserve Bank of Australia · Financial Aggregates November 2026, released 21 Dec 2026. Total credit +0.6% m/m in November versus +0.5% in October.',
   url:'https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1126.html',
-  status:'verified-primary',sourcePublishedAt:'2026-12-21',releaseTimeVerified:false,
-  verifiedAt:'2026-12-21T04:36:16Z',timeLabel:'TBA',force:true},
+  status:'verified-primary',sourcePublishedAt:'2026-12-21T00:30:00Z',releaseTimeVerified:true,
+  verifiedAt:'2026-12-21T04:36:16Z',timeLabel:'01:30 CET',force:true},
 
  // 21 DEC 2026 · RBNZ C13 NOVEMBER CREDIT-CARD DATA · OFFICIAL PRIMARY RELEASE.
  {day:'2026-12-21',time:'00:00',dateOverride:'2026-12-21T00:00:00+01:00',ccy:'NZD',
@@ -1950,7 +1950,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
  // Nationwide's October HPI was released 30 Oct and later revised in its
  // official November release: October m/m -0.1%, November m/m -0.2%.
  const nationwideDate='2026-10-30T00:00:00Z';
- const nationwideSource='Nationwide House Price Index · November 2026 release (1 Dec), revising October m/m to -0.1%.';
+ const nationwideSource='Nationwide House Price Index · November 2026 release published 1 Dec 2026. Publication is verified; numeric index values are withheld pending commercial redistribution permission.';
  const nationwideUrl='https://www.nationwide.co.uk/media/hpi/download/nov-2026';
  const nationwideIndex=rows.findIndex(e=>e.currency==='GBP'&&String(e.date||'').slice(0,10)==='2026-10-30'&&
   /^Nationwide HPI m\/m(?: ·.*)?$/i.test(String(e.event||'')));
@@ -1958,13 +1958,13 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   ...(nationwideIndex>=0?rows[nationwideIndex]:{}),
   date:nationwideDate,sourceDate:nationwideDate,timeZone:'Europe/Skopje',time:'TBA',
   country:'GBP',currency:'GBP',event:'Nationwide HPI m/m · Oct 2026',
-  importance:'MED',actual:'-0.1%',previous:'-0.3%',forecast:'—',
-  label:'RELEASED · NATIONWIDE PRIMARY · OCTOBER REVISED',
+  importance:'MED',actual:'Published',previous:'—',forecast:'—',
+  label:'RELEASED · NATIONWIDE PRIMARY · DATA LINK ONLY',
   releaseState:'released',source:nationwideSource,sourceUrl:nationwideUrl,
-  verificationStatus:'verified-primary',releaseTimeVerified:false,
-  actualVerifiedAt:'2026-12-01',lastUpdate:'2026-12-01',
+  verificationStatus:'verified-primary-publication',releaseTimeVerified:false,numericActualVerified:false,
+  actualVerifiedAt:null,lastUpdate:'2026-12-01',
   forecastVerificationStatus:'provider-unverified',
-  revisionNote:'October m/m was revised from unchanged in the 30 Oct first print to -0.1% in Nationwide’s 1 Dec November release.'
+  revisionNote:'Publication verified. Numeric index values are not copied into the terminal pending commercial redistribution permission.'
  };
  if(nationwideIndex>=0)rows[nationwideIndex]=nationwideRecord;
  else if(options.includeFullSchedule)rows.push(nationwideRecord);
@@ -1973,11 +1973,11 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   rows.push({
    date:nationwideNovDate,sourceDate:nationwideNovDate,timeZone:'Europe/Skopje',time:'TBA',
    country:'GBP',currency:'GBP',event:'Nationwide HPI m/m · Nov 2026',
-   importance:'MED',actual:'-0.2%',previous:'-0.1%',forecast:'—',
-   label:'RELEASED · NATIONWIDE PRIMARY · NOVEMBER HPI',
-   releaseState:'released',source:'Nationwide House Price Index · November 2026 release, 1 Dec 2026.',
-   sourceUrl:nationwideUrl,verificationStatus:'verified-primary',releaseTimeVerified:false,
-   actualVerifiedAt:'2026-12-01',lastUpdate:'2026-12-01',
+   importance:'MED',actual:'Published',previous:'—',forecast:'—',
+   label:'RELEASED · NATIONWIDE PRIMARY · DATA LINK ONLY',
+   releaseState:'released',source:nationwideSource,
+   sourceUrl:nationwideUrl,verificationStatus:'verified-primary-publication',releaseTimeVerified:false,numericActualVerified:false,
+   actualVerifiedAt:null,lastUpdate:'2026-12-01',
    forecastVerificationStatus:'provider-unverified'
   });
  }
