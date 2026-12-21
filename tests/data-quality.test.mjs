@@ -3205,3 +3205,13 @@ test('21 Dec CFNAI is visible in the static calendar fallback with primary FRED 
  assert.match(rows,/-0\.15/);
  assert.match(rows,/FRED series CFNAI, sourced to the Federal Reserve Bank of Chicago/i);
 });
+
+test('Economic Trends top summary uses verified archive series instead of stale static fallback',()=>{
+ const src=html.slice(html.indexOf('function topSummary'),html.indexOf('function econTrendSection'));
+ const c={G10_ORDER:['USD','EUR'],econIndicatorList:ccy=>[{p:ccy==='USD'?[['2026-11',5.2]]:[['2026-11',3.1]]}],deltaFrom:()=>null,fmtTrendVal:(cfg,value)=>String(value)};
+ vm.createContext(c);vm.runInContext(src,c);
+ const out=c.topSummary({data:{USD:{p:[['2026-08',99]]},EUR:{p:[['2026-08',88]]}},decimals:1,unit:'',mode:'inflation'},'inflation');
+ assert.match(out,/USD 5\.2/);
+ assert.match(out,/EUR 3\.1/);
+ assert.doesNotMatch(out,/99|88/);
+});
