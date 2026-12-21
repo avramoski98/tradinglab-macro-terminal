@@ -3154,3 +3154,26 @@ test('21 Dec Euro Area Flash Consumer Confidence is primary-verified and no long
  assert.equal(liveRows[0].releaseState,'released');
  assert.equal(liveRows[0].verificationStatus,'verified-primary');
 });
+
+
+test('21 Dec CFNAI November release is secondary-verified without fabricated consensus',()=>{
+ for(const payload of [
+  {mode:'live',events:[{date:'2026-12-21T14:30:00+01:00',currency:'USD',event:'Chicago Fed National Activity Index',actual:'—',previous:'-0.06',releaseState:'overdue',importance:'LOW'}]},
+  {mode:'schedule-fallback',events:[]}
+ ]){
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true});
+  const rows=out.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-21')&&/Chicago Fed National Activity Index · Nov 2026/.test(e.event));
+  assert.equal(rows.length,1,'one CFNAI release in '+payload.mode);
+  const row=rows[0];
+  assert.equal(row.actual,'-0.15');
+  assert.equal(row.previous,'0.00');
+  assert.equal(row.forecast,'—');
+  assert.equal(row.releaseState,'released');
+  assert.equal(row.verificationStatus,'verified-secondary');
+  assert.equal(row.releaseTimeVerified,true);
+  assert.match(row.sourceUrl,/pub2\.fxblue\.com\/calendar\/item/);
+  assert.match(row.source,/TokenPost/);
+  assert.match(row.source,/not primary/);
+  assert.equal(out.events.filter(e=>e.currency==='USD'&&/Chicago Fed National Activity Index/.test(e.event)&&e.releaseState==='overdue').length,0);
+ }
+});
