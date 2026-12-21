@@ -2736,3 +2736,9 @@ test('Weekly Focus deduplication prefers verified calendar provenance over legac
  assert.equal(rows[0].verificationStatus,'verified-primary');
  assert.equal(rows[0].sourceUrl,verified.sourceUrl);
 });
+test('Initial Jobless Claims holiday schedule links to the official DOL publication calendar',()=>{
+ const calendar=fs.readFileSync('api/calendar.js','utf8');
+ assert.ok(calendar.includes("url:'https://oui.doleta.gov/unemploy/claims_arch.asp'"));
+ assert.ok(!calendar.includes("url:'https://oui.doleta.gov/unemploy/archive.asp'"));
+ assert.ok(calendar.includes("Wednesday, 23 Dec 2026 at 08:30 EST"));
+});
