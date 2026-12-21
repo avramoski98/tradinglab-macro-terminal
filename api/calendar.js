@@ -1973,6 +1973,12 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-24T00:50:00+01:00',ccy:'JPY',event:'Services Producer Price Index y/y · Nov 2026',match:/^SPPI y\/y$/i,importance:'MED',source:'Bank of Japan · Release Schedule, 24 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T06:00:00+01:00',ccy:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',match:/^Leading Indicators$/i,importance:'LOW',source:'Cabinet Office ESRI · Release Schedule, 24 Dec 2026 14:00 JST',url:'https://www.esri.cao.go.jp/en/stat/stat-schedule-e.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Japan Unemployment Rate · Nov 2026',match:/^Unemployment Rate$/i,importance:'MED',source:'Statistics Bureau of Japan · Labour Force Survey release schedule, 25 Dec 2026 08:30 JST',url:'https://www.stat.go.jp/english/data/roudou/1543.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+// CBI's public schedule lists the 18 Dec Industrial Trends release, 21 Dec Distributive Trades,
+// and 22 Dec Service Sector / Growth Indicator releases. CBI's detailed survey results are licensed;
+// past releases without a public Actual remain awaiting-confirmation, never fabricated.
+{date:'2026-12-18T12:00:00+01:00',ccy:'GBP',event:'CBI Monthly Industrial Trends Survey · Dec 2026',match:/^(?:CBI Industrial Trends Orders|CBI Monthly Industrial Trends Survey)$/i,importance:'MED',source:'Confederation of British Industry public survey-release schedule lists 18 Dec 2026 at 11:00 UK time; detailed survey results are member/licensed content and no public Actual was confirmed.',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-22T01:01:00+01:00',ccy:'GBP',event:'CBI Monthly Service Sector Survey · Dec 2026',match:/^(?:CBI Services Business Volume|CBI Monthly Service Sector Survey)$/i,importance:'MED',source:'Confederation of British Industry public survey-release schedule lists 22 Dec 2026 at 00:01 UK time.',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-22T01:01:00+01:00',ccy:'GBP',event:'CBI December Growth Indicator',match:/^(?:CBI Growth Indicator|CBI December Growth Indicator)$/i,importance:'MED',source:'Confederation of British Industry public survey-release schedule lists the December Growth Indicator for 22 Dec 2026 at 00:01 UK time.',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 // 21 DEC 2026 · CBI DISTRIBUTIVE TRADES SURVEY · OFFICIAL SCHEDULE, PUBLICATION UNCONFIRMED.
  // CBI lists the monthly survey release at 11:00 UK time; no public Actual was located.
  // Once the scheduled time passes, keep this as awaiting-confirmation rather than inventing an Actual.
@@ -1988,7 +1994,7 @@ function officialScheduleState(o,now=new Date()){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return 'scheduled';
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  const timeUnverified=o.releaseTimeVerified===false||String(o.timeLabel||'').toUpperCase()==='TBA'||o.approximate===true;
- const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|survey|monthly report|monetary policy accounts)\b/i.test(String(o.event||''));
+ const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|survey|monthly report|growth indicator|monetary policy accounts)\b/i.test(String(o.event||''));
  const past=timeUnverified?day<today:(Number.isFinite(Date.parse(o.date))&&Date.parse(o.date)<=now.getTime());
  if(!past)return 'scheduled';
  return timeUnverified||nonNumericPublication?'awaiting-confirmation':'overdue';
