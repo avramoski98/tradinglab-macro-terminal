@@ -467,7 +467,7 @@ function scoredLiveEvents(){
    date:x.date,ccy:x.currency,event:x.event,kind,actual:x.actual,
    forecast:forecastVerified?x.forecast:'—',previous:x.previous,
    verificationStatus:x.verificationStatus||null,sourceUrl:x.sourceUrl||null,
-   sourceUpdatedAt:x.sourceUpdatedAt||null,
+   sourceUpdatedAt:x.sourceUpdatedAt||null,source:x.source||null,
    forecastVerificationStatus:x.forecastVerificationStatus||'provider-unverified'
   };
   if(!forecastVerified||!isFinite(f))return {...base,result:'RELEASED',score:0,highImpact:w>=1.5,why:x.impact||'Verified actual without verified forecast'};
@@ -477,7 +477,19 @@ function scoredLiveEvents(){
 }
 function weekBounds(){let now=new Date(),parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(now),m={};parts.forEach(z=>m[z.type]=z.value);let base=new Date(`${m.year}-${m.month}-${m.day}T12:00:00+02:00`),dow=base.getDay(),delta=dow===0?-6:1-dow,start=new Date(base);start.setDate(base.getDate()+delta);start.setHours(0,0,0,0);let end=new Date(start);end.setDate(start.getDate()+7);return[start,end]}
 function canonicalCatalystEvent(v=''){return String(v).toLowerCase().replace(/m\/m|month[- ]over[- ]month/g,'mom').replace(/y\/y|year[- ]over[- ]year/g,'yoy').replace(/\b(aug|sep|jul|jun|may|apr|mar|feb|jan)\b/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()}
-function allCatalysts(){let we=new Date(),ws=new Date(we.getTime()-7*86400000),all=[...MANUAL_CATALYSTS,...(newsData.macroUpdates||[]),...calendarMacroHistory(),...scoredLiveEvents()],seen=new Set(),out=[];for(const u of all){let d=new Date(u.date||0);if(!isFinite(d)||d<ws||d>=we||d>new Date())continue;let key=[u.ccy,skopjeDate(u.date),canonicalCatalystEvent(u.event),String(u.actual)].join('|');if(seen.has(key))continue;seen.add(key);out.push(u)}return out.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))}
+function catalystSourcePriority(u){return u.verificationStatus==='verified-primary'&&u.sourceUrl?3:u.verificationStatus==='verified-secondary'&&u.sourceUrl?2:u.sourceUrl?1:0}
+function dedupeCatalysts(all,ws=new Date(Date.now()-7*86400000),we=new Date()){
+ const byKey=new Map();
+ for(const u of all){
+  let d=new Date(u.date||0);
+  if(!isFinite(d)||d<ws||d>=we||d>we)continue;
+  let key=[u.ccy,skopjeDate(u.date),canonicalCatalystEvent(u.event),String(u.actual)].join('|');
+  const existing=byKey.get(key);
+  if(!existing||catalystSourcePriority(u)>catalystSourcePriority(existing))byKey.set(key,u);
+ }
+ return [...byKey.values()].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+}
+function allCatalysts(){let we=new Date(),ws=new Date(we.getTime()-7*86400000),all=[...MANUAL_CATALYSTS,...(newsData.macroUpdates||[]),...calendarMacroHistory(),...scoredLiveEvents()];return dedupeCatalysts(all,ws,we)}
 function catalystScore(c){let sum=0;for(const u of allCatalysts())if(u.ccy===c)sum+=Number(u.score||0);return Math.max(-4,Math.min(4,Math.round(sum*10)/10))}
 function liveStrength(c){return (11-Number(RES[c].order||10)) + catalystScore(c)*.70}
 function currentOrder(){return [...ORDER].sort((a,b)=>(Number(RES[a].order||99)-0.6*catalystScore(a))-(Number(RES[b].order||99)-0.6*catalystScore(b)))}
@@ -651,7 +663,7 @@ function allCalendarMacro(){let all=[...(newsData.macroUpdates||[]),...calendarM
 function skopjeDate(v){let d=new Date(v);if(!isFinite(d))return'';let q=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),m={};q.forEach(z=>m[z.type]=z.value);return `${m.year}-${m.month}-${m.day}`}
 function skopjeTime(v,seconds=false){if(!v)return'';let d=new Date(v);if(!isFinite(d))return String(v).replace(/\s*(GMT|UTC)$/i,'');return new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Skopje',hour:'2-digit',minute:'2-digit',second:seconds?'2-digit':undefined,hour12:false}).format(d)+' Prilep, Macedonia'}
 function validActual(v){let a=String(v??'').trim().toLowerCase();return !!a&&a!=='—'&&a!=='-'&&a!=='null'&&a!=='n/a'}
-function rawLiveReleaseObjects(){return (liveEvents||[]).filter(x=>ORDER.includes(x.currency)&&validActual(x.actual)).map(x=>{let kind=catalystKind(x.event),a=num(x.actual),f=num(x.forecast),lower=/unemployment|jobless|claims|deficit/i.test(x.event||''),result=x.label||x.surprise||'RELEASED',w=catalystWeight(kind),score=0;if(isFinite(a)&&isFinite(f)){let d=a-f;result=Math.abs(d)<1e-9?'NEUTRAL':(lower?(a<f?'BEAT':'MISS'):(a>f?'BEAT':'MISS'));score=result==='BEAT'?w:result==='MISS'?-w:0}return{date:x.date,ccy:x.currency,event:x.event,kind,actual:x.actual,forecast:x.forecast,previous:x.previous,result,score,highImpact:w>=1.5,why:x.impact||'Live structured calendar release'}})}
+function rawLiveReleaseObjects(){return (liveEvents||[]).filter(x=>ORDER.includes(x.currency)&&validActual(x.actual)).map(x=>{let kind=catalystKind(x.event),a=num(x.actual),forecastVerified=['verified-primary','verified-secondary'].includes(x.forecastVerificationStatus),f=forecastVerified?num(x.forecast):NaN,lower=/unemployment|jobless|claims|deficit/i.test(x.event||''),result=x.label||x.surprise||'RELEASED',w=catalystWeight(kind),score=0;if(isFinite(a)&&isFinite(f)){let d=a-f;result=Math.abs(d)<1e-9?'NEUTRAL':(lower?(a<f?'BEAT':'MISS'):(a>f?'BEAT':'MISS'));score=result==='BEAT'?w:result==='MISS'?-w:0}return{date:x.date,ccy:x.currency,event:x.event,kind,actual:x.actual,forecast:forecastVerified?x.forecast:'—',previous:x.previous,result,score,highImpact:w>=1.5,why:x.impact||'Live structured calendar release',verificationStatus:x.verificationStatus||null,sourceUrl:x.sourceUrl||null,sourceUpdatedAt:x.sourceUpdatedAt||null,forecastVerificationStatus:x.forecastVerificationStatus||'provider-unverified',source:x.source||null}})}
 function staticReleaseObjects(){return STATIC_RELEASES.map(x=>({date:x[0],ccy:x[1],event:x[2],previous:x[3],forecast:x[4],actual:x[5],result:x[6],score:x[7]==='Bullish'?1:x[7]==='Bearish'?-1:0,highImpact:false,why:x[8]}))}
 function allReleaseHistory(){let all=[...(newsData.macroUpdates||[]),...calendarMacroHistory(),...rawLiveReleaseObjects(),...MANUAL_CATALYSTS,...staticReleaseObjects()],seen=new Set(),out=[];for(const u of all){if(!u||!ORDER.includes(u.ccy)||!validActual(u.actual))continue;let key=[u.ccy,skopjeDate(u.date),String(u.event||'').toLowerCase().replace(/\s+/g,' ').trim(),String(u.actual)].join('|');if(seen.has(key))continue;seen.add(key);out.push(u)}return out.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))}
 function recentCurrencyReleases(c,limit=8){return allReleaseHistory().filter(x=>x.ccy===c).slice(0,limit)}
@@ -1110,10 +1122,11 @@ function normalizeEvent(x){
  const valid=Number.isFinite(d.getTime());
  const date=valid?new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(d):rawDate.slice(0,10);
  const hasTime=/T\\d{2}:\\d{2}/.test(rawDate);
+ const rawClock=(rawDate.match(/T(\\d{2}:\\d{2})/)||[])[1]||'';
  const derivedTime=valid&&hasTime?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Skopje',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d):'';
  const explicitTime=String(x.time||x.Time||'').trim();
  const releaseTimeVerified=x.releaseTimeVerified??null;
- const timeTba=/^(?:TBA|TBC|UNDECIDED|—)$/i.test(explicitTime)||(releaseTimeVerified===false&&derivedTime==='00:00'&&(!explicitTime||explicitTime==='00:00'));
+ const timeTba=/^(?:TBA|TBC|UNDECIDED|—)$/i.test(explicitTime)||(releaseTimeVerified===false&&rawClock==='00:00'&&(!explicitTime||explicitTime==='00:00'));
  const time=timeTba?'TBA':(explicitTime||derivedTime);
  return {...x,date,time,currency:x.currency||x.Currency||countryToCcy(x.country||x.Country),event:x.event||x.Event||x.Category||'',previous:x.previous??x.Previous??'—',forecast:x.forecast??x.Forecast??'—',actual:x.actual??x.Actual??'—',importance:x.importance??x.Importance??'',impact:x.impact||inferImpact(x),label:x.label||x.surprise||inferSurprise(x),releaseState:x.releaseState||'scheduled',checkedAt:x.checkedAt||null,sourceUrl:x.sourceUrl||x.url||null,releaseTimeVerified,source:x.source||null,verificationStatus:x.verificationStatus||null,forecastVerificationStatus:x.forecastVerificationStatus||null,lastUpdate:x.lastUpdate||x.sourceUpdatedAt||null,sourceUpdatedAt:x.sourceUpdatedAt||null,actualVerifiedAt:x.actualVerifiedAt||null,numericActualVerified:x.numericActualVerified??null,timeLabel:x.timeLabel||null}
 }
