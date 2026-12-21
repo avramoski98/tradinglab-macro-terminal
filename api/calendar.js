@@ -1562,12 +1562,12 @@ const VERIFIED=[
  label:'RELEASED · EURO AREA FLASH HICP 4.0% Y/Y',
  source:'Eurostat · Flash estimate, October 2026, published 4 Nov 2026. Euro area annual HICP inflation was 4.0%, up from 3.8% in September.',
  url:'https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/2-04112026-ap',status:'verified-primary',sourcePublishedAt:'2026-11-04',releaseTimeVerified:true,verifiedAt:'2026-12-21T04:10:50Z',force:true},
-{day:'2026-11-04',time:'16:00',dateOverride:'2026-11-04T16:00:00+01:00',ccy:'USD',
+{day:'2026-11-04',time:'16:00',dateOverride:'2026-11-05T16:00:00+01:00',ccy:'USD',
  match:/^ISM Services PMI(?: ·.*)?$/i,
  event:'ISM Services PMI · Oct 2026',actual:'54.5',previous:'54.9',forecast:'—',importance:'HIGH',
  label:'RELEASED · ISM SERVICES PMI 54.5',
- source:'Institute for Supply Management · October 2026 Services PMI report. Services PMI registered 54.5, down from 54.9 in September.',
- url:'https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/october/',status:'verified-primary',sourcePublishedAt:'2026-11-04',releaseTimeVerified:true,verifiedAt:'2026-12-21T04:10:50Z',force:true},
+ source:'Institute for Supply Management · October 2026 Services PMI, released 5 Nov 2026 at 10:00 ET. The November report history table confirms October 54.5 and September 54.9.',
+ url:'https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/november/',status:'verified-primary',sourcePublishedAt:'2026-11-05',releaseTimeVerified:true,verifiedAt:'2026-12-21T04:16:02Z',force:true},
 {day:'2026-11-05',time:'10:00',dateOverride:'2026-11-05T10:00:00+01:00',ccy:'NOK',
  match:/^Norges Bank Policy Rate Decision(?: ·.*)?$/i,
  event:'Norges Bank Policy Rate Decision · Nov 2026',actual:'4.50%',previous:'4.50%',forecast:'—',importance:'HIGH',
@@ -1887,7 +1887,8 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:true};
    }
-   rows[matching]={...rows[matching],source:o.source||rows[matching].source,sourceUrl:o.url||rows[matching].sourceUrl,releaseTimeVerified:o.releaseTimeVerified??rows[matching].releaseTimeVerified,time:o.timeLabel||rows[matching].time};
+   const preserveVerified=rows[matching].releaseState==='released'&&rows[matching].verificationStatus==='verified-primary';
+   rows[matching]={...rows[matching],source:preserveVerified?(rows[matching].source||o.source):(o.source||rows[matching].source),sourceUrl:preserveVerified?(rows[matching].sourceUrl||o.url):(o.url||rows[matching].sourceUrl),releaseTimeVerified:preserveVerified?rows[matching].releaseTimeVerified:(o.releaseTimeVerified??rows[matching].releaseTimeVerified),time:o.timeLabel||rows[matching].time};
 
    continue;
   }
