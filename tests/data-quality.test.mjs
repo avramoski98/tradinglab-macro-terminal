@@ -2669,3 +2669,10 @@ test('Weekly Focus and calendar display unverified midnight release times as TBA
  assert.ok(html.includes("(!x.releaseTimeVerified&&rawTime==='00:00'&&!explicitTime)"),'midnight placeholder with unverified release time must not be treated as a confirmed time');
  assert.ok(html.includes("tm=tba?'TBA':"),'calendar and Weekly Focus must display TBA instead of a false 00:00 countdown');
 });
+
+test('holiday-week USDA commodity calendar includes official NASS releases and source provenance',()=>{
+ const source=fs.readFileSync('api/commodity-calendar.js','utf8');
+ for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
+ assert.ok(source.includes('USDA_SCHEDULE_URL'));
+ assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
+});
