@@ -2769,7 +2769,7 @@ test('G10 S&P PMI archive has six source-verified monthly observations with expl
  assert.ok(html.includes('P/S'));
 });
 
-test('CBI December 2026 survey releases are sourced and unpublished past reports await confirmation',()=>{
+test('CBI December 2026 survey releases reconcile published actuals and future schedules',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  assert.ok(calendar.includes('CBI Monthly Industrial Trends Survey'));
  assert.ok(calendar.includes('CBI Distributive Trades Survey'));
@@ -2778,6 +2778,11 @@ test('CBI December 2026 survey releases are sourced and unpublished past reports
  assert.ok(calendar.includes('2026-12-18T12:00:00+01:00'));
  assert.ok(calendar.includes('2026-12-21T12:00:00+01:00'));
  assert.ok(calendar.includes('2026-12-22T01:01:00+01:00'));
+ assert.ok(calendar.includes("actual:'-15',previous:'-12'"));
+ assert.ok(calendar.includes("actual:'-16',previous:'9'"));
+ const schedule=calendar.slice(calendar.indexOf('const OFFICIAL_UPCOMING=['),calendar.indexOf('\\n];',calendar.indexOf('const OFFICIAL_UPCOMING=[')));
+ assert.ok(!schedule.includes("date:'2026-12-18T12:00:00+01:00'"));
+ assert.ok(!schedule.includes("date:'2026-12-21T12:00:00+01:00'"));
  assert.ok(calendar.includes("url:'https://www.cbi.org.uk/economics/surveys/'"));
  assert.ok(calendar.includes('survey|monthly report|growth indicator'));
 });
