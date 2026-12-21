@@ -2780,7 +2780,7 @@ test('CBI December 2026 survey releases reconcile published actuals and future s
  assert.ok(calendar.includes('2026-12-22T01:01:00+01:00'));
  assert.ok(calendar.includes("actual:'-15',previous:'-12'"));
  assert.ok(calendar.includes("actual:'-16',previous:'9'"));
- const schedule=calendar.slice(calendar.indexOf('const OFFICIAL_UPCOMING=['),calendar.indexOf('\\n];',calendar.indexOf('const OFFICIAL_UPCOMING=[')));
+ const schedule=calendar.slice(calendar.indexOf('const OFFICIAL_UPCOMING=['),calendar.indexOf('\n];',calendar.indexOf('const OFFICIAL_UPCOMING=[')));
  assert.ok(!schedule.includes("date:'2026-12-18T12:00:00+01:00'"));
  assert.ok(!schedule.includes("date:'2026-12-21T12:00:00+01:00'"));
  assert.ok(calendar.includes("url:'https://www.cbi.org.uk/economics/surveys/'"));
