@@ -3182,7 +3182,7 @@ test('21 Dec CFNAI November release is secondary-verified without fabricated con
 test('21 Dec CFNAI is visible in the static calendar fallback with secondary provenance',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('const STATIC_CAL=[');
- const end=html.indexOf('\\n]\\nconst NEXT_WEEK_FORECASTS',start);
+ const end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
  assert.ok(start>=0&&end>start,'STATIC_CAL array is present');
  const rows=html.slice(start,end);
  assert.match(rows,/Chicago Fed National Activity Index · Nov 2026/);
