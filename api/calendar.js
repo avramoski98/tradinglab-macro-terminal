@@ -26,6 +26,30 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-22',releaseTimeVerified:true,timeLabel:'16:00',
  verifiedAt:'2026-12-22T15:36:16Z',force:true},
 
+// 22 DEC 2026 · ADP NER PULSE · OFFICIAL PRIMARY RELEASE.
+{day:'2026-12-22',time:'14:15',dateOverride:'2026-12-22T14:15:00+01:00',ccy:'USD',
+ match:/^ADP Weekly Employment Change(?: ·.*)?$/i,
+ event:'ADP Weekly Employment Change · NER Pulse · week ending 5 Dec 2026',
+ actual:'4.75K',previous:'2.75K',forecast:'—',importance:'LOW',
+ label:'RELEASED · ADP NER PULSE PRIMARY · 4.75K',
+ source:'ADP Research NER Pulse, released 22 Dec 2026 at 08:15 ET: four-week moving average of weekly private-employment change was +4,750 for the four weeks ending 5 Dec; the prior four-week average for 28 Nov was +2,750. This is a preliminary high-frequency estimate, not the monthly ADP payroll report.',
+ url:'https://mediacenter.adp.com/2026-12-22-ADP-National-Employment-Report-Preliminary-Estimate-for-December-5,-2026',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-22T13:15:00Z',releaseTimeVerified:true,timeLabel:'14:15',
+ verifiedAt:'2026-12-22T20:52:00Z',force:true},
+
+// 22 DEC 2026 · CANADA NEW HOUSING PRICE INDEX · STATISTICS CANADA PRIMARY RELEASE.
+{day:'2026-12-22',time:'14:30',dateOverride:'2026-12-22T14:30:00+01:00',ccy:'CAD',
+ match:/^NHPI m\/m(?: ·.*)?$/i,
+ event:'NHPI m/m · Nov 2026',
+ actual:'-0.2%',previous:'-0.2%',forecast:'—',importance:'LOW',
+ label:'RELEASED · STATISTICS CANADA PRIMARY · -0.2% M/M',
+ source:'Statistics Canada New Housing Price Index, November 2026, released 22 Dec 2026 at 08:30 ET: the Canada index fell 0.2% m/m. The October 2026 release also reported -0.2% m/m. No consensus is promoted because the calendar forecast is not independently verified.',
+ url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261222/dq261222d-eng.htm',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-22T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',
+ verifiedAt:'2026-12-22T20:52:00Z',force:true},
+
 // 18 DEC 2026 · CBI INDUSTRIAL TRENDS · OFFICIAL CBI PRIMARY RELEASE.
 // The public summary confirms total order books at -15, but does not state the prior balance.
 {day:'2026-12-18',time:'11:00',dateOverride:'2026-12-18T12:00:00+01:00',ccy:'GBP',
