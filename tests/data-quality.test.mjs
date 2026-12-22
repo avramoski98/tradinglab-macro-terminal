@@ -3285,7 +3285,9 @@ test('22 Dec ONS Business Investment and Quarterly Commentary are released while
  const investment=find('Business Investment · Q3 2026 Revised Results');
  const commentary=find('Quarterly Economic Commentary · Q3 2026');
  const consumer=find('Consumer Trends · Q3 2026');
- assert.ok(investment&&commentary&&consumer);
+ assert.ok(investment,JSON.stringify(out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-22')).map(e=>({event:e.event,releaseState:e.releaseState,verificationStatus:e.verificationStatus,date:e.date}))));
+ assert.ok(commentary,JSON.stringify(out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-22')).map(e=>({event:e.event,releaseState:e.releaseState,verificationStatus:e.verificationStatus,date:e.date}))));
+ assert.ok(consumer,JSON.stringify(out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-22')).map(e=>({event:e.event,releaseState:e.releaseState,verificationStatus:e.verificationStatus,date:e.date}))));
  assert.equal(investment.releaseState,'released');
  assert.equal(investment.actual,'Published');
  assert.equal(investment.verificationStatus,'verified-primary');
