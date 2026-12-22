@@ -3379,7 +3379,7 @@ test('21 Dec USDA Chickens and Eggs is released after ESMIS confirms publication
 });
 
 
-test('22 Dec RBA minutes are primary-verified as released while CBI survey releases await confirmation',()=>{
+test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Survey awaits confirmation',()=>{
  const now=new Date('2026-12-22T03:36:16Z');
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
  const find=(ccy,re)=>out.events.find(e=>e.currency===ccy&&re.test(e.event));
@@ -3395,7 +3395,10 @@ test('22 Dec RBA minutes are primary-verified as released while CBI survey relea
  assert.equal(rba.sourceUrl,'https://www.rba.gov.au/monetary-policy/rba-board-minutes/2026/2026-12-08.html');
  assert.equal(rba.lastUpdate,'2026-12-22T00:30:00Z');
  assert.equal(cbiService.releaseState,'awaiting-confirmation');
- assert.equal(cbiGrowth.releaseState,'awaiting-confirmation');
+ assert.equal(cbiGrowth.releaseState,'released');
+ assert.equal(cbiGrowth.actual,'-12%');
+ assert.equal(cbiGrowth.verificationStatus,'verified-secondary');
+ assert.equal(cbiGrowth.sourceUrl,'https://www.parliamenttoday.com/free/viewnews.html?id=180586');
  assert.equal(boj.releaseState,'scheduled');
 });
 
@@ -3404,6 +3407,7 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
  assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
  const block=html.slice(start,end);
+ assert.match(block,/CBI December Growth Indicator[^\n]*"released"/);
  assert.match(block,/RBA Monetary Policy Meeting Minutes/);
  assert.match(block,/UK GDP Quarterly National Accounts/);
  assert.match(block,/Riksbank Minutes[^\n]*"released"/);
