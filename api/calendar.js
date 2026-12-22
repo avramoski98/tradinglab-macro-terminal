@@ -2068,6 +2068,7 @@ function officialScheduleState(o,now=new Date()){
 }
 export function applyVerifiedReleaseOverlay(payload,options={}){
  if(!Array.isArray(payload?.events))return payload;
+ const scheduleNow=options.now instanceof Date?options.now:new Date();
  const rows=payload.events.map(e=>({...e}));
  const activeDates=new Set(rows.map(e=>String(e.date||'').slice(0,10)));
  for(const o of VERIFIED){
@@ -2115,7 +2116,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    if(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event)&&rows[matching].releaseState!=='released'){
    // ForexFactory may use an approximate 20:03 CET time; the Fed confirms 20:00 CET.
    // A past scheduled multi-metric survey without verified publication remains OVERDUE.
-   const state=officialScheduleState(o);
+   const state=officialScheduleState(o,scheduleNow);
    rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
     event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
     verificationStatus:'official-schedule',releaseTimeVerified:true,
@@ -2124,7 +2125,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     forecastVerificationStatus:'provider-unverified',lastUpdate:null};
   }
   if(o.ccy==='NZD'&&/Building Consents/.test(o.event)&&rows[matching].releaseState!=='released'){
-    const state=officialScheduleState(o);
+    const state=officialScheduleState(o,scheduleNow);
     rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'verified-secondary-schedule',releaseTimeVerified:false,
@@ -2134,7 +2135,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    }
    if(o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event)&&rows[matching].releaseState!=='released'){
     // Prefer the official ECB time and schedule metadata over unverified provider fields.
-    const state=officialScheduleState(o);
+    const state=officialScheduleState(o,scheduleNow);
     rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:true,
@@ -2145,7 +2146,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    // Match and normalize it to the official Eurostat row instead of adding a
    // duplicate OVERDUE event in LIVE mode. Never fabricate September Actual.
    if(o.ccy==='EUR'&&/^Euro Area Unemployment Rate/.test(o.event)&&rows[matching].releaseState!=='released'){
-    const state=officialScheduleState(o);
+    const state=officialScheduleState(o,scheduleNow);
     rows[matching]={...rows[matching],date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:false,
@@ -2160,7 +2161,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    }
    const preserveVerified=rows[matching].releaseState==='released'&&rows[matching].verificationStatus==='verified-primary';
    const preserveReleased=rows[matching].releaseState==='released',current=rows[matching];
-   const state=preserveReleased?'released':officialScheduleState(o);
+   const state=preserveReleased?'released':officialScheduleState(o,scheduleNow);
    const label=preserveReleased?(current.label||'RELEASED'):(state==='overdue'?'OVERDUE · publication unverified':state==='awaiting-confirmation'?'Awaiting confirmation · publication':o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official');
    rows[matching]={...current,
     date:preserveReleased?current.date:o.date,
@@ -2178,7 +2179,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
 
    continue;
   }
-  const state=officialScheduleState(o),upcoming=state==='scheduled';
+  const state=officialScheduleState(o,scheduleNow),upcoming=state==='scheduled';
   rows.push({date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',time:o.timeLabel||undefined,country:o.ccy,currency:o.ccy,event:o.event,
    importance:o.importance,previous:'—',forecast:'—',actual:'—',label:state==='awaiting-confirmation'?'Awaiting confirmation · publication':upcoming?(o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
    impact:'Neutral',releaseState:state,source:o.source,sourceUrl:o.url,
