@@ -3401,14 +3401,16 @@ test('21 Dec USDA Chickens and Eggs is released after ESMIS confirms publication
 
 
 test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Survey awaits confirmation',()=>{
- const now=new Date('2026-12-22T03:36:16Z');
+ const now=new Date('2026-12-22T15:36:16Z');
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
  const find=(ccy,re)=>out.events.find(e=>e.currency===ccy&&re.test(e.event));
  const rba=find('AUD',/RBA Monetary Policy Meeting Minutes/);
  const cbiService=find('GBP',/CBI Monthly Service Sector Survey/);
  const cbiGrowth=find('GBP',/CBI December Growth Indicator/);
  const boj=find('JPY',/BoJ Monetary Policy Meeting Minutes/);
- assert.ok(rba&&cbiService&&cbiGrowth&&boj,'all official schedule rows must be present');
+ const confidence=find('USD',/^Conference Board Consumer Confidence · Dec 2026$/);
+ const richmond=find('USD',/^Richmond Fed Manufacturing Index · Dec 2026$/);
+ assert.ok(rba&&cbiService&&cbiGrowth&&boj&&confidence&&richmond,'all official schedule and newly released rows must be present');
  assert.equal(rba.releaseState,'released');
  assert.equal(rba.actual,'Published');
  assert.equal(rba.numericActualVerified,false);
@@ -3420,6 +3422,18 @@ test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Sur
  assert.equal(cbiGrowth.actual,'-12%');
  assert.equal(cbiGrowth.verificationStatus,'verified-primary');
  assert.equal(cbiGrowth.sourceUrl,'https://www.cbi.org.uk/media-centre/articles/private-sector-activity-ends-2026-on-a-subdued-note-cbi-growth-indicator/');
+ assert.equal(confidence.releaseState,'released');
+ assert.equal(confidence.actual,'92.2');
+ assert.equal(confidence.previous,'102.4 revised');
+ assert.equal(confidence.verificationStatus,'verified-secondary');
+ assert.equal(confidence.forecastVerificationStatus,'verified-secondary');
+ assert.equal(richmond.releaseState,'released');
+ assert.equal(richmond.actual,'4');
+ assert.equal(richmond.previous,'3');
+ assert.equal(richmond.verificationStatus,'verified-primary');
+ assert.equal(richmond.forecastVerificationStatus,'verified-secondary');
+ assert.equal(out.events.filter(e=>e.currency==='USD'&&/Consumer Confidence · Dec 2026/.test(e.event)).length,1);
+ assert.equal(out.events.filter(e=>e.currency==='USD'&&/Richmond Fed Manufacturing/.test(e.event)).length,1);
  assert.equal(boj.releaseState,'scheduled');
 });
 
@@ -3435,6 +3449,8 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(block,/Business Investment[^\n]*"released"/);
  assert.match(block,/Quarterly Economic Commentary[^\n]*"released"/);
  assert.match(block,/Consumer Trends[^\n]*"released"/);
+ assert.match(block,/Conference Board Consumer Confidence[^\n]*"released"/);
+ assert.match(block,/Richmond Fed Manufacturing Index[^\n]*"released"/);
  assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
  assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
