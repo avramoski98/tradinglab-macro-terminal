@@ -3333,18 +3333,18 @@ test('22 Dec RBA and CBI non-numeric releases transition to awaiting-confirmatio
 
 test('static Weekly Focus fallback contains the next high-impact G10 events and renders awaiting-confirmation distinctly',()=>{
  const html=fs.readFileSync('index.html','utf8');
- const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\\n]\\nconst NEXT_WEEK_FORECASTS',start);
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
  assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
  const block=html.slice(start,end);
  assert.match(block,/RBA Monetary Policy Meeting Minutes/);
  assert.match(block,/UK GDP Quarterly National Accounts/);
  assert.match(block,/Riksbank Minutes/);
  assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
- assert.match(block,/GDP Third Estimate q\\/q/);
+ assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
  assert.match(block,/Summary of Deliberations/);
  assert.match(block,/awaiting-confirmation/);
- assert.match(html,/function calendarStateTag\\(x\\)/);
+ assert.match(html,/function calendarStateTag\(x\)/);
  assert.match(html,/AWAITING CONFIRMATION/);
- assert.match(html,/calendarStateTag\\(x\\)/);
+ assert.match(html,/calendarStateTag\(x\)/);
 });
