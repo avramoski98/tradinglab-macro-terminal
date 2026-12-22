@@ -3265,6 +3265,22 @@ test('21 Dec CFNAI static fallback preserves primary FRED provenance',()=>{
  assert.match(rows,/Primary-verified official FRED growth catalyst/i);
 });
 
+test('Weekly Focus fallback includes the latest verified Euro Area and CBI catalysts',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const MANUAL_CATALYSTS=['),end=html.indexOf('const CAL_MACRO_STORE=',start);
+ assert.ok(start>=0&&end>start,'manual catalyst fallback is present');
+ const block=html.slice(start,end);
+ assert.match(block,/Euro Area Flash Consumer Confidence · Dec 2026/);
+ assert.match(block,/actual:'-16\.1'.*previous:'-16\.9'/);
+ assert.match(block,/verificationStatus:'verified-primary'.*Flash_consumer_2026_12_en\.pdf/);
+ assert.match(block,/CBI Distributive Trades Survey · Dec 2026/);
+ assert.match(block,/actual:'-16'.*previous:'\+9'/);
+ assert.match(block,/retail-downturn-resumes-in-december-cbi-distributive-trades-survey/);
+ assert.match(block,/CBI Total Order Books · Dec 2026/);
+ assert.match(block,/actual:'-15'.*previous:'-12'/);
+ assert.match(block,/manufacturing-output-stabilises-as-selling-price-pressures-strengthen-cbi-industrial-trends-survey/);
+});
+
 test('Economic Trends top summary uses verified archive series instead of stale static fallback',()=>{
  const src=html.slice(html.indexOf('function topSummary'),html.indexOf('function econTrendSection'));
  const c={G10_ORDER:['USD','EUR'],econIndicatorList:ccy=>[{p:ccy==='USD'?[['2026-11',5.2]]:[['2026-11',3.1]]}],deltaFrom:()=>null,fmtTrendVal:(cfg,value)=>String(value)};
