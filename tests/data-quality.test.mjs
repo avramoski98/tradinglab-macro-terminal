@@ -3642,3 +3642,19 @@ test('DOL holiday-adjusted weekly claims are scheduled for 23 Dec and included i
  assert.equal(claims[0].sourceUrl,'https://oui.doleta.gov/unemploy/archive.asp');
  assert.equal(claims[0].releaseState,'scheduled');
 });
+
+
+test('22 Dec Canada manufacturing and Census trade releases are verified in fallback',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const calendar=fs.readFileSync('api/calendar.js','utf8');
+ assert.match(calendar,/Monthly Survey of Manufacturing: Advance indicator/);
+ assert.match(calendar,/steelp_2611\\.pdf/);
+ assert.match(calendar,/dq261222g-eng\\.htm/);
+ assert.match(html,/VERIFIED_STATIC_CATALYSTS/);
+ assert.match(html,/Conference Board Consumer Confidence · Dec 2026/);
+ assert.match(html,/Monthly Survey of Manufacturing: Advance indicator · Nov 2026/);
+ assert.match(html,/Preliminary U\\.S\\. Imports for Consumption of Steel Products · Nov 2026/);
+ assert.match(html,/Refined petroleum products · Nov 2026/);
+ assert.match(html,/allCatalysts\\(\\)[\\s\\S]*?VERIFIED_STATIC_CATALYSTS/);
+ assert.match(html,/Monthly Survey of Manufacturing: Advance indicator\\(\?: ·\.\*\\)\?/);
+});
