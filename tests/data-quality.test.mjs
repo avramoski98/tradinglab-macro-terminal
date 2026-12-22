@@ -2903,15 +2903,17 @@ test('health readiness fails for past G10 releases awaiting confirmation and sta
 });
 
 test('USDA commodity calendar follows official ERS and holiday-adjusted NASS release dates',()=>{
- const context={Date,fetch:async()=>({ok:false}),console};
+  const fixedNow=Date.parse('2026-12-23T00:46:52+01:00');
+  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
+  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
  const rows=context.usdaRows();
  const scheduleUrl='https://usda.azureedge.us/about-usda/reports-and-data/agency-reports';
  const nassUrl='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026';
  const expected=[
-  ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS','https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity'],
-  ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
+   ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS',scheduleUrl],
+   ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS',scheduleUrl],
   ['2026-12-22T21:00:00+01:00','Milk Production','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6689'],
@@ -2934,12 +2936,22 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  }
  const vegetables=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Vegetables and Pulses Data');
  const fruit=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Fruit and Tree Nuts Data');
- assert.equal(vegetables.releaseState,'released','ERS vegetables page confirms the 22 Dec update');
- assert.equal(vegetables.verificationStatus,'verified-primary');
- assert.equal(vegetables.sourceUrl,'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity');
- assert.equal(fruit.releaseState,'released','ERS fruit and tree nuts page confirms the 22 Dec update');
- assert.equal(fruit.verificationStatus,'verified-primary');
- assert.equal(fruit.sourceUrl,'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity');
+  assert.equal(vegetables.releaseState,'overdue','scheduled time passed but the official ERS page still shows 17 Nov as Last Updated');
+  assert.equal(vegetables.verificationStatus,'unverified');
+  assert.equal(vegetables.label,'UNVERIFIED');
+  assert.equal(vegetables.lastUpdate,null);
+  assert.equal(vegetables.sourceUrl,scheduleUrl);
+  assert.equal(fruit.releaseState,'overdue','scheduled time passed but the official ERS page still shows 17 Nov as Last Updated');
+  assert.equal(fruit.verificationStatus,'unverified');
+  assert.equal(fruit.label,'UNVERIFIED');
+  assert.equal(fruit.lastUpdate,null);
+  assert.equal(fruit.sourceUrl,scheduleUrl);
+
+
+
+
+
+
  const milk=rows.find(x=>x.date==='2026-12-22T21:00:00+01:00'&&x.event==='Milk Production');
  assert.equal(milk.releaseState,'released','NASS ESMIS Latest Release links to the official 22 Dec PDF');
  assert.equal(milk.verificationStatus,'verified-primary');
@@ -2949,7 +2961,9 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  assert.equal(milk.actual,'—','do not fabricate a numeric Actual for a multi-metric report');
  for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
   assert.equal(rows.some(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event),false,event+' must not be moved onto Dec 24');
-  assert.equal(rows.some(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event),true,event+' is scheduled on Dec 23 at 3:00 PM ET');
+   const rescheduled=rows.find(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event);
+   assert.ok(rescheduled,event+' is scheduled on Dec 23 at 3:00 PM ET');
+   assert.match(rescheduled.note,/Current ESMIS publication page still lists 24 Dec/i,event+' must surface the official-source date conflict');
  }
 });
 
