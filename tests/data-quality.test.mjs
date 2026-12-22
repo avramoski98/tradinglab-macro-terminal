@@ -3225,15 +3225,17 @@ test('25 Dec Tokyo CPI and Japan unemployment use official 08:30 JST time',()=>{
  assert.equal(labor.sourceUrl,'https://www.stat.go.jp/english/data/roudou/1543.html');
 });
  
-test('22 Dec BoJ Indicators for Core CPI is scheduled at the official JST time',()=>{
+test('22 Dec BoJ Indicators for Core CPI are primary-verified as released',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const row=out.events.find(e=>e.currency==='JPY'&&e.event==='BoJ Indicators for Core CPI · Nov 2026');
  assert.ok(row);
  assert.equal(row.date,'2026-12-22T06:00:00+01:00');
- assert.equal(row.releaseState,'scheduled');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.actual,'Published');
+ assert.equal(row.numericActualVerified,false);
  assert.equal(row.releaseTimeVerified,true);
- assert.equal(row.verificationStatus,'official-schedule');
- assert.equal(row.sourceUrl,'https://www.boj.or.jp/en/about/calendar/index.htm');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.sourceUrl,'https://www.boj.or.jp/en/research/research_data/cpi/');
 });
  
 test('21 Dec Stats NZ activity index is primary-verified with an unverified time label',()=>{
