@@ -1911,8 +1911,44 @@ const VERIFIED=[
  
  // ONS 22 DEC 2026 · 09:30 GMT / 10:30 CET · FUTURE AT 09:36 CET.
  {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Business Investment · Q3 2026 Revised Results',match:/Business investment in the UK|Business Investment/i,importance:'MED',source:'Office for National Statistics release schedule · Business investment in the UK: July to September 2026 revised results, 22 Dec 2026 at 09:30 GMT (10:30 CET). Not yet published at the 09:36 CET audit.',url:'https://www.ons.gov.uk/releases/businessinvestmentintheukjulytoseptember2026revisedresults',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
- {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Consumer Trends · Q3 2026',match:/Consumer trends, UK|Consumer Trends/i,importance:'MED',source:'Office for National Statistics release schedule · Consumer trends, UK: July to September 2026, 22 Dec 2026 at 09:30 GMT (10:30 CET). Not yet published at the 09:36 CET audit.',url:'https://www.ons.gov.uk/releases/consumertrendsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
- {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Quarterly Economic Commentary · Q3 2026',match:/Quarterly economic commentary/i,importance:'MED',source:'Office for National Statistics release schedule · Quarterly economic commentary: July to September 2026, 22 Dec 2026 at 09:30 GMT (10:30 CET). Narrative publication; not yet published at the 09:36 CET audit.',url:'https://www.ons.gov.uk/releases/quarterlyeconomiccommentaryjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},];
+ {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Consumer Trends · Q3 2026',match:/Consumer trends, UK|Consumer Trends/i,importance:'MED',source:'Office for National Statistics release page still says not yet published at 10:36 CET, six minutes after the confirmed 09:30 GMT release time. Keep OVERDUE pending official publication; do not fabricate an Actual.',url:'https://www.ons.gov.uk/releases/consumertrendsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+ {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Quarterly Economic Commentary · Q3 2026',match:/Quarterly economic commentary/i,importance:'MED',source:'Office for National Statistics release schedule · Quarterly economic commentary: July to September 2026, 22 Dec 2026 at 09:30 GMT (10:30 CET). Narrative publication; not yet published at the 09:36 CET audit.',url:'https://www.ons.gov.uk/releases/quarterlyeconomiccommentaryjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+ // 22 DEC 2026 · RIKSBANK MINUTES · OFFICIAL CALENDAR MARKS PUBLISHED.
+ {day:'2026-12-22',time:'09:30',dateOverride:'2026-12-22T09:30:00+01:00',ccy:'SEK',
+  match:/^Riksbank Minutes · 15 Dec 2026 Monetary Policy Meeting$/i,
+  event:'Riksbank Minutes · 15 Dec 2026 Monetary Policy Meeting',
+  actual:'Published',previous:'—',forecast:'—',importance:'HIGH',
+  label:'RELEASED · RIKSBANK DECEMBER MINUTES · PRIMARY',
+  source:'Sveriges Riksbank official calendar marks the minutes from the 15 Dec 2026 monetary policy meeting as Published on the website at 09:30 CET on 22 Dec 2026. Publication-only confirmation; no numeric Actual.',
+  url:'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2026/2026-12-22/',
+  status:'verified-primary',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-22T08:30:00Z',releaseTimeVerified:true,timeLabel:'09:30',
+  verifiedAt:'2026-12-22T09:36:16Z',force:true},
+
+ // 22 DEC 2026 · ONS BUSINESS INVESTMENT Q3 REVISED RESULTS · RELEASED.
+ {day:'2026-12-22',time:'10:30',dateOverride:'2026-12-22T10:30:00+01:00',ccy:'GBP',
+  match:/^Business Investment · Q3 2026 Revised Results$/i,
+  event:'Business Investment · Q3 2026 Revised Results',
+  actual:'Published',previous:'—',forecast:'—',importance:'MED',
+  label:'RELEASED · ONS PRIMARY · BUSINESS INVESTMENT REVISED RESULTS',
+  source:'Office for National Statistics release page confirms Business investment in the UK: July to September 2026 revised results was released on 22 Dec 2026 at 09:30 GMT. Publication-only confirmation; no numeric Actual copied from another bulletin.',
+  url:'https://www.ons.gov.uk/releases/businessinvestmentintheukjulytoseptember2026revisedresults',
+  status:'verified-primary',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-22T09:30:00Z',releaseTimeVerified:true,timeLabel:'10:30',
+  verifiedAt:'2026-12-22T09:36:16Z',force:true},
+
+ // 22 DEC 2026 · ONS QUARTERLY ECONOMIC COMMENTARY Q3 · RELEASED.
+ {day:'2026-12-22',time:'10:30',dateOverride:'2026-12-22T10:30:00+01:00',ccy:'GBP',
+  match:/^Quarterly Economic Commentary · Q3 2026$/i,
+  event:'Quarterly Economic Commentary · Q3 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'MED',
+  label:'RELEASED · ONS PRIMARY · Q3 ECONOMIC COMMENTARY',
+  source:'Office for National Statistics release page confirms Quarterly economic commentary: July to September 2026 was released on 22 Dec 2026 at 09:30 GMT. Publication-only confirmation; no numeric Actual.',
+  url:'https://www.ons.gov.uk/releases/quarterlyeconomiccommentaryjulytoseptember2026',
+  status:'verified-primary',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-22T09:30:00Z',releaseTimeVerified:true,timeLabel:'10:30',
+  verifiedAt:'2026-12-22T09:36:16Z',force:true},
+];
 
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
