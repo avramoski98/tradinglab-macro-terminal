@@ -2941,11 +2941,11 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  assert.equal(fruit.verificationStatus,'verified-primary');
  assert.equal(fruit.sourceUrl,'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity');
  const milk=rows.find(x=>x.date==='2026-12-22T21:00:00+01:00'&&x.event==='Milk Production');
- assert.equal(milk.releaseState,'overdue','NASS page confirms only the scheduled time; download links have not appeared after release');
- assert.equal(milk.verificationStatus,'unverified','a schedule page is not proof that the report was published');
- assert.equal(milk.label,'UNVERIFIED');
- assert.equal(milk.lastUpdate,null);
- assert.equal(milk.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6684');
+ assert.equal(milk.releaseState,'released','NASS ESMIS Latest Release links to the official 22 Dec PDF');
+ assert.equal(milk.verificationStatus,'verified-primary');
+ assert.equal(milk.label,'PUBLISHED');
+ assert.equal(milk.lastUpdate,'2026-12-22T21:00:00+01:00');
+ assert.equal(milk.sourceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf');
  assert.equal(milk.actual,'—','do not fabricate a numeric Actual for a multi-metric report');
  for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
   assert.equal(rows.some(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event),false,event+' must not be moved onto Dec 24');
