@@ -2675,6 +2675,9 @@ test('holiday-week USDA commodity calendar includes official NASS releases and r
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
+ assert.ok(!source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'unverified ERS data date must not be presented as scheduled');
+ assert.ok(!source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'unverified ERS data date must not be presented as scheduled');
+ assert.ok(source.includes("['2026-12-23','00:00','Food Price Outlook'"),'ERS confirms Dec 23 update date but not an intraday time');
  for(const name of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
   assert.ok(source.includes(`['2026-12-23','21:00','${name}'`),name+' belongs on Dec 23 at 3:00 PM ET');
   assert.ok(!source.includes(`['2026-12-24','21:00','${name}'`),name+' must not be left on the Dec 24 holiday');
