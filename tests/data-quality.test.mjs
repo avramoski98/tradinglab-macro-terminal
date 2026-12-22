@@ -2742,15 +2742,15 @@ test('Weekly Focus deduplication prefers verified calendar provenance over legac
  assert.equal(rows[0].verificationStatus,'verified-primary');
  assert.equal(rows[0].sourceUrl,verified.sourceUrl);
 });
-test('Initial Jobless Claims schedule follows the FRED Christmas-week date and standard Thursday dates',()=>{
+test('Initial Jobless Claims schedule follows the DOL Christmas-week exception and standard Thursday dates',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  const source="https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01";
  const christmas=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 19 Dec 2026"));
  assert.ok(christmas,'Christmas-week claims override exists');
- assert.match(christmas,/date:'2026-12-24T14:30:00\+01:00'/);
- assert.match(christmas,/FRED release calendar/);
- assert.ok(christmas.includes("url:'"+source+"'"));
- assert.doesNotMatch(christmas,/date:'2026-12-23T14:30:00\+01:00'/);
+ assert.match(christmas,/date:'2026-12-23T14:30:00\+01:00'/);
+ assert.match(christmas,/U\.S\. Department of Labor official weekly claims release schedule/);
+ assert.ok(christmas.includes("url:'https://oui.doleta.gov/unemploy/archive.asp'"));
+ assert.doesNotMatch(christmas,/date:'2026-12-24T14:30:00\+01:00'/);
  const yearEnd=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 26 Dec 2026"));
  assert.ok(yearEnd,'year-end claims override exists');
  assert.match(yearEnd,/date:'2026-12-31T14:30:00\+01:00'/);
@@ -2894,7 +2894,7 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  const scheduleUrl='https://usda.azureedge.us/about-usda/reports-and-data/agency-reports';
  const nassUrl='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026';
  const expected=[
-  ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS',scheduleUrl],
+  ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS','https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6689'],
@@ -3165,21 +3165,21 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
-test('DOL Christmas-week Initial Jobless Claims is scheduled for 24 Dec, not 23 Dec',()=>{
+test('DOL Christmas-week Initial Jobless Claims is scheduled for 23 Dec, not 24 Dec',()=>{
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const matches=fallback.events.filter(e=>e.currency==='USD'&&/Initial Jobless Claims · week ending 19 Dec 2026/.test(e.event));
  assert.equal(matches.length,1,'one Christmas-week claims release');
- assert.equal(matches[0].date,'2026-12-24T14:30:00+01:00');
+ assert.equal(matches[0].date,'2026-12-23T14:30:00+01:00');
  assert.equal(matches[0].releaseState,'scheduled');
- assert.equal(matches[0].sourceUrl,'https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01');
- assert.equal(fallback.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-23')&&/Initial Jobless Claims/.test(e.event)).length,0,'no false 23 Dec claims release');
+ assert.equal(matches[0].sourceUrl,'https://oui.doleta.gov/unemploy/archive.asp');
+ assert.equal(fallback.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-24')&&/Initial Jobless Claims/.test(e.event)).length,0,'no stale 24 Dec claims release');
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-23T14:30:00+01:00',currency:'USD',event:'Unemployment Claims',releaseState:'scheduled',importance:'MED'},
   {date:'2026-12-24T14:30:00+01:00',currency:'USD',event:'Unemployment Claims',releaseState:'scheduled',importance:'MED'}
  ]},{includeFullSchedule:true});
  const liveMatches=live.events.filter(e=>e.currency==='USD'&&/Initial Jobless Claims · week ending 19 Dec 2026/.test(e.event));
  assert.equal(liveMatches.length,1,'live and official schedule reconcile to one release');
- assert.equal(liveMatches[0].date,'2026-12-24T14:30:00+01:00');
+ assert.equal(liveMatches[0].date,'2026-12-23T14:30:00+01:00');
 });
 
 
