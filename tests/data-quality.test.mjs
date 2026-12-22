@@ -1634,6 +1634,7 @@ test('Oct 26 German ifo is RELEASED with secondary provenance and no duplicated 
 test('FinancialJuice ifo headline maps to EUR and high-impact macro, components remain separate',()=>{
  const source=fs.readFileSync('api/news.js','utf8')
   .replace('export function categories','function categories')
+  .replace('export function newsFreshness','function newsFreshness')
    .replace('export function regimeHighImpact','function regimeHighImpact')
   .replace('export default async function handler','async function handler');
  const c={Date};vm.createContext(c);vm.runInContext(source,c);
@@ -2669,11 +2670,15 @@ test('Weekly Focus and calendar display unverified midnight release times as TBA
  assert.ok(html.includes("tm=tba?'TBA':"),'calendar and Weekly Focus must display TBA instead of a false 00:00 countdown');
 });
 
-test('holiday-week USDA commodity calendar includes official NASS releases and source provenance',()=>{
+test('holiday-week USDA commodity calendar includes official NASS releases and respects the Dec 24 holiday',()=>{
  const source=fs.readFileSync('api/commodity-calendar.js','utf8');
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
+ for(const name of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
+  assert.ok(source.includes(`['2026-12-23','21:00','${name}'`),name+' belongs on Dec 23 at 3:00 PM ET');
+  assert.ok(!source.includes(`['2026-12-24','21:00','${name}'`),name+' must not be left on the Dec 24 holiday');
+ }
 });
 test('normalized calendar events preserve verification provenance and render unverified midnight as TBA',()=>{
  const html=fs.readFileSync('index.html','utf8');
@@ -3279,12 +3284,12 @@ test('22 Dec Riksbank minutes are primary-verified and released after the offici
  assert.equal(row.sourceUrl,'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2026/2026-12-22/');
 });
 
-test('22 Dec ONS Business Investment and Quarterly Commentary are released while Consumer Trends remains overdue',()=>{
- const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-22T09:44:00Z')});
+test('22 Dec ONS Business Investment, Quarterly Commentary and Consumer Trends are released',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-22T10:36:16Z')});
  const find=event=>out.events.find(e=>e.currency==='GBP'&&e.event===event);
  const investment=find('Business Investment · Q3 2026 Revised Results');
  const commentary=find('Quarterly Economic Commentary · Q3 2026');
- const consumer=find('Consumer Trends · Q3 2026');
+ const consumer=find('Consumer Trends · Real Household Spending q/q · Q3 2026');
  assert.ok(investment,JSON.stringify(out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-22')).map(e=>({event:e.event,releaseState:e.releaseState,verificationStatus:e.verificationStatus,date:e.date}))));
  assert.ok(commentary,JSON.stringify(out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-22')).map(e=>({event:e.event,releaseState:e.releaseState,verificationStatus:e.verificationStatus,date:e.date}))));
  assert.ok(consumer,JSON.stringify(out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-22')).map(e=>({event:e.event,releaseState:e.releaseState,verificationStatus:e.verificationStatus,date:e.date}))));
@@ -3294,8 +3299,11 @@ test('22 Dec ONS Business Investment and Quarterly Commentary are released while
  assert.equal(commentary.releaseState,'released');
  assert.equal(commentary.actual,'Published');
  assert.equal(commentary.verificationStatus,'verified-primary');
- assert.equal(consumer.releaseState,'overdue');
- assert.equal(consumer.verificationStatus,'official-schedule');
+ assert.equal(consumer.releaseState,'released');
+ assert.equal(consumer.actual,'0.6%');
+ assert.equal(consumer.numericActualVerified,true);
+ assert.equal(consumer.verificationStatus,'verified-primary');
+ assert.equal(consumer.sourceUrl,'https://www.ons.gov.uk/economy/nationalaccounts/satelliteaccounts/bulletins/consumertrends/julytoseptember2026');
 });
 
  
@@ -3415,7 +3423,7 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(block,/Riksbank Minutes[^\n]*"released"/);
  assert.match(block,/Business Investment[^\n]*"released"/);
  assert.match(block,/Quarterly Economic Commentary[^\n]*"released"/);
- assert.match(block,/Consumer Trends[^\n]*"overdue"/);
+ assert.match(block,/Consumer Trends[^\n]*"released"/);
  assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
  assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
