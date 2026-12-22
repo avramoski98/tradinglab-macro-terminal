@@ -3279,6 +3279,12 @@ test('Weekly Focus fallback includes the latest verified Euro Area and CBI catal
  assert.match(block,/CBI Total Order Books · Dec 2026/);
  assert.match(block,/actual:'-15'.*previous:'-12'/);
  assert.match(block,/manufacturing-output-stabilises-as-selling-price-pressures-strengthen-cbi-industrial-trends-survey/);
+ assert.match(block,/Private Sector Credit m\/m · Nov 2026/);
+ assert.match(block,/actual:'\+0\.6%'.*previous:'\+0\.5%'/);
+ assert.match(block,/fin-agg-1126\.html/);
+ assert.match(block,/Credit Card Spending y\/y · Nov 2026/);
+ assert.match(block,/actual:'\+1\.8%'.*previous:'\+4\.9%'/);
+ assert.match(block,/statistics\/series\/lending-and-monetary\/credit-card-spending/);
 });
 
 test('Economic Trends top summary uses verified archive series instead of stale static fallback',()=>{
