@@ -2349,6 +2349,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     importance:rank[o.importance]>rank[current.importance]?o.importance:current.importance,
     source:preserveVerified?(current.source||o.source):(o.source||current.source),
     sourceUrl:preserveVerified?(current.sourceUrl||o.url):(o.url||current.sourceUrl),
+    timeSourceUrl:preserveVerified?(current.timeSourceUrl||o.timeSourceUrl||null):(o.timeSourceUrl||current.timeSourceUrl||null),
     verificationStatus:preserveReleased?current.verificationStatus:(o.scheduleVerificationStatus||'official-schedule'),
     releaseTimeVerified:preserveReleased?current.releaseTimeVerified:(o.releaseTimeVerified??current.releaseTimeVerified),
     releaseState:state,label,lastUpdate:preserveReleased?current.lastUpdate:null,
@@ -2360,7 +2361,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   const state=officialScheduleState(o,scheduleNow),upcoming=state==='scheduled';
   rows.push({date:o.date,sourceDate:o.date,timeZone:'Europe/Skopje',time:o.timeLabel||undefined,country:o.ccy,currency:o.ccy,event:o.event,
    importance:o.importance,previous:'—',forecast:'—',actual:'—',label:state==='awaiting-confirmation'?'Awaiting confirmation · publication':upcoming?(o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
-   impact:'Neutral',releaseState:state,source:o.source,sourceUrl:o.url,
+   impact:'Neutral',releaseState:state,source:o.source,sourceUrl:o.url,timeSourceUrl:o.timeSourceUrl||null,
    verificationStatus:o.scheduleVerificationStatus||'official-schedule',releaseTimeVerified:o.releaseTimeVerified??(o.scheduleVerificationStatus?false:(o.approximate?false:((o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event))||(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event))?true:null))),lastUpdate:null,forecastVerificationStatus:'provider-unverified'});
  }
 
