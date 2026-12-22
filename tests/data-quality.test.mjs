@@ -3659,3 +3659,18 @@ test('22 Dec Canada manufacturing and Census trade releases are verified in fall
  assert.ok(html.includes('...scoredLiveEvents(),...VERIFIED_STATIC_CATALYSTS'));
  assert.ok(html.includes('Monthly Survey of Manufacturing: Advance indicator(?: ·.*)?'));
 });
+
+
+test('22 Dec subscriber-only API WSB awaits confirmation instead of being falsely marked overdue',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-22T22:30:00+01:00',currency:'USD',event:'API Weekly Statistical Bulletin',actual:'—',releaseState:'overdue',importance:'LOW'}
+ ]},{now:new Date('2026-12-22T22:50:00+01:00')});
+ const row=out.events.find(e=>e.currency==='USD'&&/^API Weekly Statistical Bulletin/.test(e.event));
+ assert.ok(row,'API WSB schedule row should be present');
+ assert.equal(row.releaseState,'awaiting-confirmation');
+ assert.equal(row.verificationStatus,'official-schedule');
+ assert.equal(row.releaseTimeVerified,false);
+ assert.equal(row.time,'~16:30 ET / 22:30 CET');
+ assert.equal(row.sourceUrl,'https://www.api.org/energy-insights/statistics/wsb');
+ assert.equal(out.events.filter(e=>e.releaseState==='overdue'&&/^API Weekly Statistical Bulletin/.test(e.event)).length,0);
+});
