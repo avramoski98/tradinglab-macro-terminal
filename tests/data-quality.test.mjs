@@ -3561,7 +3561,7 @@ test('BoJ next policy meeting shows the official 21–22 January 2027 range',()=
 
 test('DOL holiday-adjusted weekly claims are scheduled for 23 Dec and included in Weekly Focus',()=>{
  const html=fs.readFileSync('index.html','utf8');
- const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\\n]\\nconst NEXT_WEEK_FORECASTS',start);
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
  assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
  const block=html.slice(start,end);
  assert.match(block,/\["2026-12-23","14:30","USD","Initial Jobless Claims · week ending 19 Dec 2026"/);
