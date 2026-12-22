@@ -3316,8 +3316,8 @@ test('21 Dec USDA Chickens and Eggs is released after ESMIS confirms publication
 });
 
 
-test('22 Dec RBA and CBI non-numeric releases transition to awaiting-confirmation, while BoJ minutes remain scheduled',()=>{
- const now=new Date('2026-12-22T00:36:16Z');
+test('22 Dec RBA minutes are primary-verified as released while CBI survey releases await confirmation',()=>{
+ const now=new Date('2026-12-22T03:36:16Z');
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
  const find=(ccy,re)=>out.events.find(e=>e.currency===ccy&&re.test(e.event));
  const rba=find('AUD',/RBA Monetary Policy Meeting Minutes/);
@@ -3325,11 +3325,15 @@ test('22 Dec RBA and CBI non-numeric releases transition to awaiting-confirmatio
  const cbiGrowth=find('GBP',/CBI December Growth Indicator/);
  const boj=find('JPY',/BoJ Monetary Policy Meeting Minutes/);
  assert.ok(rba&&cbiService&&cbiGrowth&&boj,'all official schedule rows must be present');
- assert.equal(rba.releaseState,'awaiting-confirmation');
+ assert.equal(rba.releaseState,'released');
+ assert.equal(rba.actual,'Published');
+ assert.equal(rba.numericActualVerified,false);
+ assert.equal(rba.verificationStatus,'verified-primary');
+ assert.equal(rba.sourceUrl,'https://www.rba.gov.au/monetary-policy/rba-board-minutes/2026/2026-12-08.html');
+ assert.equal(rba.lastUpdate,'2026-12-22T00:30:00Z');
  assert.equal(cbiService.releaseState,'awaiting-confirmation');
  assert.equal(cbiGrowth.releaseState,'awaiting-confirmation');
  assert.equal(boj.releaseState,'scheduled');
- assert.equal(rba.verificationStatus,'official-schedule');
 });
 
 test('static Weekly Focus fallback contains the next high-impact G10 events and renders awaiting-confirmation distinctly',()=>{
