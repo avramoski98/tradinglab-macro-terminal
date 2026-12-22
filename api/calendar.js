@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-22T21:30:37.077Z';
+const VERIFIED_AT='2026-12-22T22:50:00.000Z';
 const VERIFIED=[
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
@@ -2290,7 +2290,18 @@ const OFFICIAL_UPCOMING=[
 
 
 
- ];
+ 
+ // API WSB is published to subscribers; the official schedule confirms 22 Dec,
+ // but the public page does not expose the current report. Keep it awaiting
+ // subscriber confirmation rather than falsely calling it overdue or released.
+ {date:'2026-12-22T22:30:00+01:00',ccy:'USD',
+  event:'API Weekly Statistical Bulletin · 22 Dec 2026',
+  match:/^API Weekly Statistical Bulletin(?: ·.*)?$/i,
+  importance:'LOW',approximate:true,releaseTimeVerified:false,
+  timeLabel:'~16:30 ET / 22:30 CET',
+  source:'American Petroleum Institute · 2026 WSB release schedule; subscriber-only report',
+  url:'https://www.api.org/energy-insights/statistics/wsb'},
+];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){
  const day=String(o.date||'').slice(0,10);
