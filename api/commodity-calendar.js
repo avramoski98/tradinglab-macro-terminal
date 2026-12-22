@@ -149,8 +149,7 @@ const OFFICIAL_REPORTS={
  // 22 DEC 2026 · VEGETABLES AND PULSES DATA · USDA ERS page confirms the monthly data files were updated on 22 Dec.
  '2026-12-22|Fruit and Tree Nuts Data':'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity',
  '2026-12-22|Vegetables and Pulses Data':'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity',
- // 22 DEC 2026 · MILK PRODUCTION · OFFICIAL NASS RELEASE PAGE CONFIRMS TEXT/PDF/CSV PUBLICATION.
- '2026-12-22|Milk Production':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6684',
+ // NASS detail page is schedule-only until download links appear after publication.
  '2026-09-11|WASDE':'https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report',
  '2026-09-11|Crop Production':'https://www.nass.usda.gov/Newsroom/Executive_Briefings/index.php',
  '2026-09-11|Cotton Ginnings':'https://esmis.nal.usda.gov/publication/cotton-ginnings',
@@ -263,6 +262,7 @@ const OFFICIAL_REPORTS={
  // 21 DEC 2026 · CHICKENS AND EGGS official NASS TXT publication confirmed in ESMIS.
 };
 const USDA_SCHEDULE_REPORTS={
+ '2026-12-22|Milk Production':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6684',
  '2026-12-23|Livestock Slaughter':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6689',
  '2026-12-23|Peanut Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6690',
  '2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
