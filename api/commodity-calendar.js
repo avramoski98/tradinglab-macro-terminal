@@ -127,7 +127,7 @@ const USDA_EVENTS=[
   ['2026-12-23','21:00','Cold Storage','MEAT','HIGH','USDA NASS','Beef · Pork · Poultry','Cold storage report'],
   ['2026-12-23','21:00','Hogs and Pigs','LIVESTOCK','HIGH','USDA NASS','Lean Hogs','Inventory report'],
   ['2026-12-23','21:00','Poultry Slaughter','LIVESTOCK','MED','USDA NASS','Poultry','Slaughter report'],
-  // NASS report-specific release pages (IDs 6689–6691) confirm Dec 23 at 3:00 PM ET; they take precedence over the conflicting USDA Agency Reports summary date.
+  // NASS's 16 Dec rescheduling notice moves these three reports from Dec 24 to Dec 23 at 3:00 PM ET. Current ESMIS pages still show Dec 24, so retain the explicit notice but surface the source conflict for manual confirmation.
   ['2026-12-23','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
   ['2026-12-23','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
   ['2026-12-23','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
@@ -146,9 +146,7 @@ const OFFICIAL_REPORTS={
  '2026-12-21|Chickens and Eggs':'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt',
  // 22 DEC 2026 · COTTON GINNINGS · OFFICIAL NASS PDF/TXT RELEASE VERIFIED IN ESMIS.
  '2026-12-22|Cotton Ginnings':'https://esmis.nal.usda.gov/sites/default/release-files/796201/ctgn5126.txt',
- // 22 DEC 2026 · VEGETABLES AND PULSES DATA · USDA ERS page confirms the monthly data files were updated on 22 Dec.
- '2026-12-22|Fruit and Tree Nuts Data':'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity',
- '2026-12-22|Vegetables and Pulses Data':'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity',
+ // ERS schedule-only rows are not proof of publication. On 23 Dec 00:46 CET both official pages still show Last Updated 17 Nov and Next Update 22 Dec; leave them unverified/overdue until the files or page timestamps advance.
  // NASS ESMIS Latest Release links to the official 22 Dec 2026 PDF.
  '2026-12-22|Milk Production':'https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf',
  '2026-09-11|WASDE':'https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report',
@@ -282,7 +280,7 @@ function usdaRows(){
    lastUpdate:published?releaseDate:null,previous:'—',forecast:format,actual:'—',
    label:published?'PUBLISHED':past?'UNVERIFIED':'PENDING',
    releaseState:published?'released':past?'overdue':'scheduled',releaseTimeVerified:true,impact:'Report-driven',
-   note:published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
+    note:!published&&date==='2026-12-23'&&['Livestock Slaughter','Peanut Prices','Slaughter Weekly'].includes(event)?'NASS 16 Dec 2026 rescheduling notice moved this report from 24 Dec to 23 Dec at 3:00 PM ET. Current ESMIS publication page still lists 24 Dec; verify the live report page at release time.':published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
 async function ff(url){try{const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'TradingLabMacroTerminal/5.1'},cache:'no-store'});if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}
