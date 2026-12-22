@@ -2297,7 +2297,7 @@ const OFFICIAL_UPCOMING=[
  {date:'2026-12-22T22:30:00+01:00',ccy:'USD',
   event:'API Weekly Statistical Bulletin · 22 Dec 2026',
   match:/^API Weekly Statistical Bulletin(?: ·.*)?$/i,
-  importance:'LOW',approximate:true,releaseTimeVerified:false,
+  importance:'LOW',approximate:true,releaseTimeVerified:false,subscriberOnly:true,
   timeLabel:'~16:30 ET / 22:30 CET',
   source:'American Petroleum Institute · 2026 WSB release schedule; subscriber-only report',
   url:'https://www.api.org/energy-insights/statistics/wsb'},
@@ -2309,9 +2309,11 @@ function officialScheduleState(o,now=new Date()){
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  const timeUnverified=o.releaseTimeVerified===false||String(o.timeLabel||'').toUpperCase()==='TBA'||o.approximate===true;
  const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|survey|monthly report|growth indicator|economic commentary|monetary policy accounts)\b/i.test(String(o.event||''));
- const past=timeUnverified?day<today:(Number.isFinite(Date.parse(o.date))&&Date.parse(o.date)<=now.getTime());
+ const subscriberOnlyPublication=o.subscriberOnly===true;
+ const scheduledTime=Date.parse(o.date);
+ const past=timeUnverified?day<today||(subscriberOnlyPublication&&Number.isFinite(scheduledTime)&&scheduledTime<=now.getTime()):(Number.isFinite(scheduledTime)&&scheduledTime<=now.getTime());
  if(!past)return 'scheduled';
- return timeUnverified||nonNumericPublication?'awaiting-confirmation':'overdue';
+ return timeUnverified||nonNumericPublication||subscriberOnlyPublication?'awaiting-confirmation':'overdue';
 }
 export function applyVerifiedReleaseOverlay(payload,options={}){
  if(!Array.isArray(payload?.events))return payload;
