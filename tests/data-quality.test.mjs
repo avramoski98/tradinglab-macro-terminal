@@ -3444,3 +3444,20 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(html,/AWAITING CONFIRMATION/);
  assert.match(html,/calendarStateTag\(x\)/);
 });
+
+test('22 Dec G10 release overlays collapse stale ForexFactory aliases into official verified releases',()=>{
+ const payload={mode:'live',events:[
+  {date:'2026-12-22T06:00:00+01:00',currency:'JPY',event:'BOJ Core CPI y/y',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-22T08:00:00+01:00',currency:'GBP',event:'Public Sector Net Borrowing',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-22T10:30:00+01:00',currency:'GBP',event:'Revised Business Investment q/q',actual:'—',releaseState:'overdue',importance:'LOW'}
+ ]};
+ const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true});
+ const one=(ccy,re)=>{const rows=out.events.filter(e=>e.currency===ccy&&re.test(e.event));assert.equal(rows.length,1,'one reconciled '+ccy+' release');return rows[0];};
+ const boj=one('JPY',/^BoJ Indicators for Core CPI · Nov 2026$/i);
+ assert.equal(boj.releaseState,'released');assert.equal(boj.actual,'Published');assert.equal(boj.verificationStatus,'verified-primary');
+ const borrowing=one('GBP',/^UK Public Sector Finances · Nov 2026$/i);
+ assert.equal(borrowing.releaseState,'released');assert.equal(borrowing.actual,'£8.7bn');assert.equal(borrowing.verificationStatus,'verified-primary');
+ const investment=one('GBP',/^Business Investment · Q3 2026 Revised Results$/i);
+ assert.equal(investment.releaseState,'released');assert.equal(investment.actual,'2.4%');assert.equal(investment.verificationStatus,'verified-primary');
+ assert.equal(out.events.filter(e=>e.releaseState==='overdue'&&['JPY','GBP'].includes(e.currency)&&String(e.date).startsWith('2026-12-22')).length,0);
+});

@@ -1838,7 +1838,7 @@ const VERIFIED=[
 
 // 22 DEC 2026 · BOJ INDICATORS FOR CORE CPI · OFFICIAL RESEARCH DATA PUBLISHED.
 {day:'2026-12-22',time:'14:00',dateOverride:'2026-12-22T06:00:00+01:00',ccy:'JPY',
- match:/^(?:BoJ )?Indicators for Core CPI(?: · Nov 2026)?$/i,
+ match:/^(?:(?:BoJ )?Indicators for Core CPI(?: · Nov 2026)?|BOJ Core CPI y\/y)$/i,
  event:'BoJ Indicators for Core CPI · Nov 2026',
  actual:'Published',previous:'—',forecast:'—',importance:'LOW',
  label:'RELEASED · BOJ CORE CPI INDICATORS · PRIMARY',
@@ -1898,7 +1898,7 @@ const VERIFIED=[
 
  // 22 DEC 2026 · ONS NOVEMBER PUBLIC SECTOR FINANCES · PRIMARY RELEASED.
  {day:'2026-12-22',time:'07:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'GBP',
-  match:/^(?:Public sector finances, UK: November 2026|UK Public Sector Finances · Nov 2026)$/i,
+  match:/^(?:Public sector finances, UK: November 2026|UK Public Sector Finances · Nov 2026|Public Sector Net Borrowing)$/i,
   event:'UK Public Sector Finances · Nov 2026',
   actual:'£8.7bn',previous:'£9.8bn',forecast:'—',importance:'MED',
   label:'RELEASED · ONS PRIMARY · NET BORROWING £8.7BN',
@@ -1926,7 +1926,7 @@ const VERIFIED=[
 
  // 22 DEC 2026 · ONS BUSINESS INVESTMENT Q3 REVISED RESULTS · RELEASED.
  {day:'2026-12-22',time:'10:30',dateOverride:'2026-12-22T10:30:00+01:00',ccy:'GBP',
-  match:/^Business Investment · Q3 2026 Revised Results$/i,
+  match:/^(?:Business Investment · Q3 2026 Revised Results|Revised Business Investment q\/q)$/i,
   event:'Business Investment · Q3 2026 Revised Results',
   actual:'2.4%',previous:'0.4%',forecast:'—',importance:'MED',
   label:'RELEASED · ONS PRIMARY · BUSINESS INVESTMENT +2.4% Q/Q · REVISED UP FROM +0.4%',
