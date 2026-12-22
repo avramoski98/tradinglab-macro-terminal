@@ -1824,6 +1824,18 @@ const VERIFIED=[
  url:'https://fred.stlouisfed.org/series/CFNAI',
  status:'verified-primary',numericActualVerified:true,
  releaseTimeVerified:true,sourcePublishedAt:'2026-12-21T13:35:00Z',verifiedAt:'2026-12-21T23:52:00Z',force:true},
+
+{day:'2026-12-22',time:'11:30',dateOverride:'2026-12-22T01:30:00+01:00',ccy:'AUD',
+ match:/^(?:RBA )?Monetary Policy Meeting Minutes(?: · 8 Dec 2026)?$/i,
+ event:'RBA Monetary Policy Meeting Minutes · 8 Dec 2026',
+ actual:'Published',previous:'—',forecast:'—',importance:'HIGH',
+ label:'RELEASED · RBA PRIMARY · DECEMBER BOARD MINUTES',
+ source:'Reserve Bank of Australia · Minutes of the Monetary Policy Board meeting held 7–8 December 2026, published 22 Dec 2026 at 11:30 AEDT. The Board unanimously held the cash rate at 4.85%; members saw plausible scenarios for both tighter and looser policy in 2027. Qualitative publication; no numerical Actual or consensus.',
+ url:'https://www.rba.gov.au/monetary-policy/rba-board-minutes/2026/2026-12-08.html',
+ status:'verified-primary',numericActualVerified:false,
+ sourcePublishedAt:'2026-12-22T00:30:00Z',releaseTimeVerified:true,timeLabel:'01:30',
+ verifiedAt:'2026-12-22T03:39:00Z',force:true},
+
 ];
 
 const OFFICIAL_UPCOMING=[
@@ -2016,7 +2028,7 @@ const OFFICIAL_UPCOMING=[
  // 6 Nov 08:30 EST = 14:30 CET.
  {date:'2026-11-06T14:30:00+01:00',ccy:'USD',event:'US Employment Situation / Nonfarm Payrolls · Oct',match:/Employment Situation|Nonfarm Payrolls|Non-Farm Employment Change|Non-Farm Payrolls/i,importance:'EXTREME',source:'U.S. Bureau of Labor Statistics · official employment release schedule, 6 Nov 08:30 EST',url:'https://www.bls.gov/schedule/news_release/empsit.htm'},
 {date:'2026-12-21T16:00:00+01:00',ccy:'EUR',event:'Euro Area Flash Consumer Confidence · Dec 2026',match:/^(?:Euro Area )?(?:Flash )?Consumer Confidence(?: ·.*)?$/i,importance:'MED',source:'European Commission DG ECFIN · Flash Consumer Confidence publication schedule, 21 Dec 2026 16:00 CET',url:'https://ec.europa.eu/economy_finance/db_indicators/surveys/documents/calendar/Publication%20dates%202026.pdf',fullScheduleOnly:true,releaseTimeVerified:true},
-{date:'2026-12-22T01:30:00+01:00',ccy:'AUD',event:'RBA Monetary Policy Meeting Minutes · 8 Dec 2026',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Reserve Bank of Australia · 8 Dec 2026 Monetary Policy Board meeting minutes, scheduled 22 Dec 2026 11:30 AEDT',url:'https://www.rba.gov.au/schedules-events/schedule.html',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-22T01:30:00+01:00',ccy:'AUD',event:'RBA Monetary Policy Meeting Minutes · 8 Dec 2026',match:/^(?:RBA )?Monetary Policy Meeting Minutes(?: · 8 Dec 2026)?$/i,importance:'HIGH',source:'Reserve Bank of Australia · 8 Dec 2026 Monetary Policy Board meeting minutes, scheduled 22 Dec 2026 11:30 AEDT',url:'https://www.rba.gov.au/schedules-events/schedule.html',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'UK GDP Quarterly National Accounts · Q3 2026',match:/^(?:Final GDP q\/q|GDP Quarterly National Accounts)$/i,importance:'HIGH',source:'Office for National Statistics · GDP quarterly national accounts, UK: July to September 2026, confirmed 22 Dec 2026 07:00 GMT',url:'https://www.ons.gov.uk/releases/gdpquarterlynationalaccountsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'GDP Third Estimate q/q · Q3 2026',match:/^(?:Final GDP q\/q|GDP Third Estimate q\/q)$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis · GDP Third Estimate, 3rd Quarter 2026, 23 Dec 2026 08:30 EST',url:'https://www.bea.gov/news/schedule',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Core PCE Price Index m/m · Nov 2026',match:/^(?:Core PCE Price Index m\/m|Core PCE)$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis · Personal Income and Outlays, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.bea.gov/news/schedule',fullScheduleOnly:true,releaseTimeVerified:true},
