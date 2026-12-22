@@ -1,6 +1,6 @@
 const TARGET_TZ='Europe/Skopje';
 const USDA_SCHEDULE_URL='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026';
-const USDA_ERS_SCHEDULE_URL='https://www.ers.usda.gov/data-products/food-price-outlook';
+const USDA_ERS_SCHEDULE_URL='https://usda.azureedge.us/about-usda/reports-and-data/agency-reports';
 const FF_THIS_WEEK='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 const FF_NEXT_WEEK='https://nfs.faireconomy.media/ff_calendar_nextweek.json';
 
@@ -116,18 +116,21 @@ const USDA_EVENTS=[
   ['2026-12-18','21:00','Potato Stocks','AGRI','MED','USDA NASS','Potatoes','Stocks report'],
   ['2026-12-21','21:00','Chickens and Eggs','LIVESTOCK','LOW','USDA NASS','Eggs · Poultry','Monthly report'],
   ['2026-12-22','18:00','Cotton Ginnings','COTTON','MED','USDA NASS','Cotton','Multi-metric report'],
-  // ERS confirms the next Food Price Outlook update on 23 Dec, but publishes no intraday time; 00:00 is a TBA display sentinel only.
-  ['2026-12-23','00:00','Food Price Outlook','FOOD','MED','USDA ERS','Food Prices · Inflation','Monthly outlook'],
+  // USDA Agency Reports calendar: ERS data updates at 2:00 PM ET (20:00 CET) on 22 Dec.
+  ['2026-12-22','20:00','Fruit and Tree Nuts Data','FOOD','MED','USDA ERS','Fruit · Tree Nuts','ERS data update'],
+  ['2026-12-22','20:00','Vegetables and Pulses Data','FOOD','MED','USDA ERS','Vegetables · Pulses','ERS data update'],
+  // USDA Agency Reports calendar: Food Price Outlook at 11:00 AM ET (17:00 CET) on 23 Dec.
+  ['2026-12-23','17:00','Food Price Outlook','FOOD','MED','USDA ERS','Food Prices · Inflation','Monthly outlook'],
 
   ['2026-12-22','21:00','Milk Production','DAIRY','HIGH','USDA NASS','Milk · Dairy','Monthly report'],
   ['2026-12-23','21:00','Broiler Hatchery','LIVESTOCK','LOW','USDA NASS','Poultry','Weekly report'],
   ['2026-12-23','21:00','Cold Storage','MEAT','HIGH','USDA NASS','Beef · Pork · Poultry','Cold storage report'],
   ['2026-12-23','21:00','Hogs and Pigs','LIVESTOCK','HIGH','USDA NASS','Lean Hogs','Inventory report'],
   ['2026-12-23','21:00','Poultry Slaughter','LIVESTOCK','MED','USDA NASS','Poultry','Slaughter report'],
-  // USDA NASS official December calendar places Livestock Slaughter, Peanut Prices and Slaughter Weekly on Dec 23 at 3:00 PM ET; Dec 24 is a holiday.
-  ['2026-12-23','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
-  ['2026-12-23','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
-  ['2026-12-23','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
+  // USDA NASS official December calendar places these three releases on Dec 24 at 3:00 PM ET; Dec 25 is the holiday.
+  ['2026-12-24','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
+  ['2026-12-24','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
+  ['2026-12-24','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
   ['2026-12-28','21:00','Peanut Stocks and Processing','SOFTS','MED','USDA NASS','Peanuts','Monthly report'],
   ['2026-12-30','21:00','Agricultural Prices','AGRI','MED','USDA NASS','Farm Prices · Livestock · Crops','Monthly price report'],
   ['2026-12-30','21:00','Broiler Hatchery','LIVESTOCK','LOW','USDA NASS','Poultry','Weekly report'],
@@ -265,7 +268,7 @@ function usdaRows(){
    sourceUrl:sourceUrl||null,verificationStatus:published?'verified-primary':past?'unverified':'official-schedule',
    lastUpdate:published?releaseDate:null,previous:'—',forecast:format,actual:'—',
    label:published?'PUBLISHED':past?'UNVERIFIED':'PENDING',
-   releaseState:published?'released':past?'overdue':'scheduled',impact:'Report-driven',
+   releaseState:published?'released':past?'overdue':'scheduled',releaseTimeVerified:true,impact:'Report-driven',
    note:published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
