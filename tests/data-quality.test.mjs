@@ -3432,6 +3432,7 @@ test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Sur
  assert.equal(richmond.previous,'3');
  assert.equal(richmond.verificationStatus,'verified-primary');
  assert.equal(richmond.forecastVerificationStatus,'verified-secondary');
+ assert.equal(richmond.forecastSourceUrl,'https://www.myfxbook.com/forex-economic-calendar/united-states/richmond-fed-manufacturing-index');
  assert.equal(out.events.filter(e=>e.currency==='USD'&&/Consumer Confidence · Dec 2026/.test(e.event)).length,1);
  assert.equal(out.events.filter(e=>e.currency==='USD'&&String(e.date||'').slice(0,10)==='2026-12-22'&&/Richmond Fed Manufacturing/.test(e.event)).length,1);
  assert.equal(boj.releaseState,'scheduled');
