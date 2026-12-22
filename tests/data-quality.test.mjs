@@ -3211,17 +3211,18 @@ test('21 Dec CFNAI November release is primary-verified from FRED',()=>{
 });
 
 
-test('25 Dec Tokyo CPI uses official 08:30 JST time while Japan unemployment remains TBA',()=>{
+test('25 Dec Tokyo CPI and Japan unemployment use official 08:30 JST time',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const cpi=out.events.find(e=>e.currency==='JPY'&&e.event==='Tokyo Core CPI y/y');
  const labor=out.events.find(e=>e.currency==='JPY'&&e.event==='Japan Unemployment Rate · Nov 2026');
  assert.ok(cpi);assert.ok(labor);
  assert.equal(cpi.date,'2026-12-25T00:30:00+01:00');
- assert.equal(labor.date,'2026-12-25T00:00:00+01:00');
- assert.equal(cpi.time,'08:30 JST');assert.equal(labor.time,'TBA');
- assert.equal(cpi.releaseTimeVerified,true);assert.equal(labor.releaseTimeVerified,false);
+ assert.equal(labor.date,'2026-12-25T00:30:00+01:00');
+ assert.equal(cpi.time,'08:30 JST');assert.equal(labor.time,'08:30 JST');
+ assert.equal(cpi.releaseTimeVerified,true);assert.equal(labor.releaseTimeVerified,true);
  assert.equal(cpi.verificationStatus,'official-schedule');assert.equal(labor.verificationStatus,'official-schedule');
  assert.equal(cpi.sourceUrl,'https://www.stat.go.jp/english/data/cpi/1585.html');
+ assert.equal(labor.sourceUrl,'https://www.stat.go.jp/english/data/roudou/1543.html');
 });
  
 test('22 Dec BoJ Indicators for Core CPI is scheduled at the official JST time',()=>{
