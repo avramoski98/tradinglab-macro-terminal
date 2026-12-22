@@ -3531,3 +3531,17 @@ test('22 Dec USDA Cotton Ginnings is released after ESMIS confirms publication',
  assert.equal(row.sourceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796201/ctgn5126.txt');
  assert.equal(row.actual,'—','multi-metric NASS report must not be reduced to a fabricated single Actual');
 });
+
+
+test('Economic history LAST UPDATE uses verified sourceUpdatedAt and complete provenance',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('e.sourceUrl||!e.releaseDate||!e.sourceUpdatedAt||!e.referenceDate'),'archive history must require source URL, release date, sourceUpdatedAt and referenceDate');
+ assert.ok(html.includes('e.sourceUpdatedAt,e.verificationStatus'),'LAST UPDATE must use the sourceUpdatedAt timestamp');
+ assert.ok(html.includes('u.sourceUpdatedAt||u.sourcePublishedAt||u.verifiedAt||u.actualVerifiedAt'),'dynamic verified releases must use their source/verification timestamp');
+ assert.ok(html.includes('Source updated '),'displayed LAST UPDATE must be labelled as a source update');
+});
+
+test('BoJ next policy meeting shows the official 21–22 January 2027 range',()=>{
+ const rates=fs.readFileSync('api/rates.js','utf8');
+ assert.ok(rates.includes("nextMeeting:'21–22 Jan 2027'"));
+});
