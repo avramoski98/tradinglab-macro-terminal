@@ -3256,6 +3256,19 @@ test('22 Dec ONS Q3 GDP is primary-verified, released, and backfilled into GBP g
  assert.equal(q3[0].releaseDate,'2026-12-22T07:00:00Z');
 });
  
+test('22 Dec ONS balance of payments is primary-verified and released without inventing a numeric Actual',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const rows=out.events.filter(e=>e.currency==='GBP'&&e.event==='UK Current Account · Q3 2026');
+ assert.equal(rows.length,1);
+ const row=rows[0];
+ assert.equal(row.date,'2026-12-22T08:00:00+01:00');
+ assert.equal(row.actual,'Published');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.numericActualVerified,false);
+ assert.equal(row.sourceUrl,'https://www.ons.gov.uk/releases/balanceofpaymentsukjulytoseptember2026');
+});
+ 
 test('21 Dec Stats NZ activity index is primary-verified with an unverified time label',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const rows=out.events.filter(e=>e.currency==='NZD'&&e.event==='New Zealand Activity Index · Nov 2026');

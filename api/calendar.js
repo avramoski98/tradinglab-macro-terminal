@@ -1860,6 +1860,18 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-22T07:00:00Z',releaseTimeVerified:true,timeLabel:'08:00',
  verifiedAt:'2026-12-22T07:36:16Z',force:true},
 
+// 22 DEC 2026 · ONS BALANCE OF PAYMENTS · OFFICIAL RELEASE PUBLISHED.
+{day:'2026-12-22',time:'07:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'GBP',
+ match:/^(?:Current Account|UK Current Account)(?: · Q3 2026)?$/i,
+ event:'UK Current Account · Q3 2026',
+ actual:'Published',previous:'—',forecast:'—',importance:'MED',
+ label:'RELEASED · ONS PRIMARY · Q3 BALANCE OF PAYMENTS',
+ source:'Office for National Statistics · Balance of payments, UK: July to September 2026. Released 22 Dec 2026 at 07:00 GMT; includes the current account, capital transfers, and external assets and liabilities. Qualitative publication only; no single headline Actual is asserted.',
+ url:'https://www.ons.gov.uk/releases/balanceofpaymentsukjulytoseptember2026',
+ status:'verified-primary',numericActualVerified:false,
+ sourcePublishedAt:'2026-12-22T07:00:00Z',releaseTimeVerified:true,timeLabel:'08:00',
+ verifiedAt:'2026-12-22T07:44:00Z',force:true},
+
 ];
 
 const OFFICIAL_UPCOMING=[
@@ -2064,7 +2076,7 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-23T00:50:00+01:00',ccy:'JPY',event:'BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Bank of Japan · Minutes release schedule, 23 Dec 2026 08:50 JST (meeting held 29–30 Oct 2026)',url:'https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-22T16:00:00+01:00',ccy:'USD',event:'Conference Board Consumer Confidence · Dec 2026',match:/^(?:CB )?Consumer Confidence$/i,importance:'MED',source:'The Conference Board · December 2026 Consumer Confidence release, 22 Dec 2026 10:00 ET',url:'https://www.conference-board.org/topics/consumer-confidence/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-22T16:00:00+01:00',ccy:'USD',event:'Richmond Fed Manufacturing Survey · Dec 2026',match:/^Richmond Manufacturing Index$/i,importance:'MED',source:'Federal Reserve Bank of Richmond · official release schedule, 22 Dec 2026 10:00 ET',url:'https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'UK Current Account · Q3 2026',match:/^Current Account$/i,importance:'MED',source:'Office for National Statistics · Balance of payments, UK: July to September 2026, 22 Dec 2026 07:00 GMT',url:'https://www.ons.gov.uk/releases/balanceofpaymentsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'UK Current Account · Q3 2026',match:/^(?:Current Account|UK Current Account)(?: · Q3 2026)?$/i,importance:'MED',source:'Office for National Statistics · Balance of payments, UK: July to September 2026, 22 Dec 2026 07:00 GMT',url:'https://www.ons.gov.uk/releases/balanceofpaymentsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'US Durable Goods Orders m/m · Nov 2026',match:/^Durable Goods Orders m\/m$/i,importance:'MED',source:'U.S. Census Bureau · Advance Report on Durable Goods, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'US Core Durable Goods Orders m/m · Nov 2026',match:/^Core Durable Goods Orders m\/m$/i,importance:'MED',source:'U.S. Census Bureau · Advance Report on Durable Goods, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T16:00:00+01:00',ccy:'USD',event:'US New Home Sales · Nov 2026',match:/^New Home Sales$/i,importance:'MED',source:'U.S. Census Bureau / HUD · New Residential Sales, November 2026, 23 Dec 2026 10:00 EST',url:'https://www.census.gov/construction/soc/schedule.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
