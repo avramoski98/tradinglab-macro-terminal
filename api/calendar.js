@@ -2,17 +2,17 @@
 // Source-confirmed releases, added without inventing market consensus.
 const VERIFIED_AT='2026-12-22T15:36:16.000Z';
 const VERIFIED=[
-// 22 DEC 2026 · US CONSUMER CONFIDENCE · REUTERS SECONDARY ACTUAL, OFFICIAL RELEASE TIME.
+// 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
  match:/^(?:CB Consumer Confidence|Conference Board Consumer Confidence|US Consumer Confidence)(?: ·.*)?$/i,
  event:'Conference Board Consumer Confidence · Dec 2026',
  actual:'92.2',previous:'102.4 revised',forecast:'102.0',importance:'HIGH',
- label:'RELEASED · CONFERENCE BOARD 92.2 · REUTERS SECONDARY',
- source:"Reuters 22 Dec 2026 reports the Conference Board December Consumer Confidence Index at 92.2, down from a downwardly revised 102.4 in November; Reuters economist consensus was 102.0. The Conference Board official schedule confirms publication at 10:00 ET. Numeric Actual and consensus are secondary verified; the current Conference Board page had not yet updated its public bulletin.",
- url:"https://www.reuters.com/markets/wealth/us-consumer-confidence-falls-december-amid-stock-market-selloff-2026-12-22/",
- status:'verified-secondary',numericActualVerified:true,forecastVerificationStatus:'verified-secondary',forecastSourceUrl:"https://www.reuters.com/markets/wealth/us-consumer-confidence-falls-december-amid-stock-market-selloff-2026-12-22/",
+ label:'RELEASED · CONFERENCE BOARD PRIMARY · 92.2',
+ source:"The Conference Board official December 2026 press release, updated 22 Dec, confirms the Consumer Confidence Index fell 10.2 points to 92.2 from 102.4 in November. Reuters separately reported the 102.0 economist consensus; consensus remains secondary verified.",
+ url:"https://www.conference-board.org/topics/consumer-confidence/",
+ status:'verified-primary',numericActualVerified:true,forecastVerificationStatus:'verified-secondary',forecastSourceUrl:"https://www.reuters.com/markets/wealth/us-consumer-confidence-falls-december-amid-stock-market-selloff-2026-12-22/",
  sourcePublishedAt:'2026-12-22',releaseTimeVerified:true,timeLabel:'16:00',
- verifiedAt:'2026-12-22T15:36:16Z',force:true},
+ verifiedAt:'2026-12-22T17:36:16Z',force:true},
 
 // 22 DEC 2026 · RICHMOND FED DECEMBER MANUFACTURING SURVEY · OFFICIAL PRIMARY ACTUAL.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',

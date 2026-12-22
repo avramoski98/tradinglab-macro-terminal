@@ -3401,7 +3401,7 @@ test('21 Dec USDA Chickens and Eggs is released after ESMIS confirms publication
 
 
 test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Survey awaits confirmation',()=>{
- const now=new Date('2026-12-22T15:36:16Z');
+ const now=new Date('2026-12-22T17:36:16Z');
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
  const find=(ccy,re)=>out.events.find(e=>e.currency===ccy&&re.test(e.event));
  const rba=find('AUD',/RBA Monetary Policy Meeting Minutes/);
@@ -3425,8 +3425,10 @@ test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Sur
  assert.equal(confidence.releaseState,'released');
  assert.equal(confidence.actual,'92.2');
  assert.equal(confidence.previous,'102.4 revised');
- assert.equal(confidence.verificationStatus,'verified-secondary');
+ assert.equal(confidence.verificationStatus,'verified-primary');
+ assert.equal(confidence.sourceUrl,'https://www.conference-board.org/topics/consumer-confidence/');
  assert.equal(confidence.forecastVerificationStatus,'verified-secondary');
+ assert.equal(confidence.forecastSourceUrl,'https://www.reuters.com/markets/wealth/us-consumer-confidence-falls-december-amid-stock-market-selloff-2026-12-22/');
  assert.equal(richmond.releaseState,'released');
  assert.equal(richmond.actual,'4');
  assert.equal(richmond.previous,'3');
