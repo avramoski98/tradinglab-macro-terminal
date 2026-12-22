@@ -1211,7 +1211,8 @@ test('official Japan Oct 6 Ueda speech and Oct 8 Economy Watchers are released w
 });
 
 test('Weekly Focus clearly separates live weekly catalysts from the archived 3M baseline',()=>{
- assert.ok(html.includes('TRADINGLAB WEEKLY OVERVIEW · LIVE CALENDAR / ARCHIVED 3M BASE'));
+ assert.ok(html.includes("sourceMode==='live'?'LIVE CALENDAR':'SCHEDULE FALLBACK'"));
+ assert.ok(html.includes('/ ARCHIVED 3M BASE'));
  assert.ok(html.includes('Currency Focus · Verified releases + upcoming high-impact events'));
  assert.ok(html.includes('the 3M currency baseline is archived; weekly catalysts are separate'));
 });
