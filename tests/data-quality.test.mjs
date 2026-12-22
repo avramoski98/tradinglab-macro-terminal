@@ -3665,7 +3665,7 @@ test('22 Dec subscriber-only API WSB awaits confirmation instead of being falsel
  const out=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-22T22:30:00+01:00',currency:'USD',event:'API Weekly Statistical Bulletin',actual:'—',releaseState:'overdue',importance:'LOW'}
  ]},{now:new Date('2026-12-22T22:50:00+01:00')});
- const row=out.events.find(e=>e.currency==='USD'&&/^API Weekly Statistical Bulletin/.test(e.event));
+ const row=out.events.find(e=>e.currency==='USD'&&String(e.date||'').startsWith('2026-12-22')&&/^API Weekly Statistical Bulletin/.test(e.event));
  assert.ok(row,'API WSB schedule row should be present');
  assert.equal(row.releaseState,'awaiting-confirmation');
  assert.equal(row.verificationStatus,'official-schedule');
