@@ -3519,6 +3519,13 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(block,/NHPI m\/m[^\n]*"released"/);
  assert.match(html,/2026-12-22.*ADP Weekly Employment Change/);
  assert.match(html,/2026-12-22.*NHPI m\/m/);
+ const manualStart=html.indexOf('const MANUAL_CATALYSTS=['),manualEnd=html.indexOf('\n];',manualStart);
+ assert.ok(manualStart>=0&&manualEnd>manualStart,'manual catalyst fallback exists');
+ const manual=html.slice(manualStart,manualEnd);
+ assert.match(manual,/ADP Weekly Employment Change/);
+ assert.match(manual,/NHPI m\/m/);
+ assert.match(html,/test:\/\^ADP Weekly Employment Change/);
+ assert.match(html,/test:\/\^NHPI m\/m/);
  assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
  assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
