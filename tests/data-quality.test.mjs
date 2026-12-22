@@ -3129,8 +3129,8 @@ test('USD weekly initial claims Oct 31–Dec 12 2026 are primary-verified from o
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,540);
- assert.equal(archive.audit.verified,520);
+ assert.equal(archive.audit.total,541);
+ assert.equal(archive.audit.verified,521);
 });
 
 
@@ -3144,7 +3144,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,485);
+ assert.equal(archive.audit.primaryVerified,486);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
