@@ -3492,7 +3492,7 @@ test('23 and 28 Dec Census releases and BoJ Ueda speech survive full calendar fa
  assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
  const block=html.slice(start,end);
  for(const name of ['Durable Goods Orders m/m · Nov 2026','New Home Sales · Nov 2026','Speech by Governor UEDA','Summary of Opinions at the Monetary Policy Meeting · Dec 17–18 2026','Advance Economic Indicators Report · Nov 2026'])assert.ok(block.includes(name),name+' must be in the fallback');
- assert.match(html,/function weeklyPolicyEventName\\(name\\).*Summary of Opinions at the Monetary Policy Meeting/);
+ assert.match(html,/function weeklyPolicyEventName\(name\).*Summary of Opinions at the Monetary Policy Meeting/);
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-22T16:36:00Z')});
  const find=(ccy,re)=>out.events.find(e=>e.currency===ccy&&re.test(e.event));
  const durable=find('USD',/^Durable Goods Orders m\/m · Nov 2026$/);
