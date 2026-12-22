@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-22T15:36:16.000Z';
+const VERIFIED_AT='2026-12-22T21:30:37.077Z';
 const VERIFIED=[
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
@@ -2538,7 +2538,7 @@ dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
   overdue:dedupedRows.filter(e=>e.releaseState==='overdue').length,
   checking:dedupedRows.filter(e=>e.releaseState==='checking').length,
-  provider:(payload.provider||'Calendar')+' + official Oct 8–9 release overlay',
+  provider:(payload.provider||'Calendar')+' + official release overlays verified through 22 Dec 2026',
   releaseOverlayVerifiedAt:VERIFIED_AT};
 }
 export default async function handler(req,res){
