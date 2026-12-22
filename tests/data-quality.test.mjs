@@ -3256,18 +3256,46 @@ test('22 Dec ONS Q3 GDP is primary-verified, released, and backfilled into GBP g
  assert.equal(q3[0].releaseDate,'2026-12-22T07:00:00Z');
 });
  
-test('22 Dec ONS balance of payments is primary-verified and released without inventing a numeric Actual',()=>{
+test('22 Dec ONS balance of payments is primary-verified with the published underlying deficit',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const rows=out.events.filter(e=>e.currency==='GBP'&&e.event==='UK Current Account · Q3 2026');
  assert.equal(rows.length,1);
  const row=rows[0];
  assert.equal(row.date,'2026-12-22T08:00:00+01:00');
- assert.equal(row.actual,'Published');
+ assert.equal(row.actual,'-£14.2bn');
  assert.equal(row.releaseState,'released');
  assert.equal(row.verificationStatus,'verified-primary');
- assert.equal(row.numericActualVerified,false);
- assert.equal(row.sourceUrl,'https://www.ons.gov.uk/releases/balanceofpaymentsukjulytoseptember2026');
+ assert.equal(row.numericActualVerified,true);
+ assert.equal(row.sourceUrl,'https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/bulletins/balanceofpayments/julytoseptember2026');
 });
+test('22 Dec Riksbank minutes are primary-verified and released after the official publication time',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-22T09:36:16Z')});
+ const row=out.events.find(e=>e.currency==='SEK'&&e.event==='Riksbank Minutes · 15 Dec 2026 Monetary Policy Meeting');
+ assert.ok(row);
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.actual,'Published');
+ assert.equal(row.numericActualVerified,false);
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.sourceUrl,'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2026/2026-12-22/');
+});
+
+test('22 Dec ONS Business Investment and Quarterly Commentary are released while Consumer Trends remains overdue',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-22T09:36:16Z')});
+ const find=event=>out.events.find(e=>e.currency==='GBP'&&e.event===event);
+ const investment=find('Business Investment · Q3 2026 Revised Results');
+ const commentary=find('Quarterly Economic Commentary · Q3 2026');
+ const consumer=find('Consumer Trends · Q3 2026');
+ assert.ok(investment&&commentary&&consumer);
+ assert.equal(investment.releaseState,'released');
+ assert.equal(investment.actual,'Published');
+ assert.equal(investment.verificationStatus,'verified-primary');
+ assert.equal(commentary.releaseState,'released');
+ assert.equal(commentary.actual,'Published');
+ assert.equal(commentary.verificationStatus,'verified-primary');
+ assert.equal(consumer.releaseState,'overdue');
+ assert.equal(consumer.verificationStatus,'official-schedule');
+});
+
  
 test('21 Dec Stats NZ activity index is primary-verified with an unverified time label',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
@@ -3378,7 +3406,10 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  const block=html.slice(start,end);
  assert.match(block,/RBA Monetary Policy Meeting Minutes/);
  assert.match(block,/UK GDP Quarterly National Accounts/);
- assert.match(block,/Riksbank Minutes/);
+ assert.match(block,/Riksbank Minutes[^\n]*"released"/);
+ assert.match(block,/Business Investment[^\n]*"released"/);
+ assert.match(block,/Quarterly Economic Commentary[^\n]*"released"/);
+ assert.match(block,/Consumer Trends[^\n]*"overdue"/);
  assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
  assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
