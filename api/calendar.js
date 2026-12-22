@@ -2223,7 +2223,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    label:o.label||'Verified actual',impact:'Neutral',releaseState:'released',
    source:o.source,sourceUrl:o.url,verificationStatus:o.status,
    actualVerifiedAt:o.numericActualVerified===false?null:(o.verifiedAt||VERIFIED_AT),lastUpdate:o.sourcePublishedAt||o.verifiedAt||VERIFIED_AT,time:o.timeLabel||base?.time,
-   ...(o.numericActualVerified===false?{numericActualVerified:false}:{}),
+   ...(o.numericActualVerified===undefined?{}:{numericActualVerified:o.numericActualVerified}),
    releaseTimeVerified:o.releaseTimeVerified??base?.releaseTimeVerified??null,
    forecastVerificationStatus:'provider-unverified'
   };
@@ -2295,7 +2295,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:true};
    }
-   const preserveVerified=rows[matching].releaseState==='released'&&rows[matching].verificationStatus==='verified-primary';
+   const preserveVerified=rows[matching].releaseState==='released'&&['verified-primary','verified-secondary'].includes(rows[matching].verificationStatus);
    const preserveReleased=rows[matching].releaseState==='released',current=rows[matching];
    const state=preserveReleased?'released':officialScheduleState(o,scheduleNow);
    const label=preserveReleased?(current.label||'RELEASED'):(state==='overdue'?'OVERDUE · publication unverified':state==='awaiting-confirmation'?'Awaiting confirmation · publication':o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official');
