@@ -1963,8 +1963,8 @@ const VERIFIED=[
 // 22 DEC 2026 · ONS CONSUMER TRENDS · OFFICIAL RELEASE VERIFIED.
 {day:'2026-12-22',time:'09:30',dateOverride:'2026-12-22T10:30:00+01:00',ccy:'GBP',
  match:/^Consumer trends, UK|Consumer Trends/i,
- event:'Consumer Trends · Q3 2026',
- actual:'+0.6% q/q',previous:'—',forecast:'—',importance:'MED',
+ event:'Consumer Trends · Real Household Spending q/q · Q3 2026',
+ actual:'0.6%',previous:'—',forecast:'—',importance:'MED',
  label:'RELEASED · ONS PRIMARY · REAL HOUSEHOLD SPENDING +0.6% Q/Q',
  source:'Office for National Statistics, Consumer trends, UK: July to September 2026, released 22 Dec 2026 at 09:30 GMT. Real household spending (household final consumption expenditure, chained volume measure) grew 0.6% q/q in Q3 2026 and 1.7% y/y. No market consensus is published or inferred.',
  url:'https://www.ons.gov.uk/economy/nationalaccounts/satelliteaccounts/bulletins/consumertrends/julytoseptember2026',
