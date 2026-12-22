@@ -3510,3 +3510,16 @@ test('23 and 28 Dec Census releases and BoJ Ueda speech survive full calendar fa
  assert.equal(ueda.releaseState,'scheduled');
  assert.equal(ueda.time,'TBA');
 });
+
+test('22 Dec USDA Cotton Ginnings is released after ESMIS confirms publication',()=>{
+ const context={Date,process,console,fetch:async()=>({ok:false,json:async()=>[]})};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const row=context.usdaRows().find(x=>x.date==='2026-12-22T18:00:00+01:00'&&x.event==='Cotton Ginnings');
+ assert.ok(row,'official Dec 22 NASS Cotton Ginnings row should exist');
+ assert.equal(row.releaseState,'released','ESMIS publication must clear the overdue state');
+ assert.equal(row.label,'PUBLISHED');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.sourceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796201/ctgn5126.txt');
+ assert.equal(row.actual,'—','multi-metric NASS report must not be reduced to a fabricated single Actual');
+});
