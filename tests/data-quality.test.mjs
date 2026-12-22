@@ -3280,7 +3280,7 @@ test('22 Dec Riksbank minutes are primary-verified and released after the offici
 });
 
 test('22 Dec ONS Business Investment and Quarterly Commentary are released while Consumer Trends remains overdue',()=>{
- const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-22T09:36:16Z')});
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-22T09:44:00Z')});
  const find=event=>out.events.find(e=>e.currency==='GBP'&&e.event===event);
  const investment=find('Business Investment · Q3 2026 Revised Results');
  const commentary=find('Quarterly Economic Commentary · Q3 2026');
