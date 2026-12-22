@@ -3525,7 +3525,7 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(manual,/ADP Weekly Employment Change/);
  assert.match(manual,/NHPI m\/m/);
  assert.match(html,/test:\/\^ADP Weekly Employment Change/);
- assert.match(html,/test:\/\^NHPI m\/m/);
+ assert.ok(html.includes('test:/^NHPI m\\/m'),'NHPI Calendar override regex is present');
  assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
  assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
