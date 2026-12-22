@@ -127,10 +127,10 @@ const USDA_EVENTS=[
   ['2026-12-23','21:00','Cold Storage','MEAT','HIGH','USDA NASS','Beef · Pork · Poultry','Cold storage report'],
   ['2026-12-23','21:00','Hogs and Pigs','LIVESTOCK','HIGH','USDA NASS','Lean Hogs','Inventory report'],
   ['2026-12-23','21:00','Poultry Slaughter','LIVESTOCK','MED','USDA NASS','Poultry','Slaughter report'],
-  // USDA NASS official December calendar places these three releases on Dec 24 at 3:00 PM ET; Dec 25 is the holiday.
-  ['2026-12-24','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
-  ['2026-12-24','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
-  ['2026-12-24','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
+  // NASS report-specific release pages (IDs 6689–6691) confirm Dec 23 at 3:00 PM ET; they take precedence over the conflicting USDA Agency Reports summary date.
+  ['2026-12-23','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
+  ['2026-12-23','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
+  ['2026-12-23','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
   ['2026-12-28','21:00','Peanut Stocks and Processing','SOFTS','MED','USDA NASS','Peanuts','Monthly report'],
   ['2026-12-30','21:00','Agricultural Prices','AGRI','MED','USDA NASS','Farm Prices · Livestock · Crops','Monthly price report'],
   ['2026-12-30','21:00','Broiler Hatchery','LIVESTOCK','LOW','USDA NASS','Poultry','Weekly report'],
@@ -255,6 +255,11 @@ const OFFICIAL_REPORTS={
  '2026-11-30|Crop Progress':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6659',
  // 21 DEC 2026 · CHICKENS AND EGGS official NASS TXT publication confirmed in ESMIS.
 };
+const USDA_SCHEDULE_REPORTS={
+ '2026-12-23|Livestock Slaughter':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6689',
+ '2026-12-23|Peanut Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6690',
+ '2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
+};
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
 function surprise(event,actual,forecast){const a=num(actual),f=num(forecast);if(!Number.isFinite(a)||!Number.isFinite(f))return'—';if(a===f)return'IN LINE';const lower=/crude oil inventories|natural gas storage|gasoline inventories/i.test(event);return lower?(a<f?'BULLISH':'BEARISH'):(a>f?'BEAT':'MISS');}
@@ -263,7 +268,7 @@ function usdaRows(){
  const now=Date.now();
  return USDA_EVENTS.map(([date,time,event,category,importance,source,markets,format])=>{
   const releaseDate=iso(date,time),past=now>=new Date(releaseDate).getTime();
-  const officialReportUrl=OFFICIAL_REPORTS[date+'|'+event],published=Boolean(officialReportUrl),scheduleUrl=source==='USDA ERS'?USDA_ERS_SCHEDULE_URL:USDA_SCHEDULE_URL,sourceUrl=officialReportUrl||scheduleUrl;
+  const officialReportUrl=OFFICIAL_REPORTS[date+'|'+event],scheduleReportUrl=USDA_SCHEDULE_REPORTS[date+'|'+event],published=Boolean(officialReportUrl),scheduleUrl=source==='USDA ERS'?USDA_ERS_SCHEDULE_URL:USDA_SCHEDULE_URL,sourceUrl=officialReportUrl||scheduleReportUrl||scheduleUrl;
   return {date:releaseDate,timeZone:TARGET_TZ,country:'COM',currency:'COM',event,category,markets,importance,source,
    sourceUrl:sourceUrl||null,verificationStatus:published?'verified-primary':past?'unverified':'official-schedule',
    lastUpdate:published?releaseDate:null,previous:'—',forecast:format,actual:'—',
