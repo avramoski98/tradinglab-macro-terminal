@@ -3313,3 +3313,38 @@ test('21 Dec USDA Chickens and Eggs is released after ESMIS confirms publication
  assert.match(row.note,/9\.3786 billion \(\+7% y\/y\)/);
  assert.match(row.note,/391\.346 million \(\+6%\)/);
 });
+
+
+test('22 Dec RBA and CBI non-numeric releases transition to awaiting-confirmation, while BoJ minutes remain scheduled',()=>{
+ const now=new Date('2026-12-22T00:36:16Z');
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ const find=(ccy,re)=>out.events.find(e=>e.currency===ccy&&re.test(e.event));
+ const rba=find('AUD',/RBA Monetary Policy Meeting Minutes/);
+ const cbiService=find('GBP',/CBI Monthly Service Sector Survey/);
+ const cbiGrowth=find('GBP',/CBI December Growth Indicator/);
+ const boj=find('JPY',/BoJ Monetary Policy Meeting Minutes/);
+ assert.ok(rba&&cbiService&&cbiGrowth&&boj,'all official schedule rows must be present');
+ assert.equal(rba.releaseState,'awaiting-confirmation');
+ assert.equal(cbiService.releaseState,'awaiting-confirmation');
+ assert.equal(cbiGrowth.releaseState,'awaiting-confirmation');
+ assert.equal(boj.releaseState,'scheduled');
+ assert.equal(rba.verificationStatus,'official-schedule');
+});
+
+test('static Weekly Focus fallback contains the next high-impact G10 events and renders awaiting-confirmation distinctly',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\\n]\\nconst NEXT_WEEK_FORECASTS',start);
+ assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
+ const block=html.slice(start,end);
+ assert.match(block,/RBA Monetary Policy Meeting Minutes/);
+ assert.match(block,/UK GDP Quarterly National Accounts/);
+ assert.match(block,/Riksbank Minutes/);
+ assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
+ assert.match(block,/GDP Third Estimate q\\/q/);
+ assert.match(block,/Core PCE Price Index/);
+ assert.match(block,/Summary of Deliberations/);
+ assert.match(block,/awaiting-confirmation/);
+ assert.match(html,/function calendarStateTag\\(x\\)/);
+ assert.match(html,/AWAITING CONFIRMATION/);
+ assert.match(html,/calendarStateTag\\(x\\)/);
+});
