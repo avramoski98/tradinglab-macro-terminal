@@ -1317,6 +1317,22 @@ test('Weekly Focus policy matcher includes official fallback decision names with
  assert.ok(html.includes('&&weeklyPolicyEventName(x[3])'),'Weekly Focus must use this matcher, not an older inline regex');
 });
 
+test('Weekly Focus deduplicates Consumer Confidence aliases and prefers the primary Conference Board record',()=>{
+ const start=html.indexOf('function canonicalCatalystEvent(');
+ const end=html.indexOf('function allCatalysts(){',start);
+ assert.ok(start>0&&end>start,'catalyst canonicalizer and deduper must be standalone helpers');
+ const c={skopjeDate:d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d))};
+ vm.createContext(c);vm.runInContext(html.slice(start,end),c);
+ const rows=c.dedupeCatalysts([
+  {date:'2026-12-22T14:00:00+01:00',ccy:'USD',event:'CB Consumer Confidence',actual:'92.2',previous:'103.3',forecast:'101.8',verificationStatus:'verified-secondary',sourceUrl:'https://www.financialjuice.com/example'},
+  {date:'2026-12-22T14:00:00+01:00',ccy:'USD',event:'Conference Board Consumer Confidence · Dec 2026',actual:'92.2',previous:'102.4',forecast:'102.0',verificationStatus:'verified-primary',sourceUrl:'https://www.conference-board.org/topics/consumer-confidence/'}
+ ],new Date('2026-12-21T00:00:00Z'),new Date('2026-12-23T00:00:00Z'));
+ assert.equal(rows.length,1,'provider alias and official title must resolve to one catalyst');
+ assert.equal(rows[0].verificationStatus,'verified-primary');
+ assert.equal(rows[0].previous,'102.4','primary revised previous value must win');
+ assert.equal(rows[0].sourceUrl,'https://www.conference-board.org/topics/consumer-confidence/');
+});
+
 test('ABS official releases and BEA GDP/PCE primary/secondary provenance survive calendar fallback',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]});
  const expected=[
