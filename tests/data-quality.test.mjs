@@ -2896,6 +2896,7 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  const expected=[
   ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS','https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
+  ['2026-12-22T21:00:00+01:00','Milk Production','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6684'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6689'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6690'],
@@ -2923,6 +2924,11 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  assert.equal(fruit.releaseState,'released','ERS fruit and tree nuts page confirms the 22 Dec update');
  assert.equal(fruit.verificationStatus,'verified-primary');
  assert.equal(fruit.sourceUrl,'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity');
+ const milk=rows.find(x=>x.date==='2026-12-22T21:00:00+01:00'&&x.event==='Milk Production');
+ assert.equal(milk.releaseState,'released','NASS release page confirms Milk Production publication');
+ assert.equal(milk.verificationStatus,'verified-primary');
+ assert.equal(milk.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6684');
+ assert.equal(milk.actual,'—','do not fabricate a numeric Actual for a multi-metric report');
  for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
   assert.equal(rows.some(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event),false,event+' must not be moved onto Dec 24');
   assert.equal(rows.some(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event),true,event+' is scheduled on Dec 23 at 3:00 PM ET');
