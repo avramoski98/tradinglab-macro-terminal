@@ -1836,6 +1836,18 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-22T00:30:00Z',releaseTimeVerified:true,timeLabel:'01:30',
  verifiedAt:'2026-12-22T03:39:00Z',force:true},
 
+// 22 DEC 2026 · BOJ INDICATORS FOR CORE CPI · OFFICIAL RESEARCH DATA PUBLISHED.
+{day:'2026-12-22',time:'14:00',dateOverride:'2026-12-22T06:00:00+01:00',ccy:'JPY',
+ match:/^(?:BoJ )?Indicators for Core CPI(?: · Nov 2026)?$/i,
+ event:'BoJ Indicators for Core CPI · Nov 2026',
+ actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+ label:'RELEASED · BOJ CORE CPI INDICATORS · PRIMARY',
+ source:'Bank of Japan Research Data page lists the 22 Dec 2026 Charts and Data for Indicators for Core CPI. The BOJ release schedule specifies 14:00 JST. Qualitative publication status only; the workbook contains multiple core indicators, so no single numerical Actual is asserted.',
+ url:'https://www.boj.or.jp/en/research/research_data/cpi/',
+ status:'verified-primary',numericActualVerified:false,
+ sourcePublishedAt:'2026-12-22T05:00:00Z',releaseTimeVerified:true,timeLabel:'14:00 JST',
+ verifiedAt:'2026-12-22T06:40:00Z',force:true},
+
 ];
 
 const OFFICIAL_UPCOMING=[
