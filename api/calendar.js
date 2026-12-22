@@ -1960,6 +1960,18 @@ const VERIFIED=[
   status:'verified-secondary',numericActualVerified:true,
   sourcePublishedAt:'2026-12-22T00:01:00Z',releaseTimeVerified:true,timeLabel:'01:01',
   verifiedAt:'2026-12-22T09:36:16Z',force:true},
+
+// 22 DEC 2026 · ONS CONSUMER TRENDS · OFFICIAL RELEASE VERIFIED.
+{day:'2026-12-22',time:'09:30',dateOverride:'2026-12-22T10:30:00+01:00',ccy:'GBP',
+ match:/^Consumer trends, UK|Consumer Trends/i,
+ event:'Consumer Trends · Q3 2026',
+ actual:'+0.6% q/q',previous:'—',forecast:'—',importance:'MED',
+ label:'RELEASED · ONS PRIMARY · REAL HOUSEHOLD SPENDING +0.6% Q/Q',
+ source:'Office for National Statistics, Consumer trends, UK: July to September 2026, released 22 Dec 2026 at 09:30 GMT. Real household spending (household final consumption expenditure, chained volume measure) grew 0.6% q/q in Q3 2026 and 1.7% y/y. No market consensus is published or inferred.',
+ url:'https://www.ons.gov.uk/economy/nationalaccounts/satelliteaccounts/bulletins/consumertrends/julytoseptember2026',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-22T09:30:00Z',releaseTimeVerified:true,timeLabel:'10:30',
+ verifiedAt:'2026-12-22T10:36:16Z',force:true},
 ];
 
 const OFFICIAL_UPCOMING=[
@@ -2191,13 +2203,7 @@ const OFFICIAL_UPCOMING=[
 
 
 
- // 22 DEC 2026 · ONS CONSUMER TRENDS · SCHEDULED 09:30 GMT, NOT YET PUBLISHED.
- {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Consumer Trends · Q3 2026',
-  match:/Consumer trends, UK|Consumer Trends/i,importance:'MED',
-  source:'Office for National Statistics release page still says not yet published at 10:44 CET, fourteen minutes after the confirmed 09:30 GMT release time. Keep OVERDUE pending official publication; do not fabricate an Actual.',
-  url:'https://www.ons.gov.uk/releases/consumertrendsukjulytoseptember2026',
-  fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-];
+ ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){
  const day=String(o.date||'').slice(0,10);
