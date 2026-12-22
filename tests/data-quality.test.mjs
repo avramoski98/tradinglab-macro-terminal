@@ -2912,7 +2912,7 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  const expected=[
   ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS','https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
-  ['2026-12-22T21:00:00+01:00','Milk Production','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6684'],
+  ['2026-12-22T21:00:00+01:00','Milk Production','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6689'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6690'],
