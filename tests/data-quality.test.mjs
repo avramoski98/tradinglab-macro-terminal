@@ -2915,6 +2915,13 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
   assert.equal(row.sourceUrl,url);
   assert.equal(row.releaseTimeVerified,true,'the USDA agency/NASS calendar provides an explicit release time');
  }
+ const vegetables=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Vegetables and Pulses Data');
+ const fruit=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Fruit and Tree Nuts Data');
+ assert.equal(vegetables.releaseState,'released','ERS vegetables page confirms the 22 Dec update');
+ assert.equal(vegetables.verificationStatus,'verified-primary');
+ assert.equal(vegetables.sourceUrl,'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity');
+ assert.equal(fruit.releaseState,'overdue','fruit and tree nuts page still shows the prior 17 Nov update');
+ assert.equal(fruit.verificationStatus,'unverified');
  for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
   assert.equal(rows.some(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event),false,event+' must not be moved onto Dec 24');
   assert.equal(rows.some(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event),true,event+' is scheduled on Dec 23 at 3:00 PM ET');
@@ -3503,6 +3510,8 @@ test('23 and 28 Dec Census releases and BoJ Ueda speech survive full calendar fa
  const opinions=find('JPY',/^Summary of Opinions at the Monetary Policy Meeting/);
  const ueda=find('JPY',/^Speech by Governor UEDA/);
  assert.ok(durable&&sales&&advance&&opinions&&ueda,'all official schedule rows must survive fallback');
+ assert.equal(out.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-23T14:30:00')&&/^(?:US )?Durable Goods Orders m\/m · Nov 2026$/.test(e.event)).length,1,'Durable Goods headline must not appear twice under Census aliases');
+ assert.equal(out.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-23T16:00:00')&&/^(?:US )?New Home Sales · Nov 2026/.test(e.event)).length,1,'New Home Sales must not appear twice under Census aliases');
  assert.equal(durable.date,'2026-12-23T14:30:00+01:00');
  assert.equal(durable.releaseState,'scheduled');
  assert.equal(durable.verificationStatus,'official-schedule');
