@@ -3456,6 +3456,35 @@ test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Sur
  assert.equal(boj.releaseState,'scheduled');
 });
 
+test('22 Dec ADP NER Pulse and Canada NHPI primary actuals clear overdue rows and populate fallback',()=>{
+ const now=new Date('2026-12-22T20:52:00Z');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-22T14:15:00+01:00',currency:'USD',event:'ADP Weekly Employment Change',previous:'1.3K',forecast:'',actual:'—',importance:'LOW',releaseState:'overdue'},
+  {date:'2026-12-22T14:30:00+01:00',currency:'CAD',event:'NHPI m/m',previous:'-0.2%',forecast:'-0.1%',actual:'—',importance:'LOW',releaseState:'overdue'}
+ ]},{now});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ for(const out of [live,fallback]){
+  const adp=out.events.find(e=>e.currency==='USD'&&/ADP Weekly Employment Change/.test(e.event));
+  const nhpi=out.events.find(e=>e.currency==='CAD'&&/^NHPI m\/m/.test(e.event));
+  assert.ok(adp&&nhpi,'both official releases must be present in live and fallback modes');
+  assert.equal(adp.releaseState,'released');
+  assert.equal(adp.actual,'4.75K');
+  assert.equal(adp.previous,'2.75K');
+  assert.equal(adp.verificationStatus,'verified-primary');
+  assert.equal(adp.sourceUrl,'https://mediacenter.adp.com/2026-12-22-ADP-National-Employment-Report-Preliminary-Estimate-for-December-5,-2026');
+  assert.equal(adp.releaseTimeVerified,true);
+  assert.equal(nhpi.releaseState,'released');
+  assert.equal(nhpi.actual,'-0.2%');
+  assert.equal(nhpi.previous,'-0.2%');
+  assert.equal(nhpi.forecast,'—','unverified calendar consensus must not be promoted');
+  assert.equal(nhpi.verificationStatus,'verified-primary');
+  assert.equal(nhpi.sourceUrl,'https://www150.statcan.gc.ca/n1/daily-quotidien/261222/dq261222d-eng.htm');
+  assert.equal(nhpi.releaseTimeVerified,true);
+ }
+ assert.equal(live.events.filter(e=>e.currency==='USD'&&/ADP Weekly Employment Change/.test(e.event)).length,1,'overlay must not create a duplicate ADP event');
+ assert.equal(live.events.filter(e=>e.currency==='CAD'&&/^NHPI m\/m/.test(e.event)).length,1,'overlay must not create a duplicate NHPI event');
+});
+
 test('static Weekly Focus fallback contains the next high-impact G10 events and renders awaiting-confirmation distinctly',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
@@ -3470,6 +3499,10 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(block,/Consumer Trends[^\n]*"released"/);
  assert.match(block,/Conference Board Consumer Confidence[^\n]*"released"/);
  assert.match(block,/Richmond Fed Manufacturing Index[^\n]*"released"/);
+ assert.match(block,/ADP Weekly Employment Change[^\n]*"released"/);
+ assert.match(block,/NHPI m\/m[^\n]*"released"/);
+ assert.match(html,/2026-12-22.*ADP Weekly Employment Change/);
+ assert.match(html,/2026-12-22.*NHPI m\/m/);
  assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
  assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
