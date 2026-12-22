@@ -2920,8 +2920,9 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  assert.equal(vegetables.releaseState,'released','ERS vegetables page confirms the 22 Dec update');
  assert.equal(vegetables.verificationStatus,'verified-primary');
  assert.equal(vegetables.sourceUrl,'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity');
- assert.equal(fruit.releaseState,'overdue','fruit and tree nuts page still shows the prior 17 Nov update');
- assert.equal(fruit.verificationStatus,'unverified');
+ assert.equal(fruit.releaseState,'released','ERS fruit and tree nuts page confirms the 22 Dec update');
+ assert.equal(fruit.verificationStatus,'verified-primary');
+ assert.equal(fruit.sourceUrl,'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity');
  for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
   assert.equal(rows.some(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event),false,event+' must not be moved onto Dec 24');
   assert.equal(rows.some(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event),true,event+' is scheduled on Dec 23 at 3:00 PM ET');
@@ -3555,4 +3556,25 @@ test('Economic history LAST UPDATE uses verified sourceUpdatedAt and complete pr
 test('BoJ next policy meeting shows the official 21–22 January 2027 range',()=>{
  const rates=fs.readFileSync('api/rates.js','utf8');
  assert.ok(rates.includes("nextMeeting:'21–22 Jan 2027'"));
+});
+
+
+test('DOL holiday-adjusted weekly claims are scheduled for 23 Dec and included in Weekly Focus',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\\n]\\nconst NEXT_WEEK_FORECASTS',start);
+ assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
+ const block=html.slice(start,end);
+ assert.match(block,/\["2026-12-23","14:30","USD","Initial Jobless Claims · week ending 19 Dec 2026"/);
+ assert.doesNotMatch(block,/\["2026-12-24","14:30","USD","Initial Jobless Claims · week ending 19 Dec 2026"/);
+ const focusSource=html.slice(html.indexOf('function weeklyPolicyEventName'),html.indexOf('function weekly()',html.indexOf('function weeklyPolicyEventName')));
+ const focusContext={};vm.createContext(focusContext);vm.runInContext(focusSource,focusContext);
+ assert.equal(focusContext.weeklyPolicyEventName('Initial Jobless Claims · week ending 19 Dec 2026'),true);
+ const out=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-24T14:30:00+01:00',currency:'USD',event:'Unemployment Claims',actual:'—',releaseState:'scheduled',importance:'MED'}
+ ]},{includeFullSchedule:true,now:new Date('2026-12-22T19:36:00Z')});
+ const claims=out.events.filter(e=>e.currency==='USD'&&/^Initial Jobless Claims · week ending 19 Dec 2026$/i.test(e.event));
+ assert.equal(claims.length,1,'one canonical claims event');
+ assert.equal(claims[0].date,'2026-12-23T14:30:00+01:00');
+ assert.equal(claims[0].sourceUrl,'https://oui.doleta.gov/unemploy/archive.asp');
+ assert.equal(claims[0].releaseState,'scheduled');
 });
