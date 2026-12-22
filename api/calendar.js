@@ -1,7 +1,31 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-10-30T07:00:03.000Z';
+const VERIFIED_AT='2026-12-22T15:36:16.000Z';
 const VERIFIED=[
+// 22 DEC 2026 · US CONSUMER CONFIDENCE · REUTERS SECONDARY ACTUAL, OFFICIAL RELEASE TIME.
+{day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
+ match:/^(?:CB Consumer Confidence|Conference Board Consumer Confidence|US Consumer Confidence)(?: ·.*)?$/i,
+ event:'Conference Board Consumer Confidence · Dec 2026',
+ actual:'92.2',previous:'102.4 revised',forecast:'102.0',importance:'HIGH',
+ label:'RELEASED · CONFERENCE BOARD 92.2 · REUTERS SECONDARY',
+ source:"Reuters 22 Dec 2026 reports the Conference Board December Consumer Confidence Index at 92.2, down from a downwardly revised 102.4 in November; Reuters economist consensus was 102.0. The Conference Board official schedule confirms publication at 10:00 ET. Numeric Actual and consensus are secondary verified; the current Conference Board page had not yet updated its public bulletin.",
+ url:"https://www.reuters.com/markets/wealth/us-consumer-confidence-falls-december-amid-stock-market-selloff-2026-12-22/",
+ status:'verified-secondary',numericActualVerified:true,forecastVerificationStatus:'verified-secondary',forecastSourceUrl:"https://www.reuters.com/markets/wealth/us-consumer-confidence-falls-december-amid-stock-market-selloff-2026-12-22/",
+ sourcePublishedAt:'2026-12-22',releaseTimeVerified:true,timeLabel:'16:00',
+ verifiedAt:'2026-12-22T15:36:16Z',force:true},
+
+// 22 DEC 2026 · RICHMOND FED DECEMBER MANUFACTURING SURVEY · OFFICIAL PRIMARY ACTUAL.
+{day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
+ match:/^(?:Richmond Manufacturing Index|Richmond Fed Manufacturing(?: Index| Survey)?)(?: ·.*)?$/i,
+ event:'Richmond Fed Manufacturing Index · Dec 2026',
+ actual:'4',previous:'3',forecast:'4',importance:'MED',
+ label:'RELEASED · RICHMOND FED PRIMARY · COMPOSITE 4 FROM 3',
+ source:"Federal Reserve Bank of Richmond official Fifth District Manufacturing Survey, 22 Dec 2026: composite manufacturing index rose to 4 from 3 in November; shipments increased to 7 from 2 and employment to 10 from 6, while new orders fell to -3 from 2. CME Econoday lists the 10:00 ET release and a consensus of 4; consensus is secondary verified.",
+ url:"https://www.richmondfed.org/-/media/RichmondFedOrg/region_communities/regional_data_analysis/regional_economy/surveys_of_business_conditions/manufacturing/2026/pdf/mfg_12_22_26.pdf",
+ status:'verified-primary',numericActualVerified:true,forecastVerificationStatus:'verified-secondary',forecastSourceUrl:'https://www.cmegroup.com/education/events/econoday/671341',
+ sourcePublishedAt:'2026-12-22',releaseTimeVerified:true,timeLabel:'16:00',
+ verifiedAt:'2026-12-22T15:36:16Z',force:true},
+
 // 18 DEC 2026 · CBI INDUSTRIAL TRENDS · OFFICIAL CBI PRIMARY RELEASE.
 // The public summary confirms total order books at -15, but does not state the prior balance.
 {day:'2026-12-18',time:'11:00',dateOverride:'2026-12-18T12:00:00+01:00',ccy:'GBP',
@@ -2173,8 +2197,8 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-24T00:00:00+01:00',ccy:'JPY',event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren',match:/^(?:Speech by Governor UEDA at the Meeting of Councillors of Keidanren|BOJ Gov Ueda Speaks)$/i,importance:'HIGH',source:'Bank of Japan Release Schedule · event listed 24 Dec 2026; time undecided',url:'https://www.boj.or.jp/en/about/calendar/index.htm',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-22T06:00:00+01:00',ccy:'JPY',event:'BoJ Indicators for Core CPI · Nov 2026',match:/^(?:BoJ )?Indicators for Core CPI(?: · Nov 2026)?$/i,importance:'LOW',source:'Bank of Japan Release Schedule, last updated 18 Dec 2026: Indicators for Core CPI scheduled 22 Dec at 14:00 JST (06:00 CET).',url:'https://www.boj.or.jp/en/about/calendar/index.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T00:50:00+01:00',ccy:'JPY',event:'BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026',match:/^Monetary Policy Meeting Minutes$/i,importance:'HIGH',source:'Bank of Japan · Minutes release schedule, 23 Dec 2026 08:50 JST (meeting held 29–30 Oct 2026)',url:'https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-22T16:00:00+01:00',ccy:'USD',event:'Conference Board Consumer Confidence · Dec 2026',match:/^(?:CB )?Consumer Confidence$/i,importance:'MED',source:'The Conference Board · December 2026 Consumer Confidence release, 22 Dec 2026 10:00 ET',url:'https://www.conference-board.org/topics/consumer-confidence/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-22T16:00:00+01:00',ccy:'USD',event:'Richmond Fed Manufacturing Survey · Dec 2026',match:/^Richmond Manufacturing Index$/i,importance:'MED',source:'Federal Reserve Bank of Richmond · official release schedule, 22 Dec 2026 10:00 ET',url:'https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-22T16:00:00+01:00',ccy:'USD',event:'Conference Board Consumer Confidence · Dec 2026',match:/^(?:(?:CB )?Consumer Confidence|Conference Board Consumer Confidence)(?: ·.*)?$/i,importance:'MED',source:'The Conference Board · December 2026 Consumer Confidence release, 22 Dec 2026 10:00 ET',url:'https://www.conference-board.org/topics/consumer-confidence/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-22T16:00:00+01:00',ccy:'USD',event:'Richmond Fed Manufacturing Survey · Dec 2026',match:/^(?:Richmond Manufacturing Index|Richmond Fed Manufacturing(?: Index| Survey)?)(?: ·.*)?$/i,importance:'MED',source:'Federal Reserve Bank of Richmond · official release schedule, 22 Dec 2026 10:00 ET',url:'https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/about',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'UK Current Account · Q3 2026',match:/^(?:Current Account|UK Current Account)(?: · Q3 2026)?$/i,importance:'MED',source:'Office for National Statistics · Balance of payments, UK: July to September 2026, 22 Dec 2026 07:00 GMT',url:'https://www.ons.gov.uk/releases/balanceofpaymentsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'US Durable Goods Orders m/m · Nov 2026',match:/^Durable Goods Orders m\/m$/i,importance:'MED',source:'U.S. Census Bureau · Advance Report on Durable Goods, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'US Core Durable Goods Orders m/m · Nov 2026',match:/^Core Durable Goods Orders m\/m$/i,importance:'MED',source:'U.S. Census Bureau · Advance Report on Durable Goods, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
@@ -2234,10 +2258,10 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    importance:rank[base?.importance]>rank[o.importance]?base.importance:o.importance,
    label:o.label||'Verified actual',impact:'Neutral',releaseState:'released',
    source:o.source,sourceUrl:o.url,verificationStatus:o.status,
-   actualVerifiedAt:o.numericActualVerified===false?null:(o.verifiedAt||VERIFIED_AT),lastUpdate:o.sourcePublishedAt||o.verifiedAt||VERIFIED_AT,time:o.timeLabel||base?.time,
+   actualVerifiedAt:o.numericActualVerified===false?null:(o.verifiedAt||base?.actualVerifiedAt||o.day),lastUpdate:o.sourcePublishedAt||o.verifiedAt||base?.lastUpdate||base?.sourceUpdatedAt||o.day,time:o.timeLabel||base?.time,
    ...(o.numericActualVerified===undefined?{}:{numericActualVerified:o.numericActualVerified}),
    releaseTimeVerified:o.releaseTimeVerified??base?.releaseTimeVerified??null,
-   forecastVerificationStatus:'provider-unverified'
+   forecastVerificationStatus:o.forecastVerificationStatus||'provider-unverified',forecastSourceUrl:o.forecastSourceUrl||null
   };
   if(i>=0){
    rows[i]=record;
