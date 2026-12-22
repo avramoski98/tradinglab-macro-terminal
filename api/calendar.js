@@ -1860,19 +1860,59 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-22T07:00:00Z',releaseTimeVerified:true,timeLabel:'08:00',
  verifiedAt:'2026-12-22T07:36:16Z',force:true},
 
-// 22 DEC 2026 · ONS BALANCE OF PAYMENTS · OFFICIAL RELEASE PUBLISHED.
+// 22 DEC 2026 · ONS BALANCE OF PAYMENTS · PRIMARY DATA RELEASED.
 {day:'2026-12-22',time:'07:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'GBP',
  match:/^(?:Current Account|UK Current Account)(?: · Q3 2026)?$/i,
  event:'UK Current Account · Q3 2026',
- actual:'Published',previous:'—',forecast:'—',importance:'MED',
- label:'RELEASED · ONS PRIMARY · Q3 BALANCE OF PAYMENTS',
- source:'Office for National Statistics · Balance of payments, UK: July to September 2026. Released 22 Dec 2026 at 07:00 GMT; includes the current account, capital transfers, and external assets and liabilities. Qualitative publication only; no single headline Actual is asserted.',
- url:'https://www.ons.gov.uk/releases/balanceofpaymentsukjulytoseptember2026',
- status:'verified-primary',numericActualVerified:false,
+ actual:'-£14.2bn',previous:'-£7.9bn',forecast:'—',importance:'MED',
+ label:'RELEASED · ONS PRIMARY · UNDERLYING DEFICIT £14.2BN',
+ source:'Office for National Statistics · Balance of payments, UK: July to September 2026. The underlying current account deficit excluding precious metals widened to £14.2bn (1.8% of GDP) in Q3 2026 from £7.9bn in Q2; the headline including precious metals was £14.0bn. Released 22 Dec 2026 at 07:00 GMT.',
+ url:'https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/bulletins/balanceofpayments/julytoseptember2026',
+ status:'verified-primary',numericActualVerified:true,
  sourcePublishedAt:'2026-12-22T07:00:00Z',releaseTimeVerified:true,timeLabel:'08:00',
- verifiedAt:'2026-12-22T07:44:00Z',force:true},
+ verifiedAt:'2026-12-22T08:30:00Z',force:true},
 
-];
+ // 22 DEC 2026 · ONS Q3 QUARTERLY SECTOR ACCOUNTS · PRIMARY RELEASED.
+ {day:'2026-12-22',time:'07:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'GBP',
+  match:/^(?!.*time series)(?:UK )?Quarterly sector accounts/i,
+  event:'UK Quarterly Sector Accounts · Q3 2026',
+  actual:'7.9%',previous:'8.1%',forecast:'—',importance:'MED',
+  label:'RELEASED · ONS PRIMARY · HOUSEHOLD SAVING RATIO 7.9%',
+  source:'Office for National Statistics · Quarterly sector accounts, UK: July to September 2026. The household saving ratio decreased 0.2 percentage points to 7.9% in Q3 from 8.1% in Q2; real household disposable income per head growth was flat at 0.0%, after +0.8% in Q2. Released 22 Dec 2026 at 07:00 GMT.',
+  url:'https://www.ons.gov.uk/economy/nationalaccounts/uksectoraccounts/bulletins/quarterlysectoraccounts/julytoseptember2026',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-22T07:00:00Z',releaseTimeVerified:true,timeLabel:'08:00',
+  verifiedAt:'2026-12-22T08:30:00Z',force:true},
+
+ // 22 DEC 2026 · ONS UK ECONOMIC ACCOUNTS · PRIMARY RELEASED.
+ {day:'2026-12-22',time:'07:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'GBP',
+  match:/^UK Economic Accounts(?: · Q3 2026|: July to September 2026)?$/i,
+  event:'UK Economic Accounts · Q3 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'MED',
+  label:'RELEASED · ONS PRIMARY · Q3 ECONOMIC ACCOUNTS',
+  source:'Office for National Statistics · UK Economic Accounts: July to September 2026. Released 22 Dec 2026 at 07:00 GMT; includes national product, income and expenditure, sector accounts and balance of payments. Qualitative publication; no single numerical Actual is asserted.',
+  url:'https://www.ons.gov.uk/releases/ukeconomicaccountsjulytoseptember2026',
+  status:'verified-primary',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-22T07:00:00Z',releaseTimeVerified:true,timeLabel:'08:00',
+  verifiedAt:'2026-12-22T08:30:00Z',force:true},
+
+ // 22 DEC 2026 · ONS NOVEMBER PUBLIC SECTOR FINANCES · PRIMARY RELEASED.
+ {day:'2026-12-22',time:'07:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'GBP',
+  match:/^(?:Public sector finances, UK: November 2026|UK Public Sector Finances · Nov 2026)$/i,
+  event:'UK Public Sector Finances · Nov 2026',
+  actual:'£8.7bn',previous:'£9.8bn',forecast:'—',importance:'MED',
+  label:'RELEASED · ONS PRIMARY · NET BORROWING £8.7BN',
+  source:'Office for National Statistics · Public sector finances, UK: November 2026. Public sector net borrowing was £8.7bn, versus £9.8bn in November 2025, £1.1bn (11.5%) lower and £0.6bn below the OBR forecast. Released 22 Dec 2026 at 07:00 GMT.',
+  url:'https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/bulletins/publicsectorfinances/november2026',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-22T07:00:00Z',releaseTimeVerified:true,timeLabel:'08:00',
+  verifiedAt:'2026-12-22T08:30:00Z',force:true},
+
+ 
+ // ONS 22 DEC 2026 · 09:30 GMT / 10:30 CET · FUTURE AT 09:36 CET.
+ {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Business Investment · Q3 2026 Revised Results',match:/Business investment in the UK|Business Investment/i,importance:'MED',source:'Office for National Statistics release schedule · Business investment in the UK: July to September 2026 revised results, 22 Dec 2026 at 09:30 GMT (10:30 CET). Not yet published at the 09:36 CET audit.',url:'https://www.ons.gov.uk/releases/businessinvestmentintheukjulytoseptember2026revisedresults',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+ {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Consumer Trends · Q3 2026',match:/Consumer trends, UK|Consumer Trends/i,importance:'MED',source:'Office for National Statistics release schedule · Consumer trends, UK: July to September 2026, 22 Dec 2026 at 09:30 GMT (10:30 CET). Not yet published at the 09:36 CET audit.',url:'https://www.ons.gov.uk/releases/consumertrendsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+ {date:'2026-12-22T10:30:00+01:00',ccy:'GBP',event:'Quarterly Economic Commentary · Q3 2026',match:/Quarterly economic commentary/i,importance:'MED',source:'Office for National Statistics release schedule · Quarterly economic commentary: July to September 2026, 22 Dec 2026 at 09:30 GMT (10:30 CET). Narrative publication; not yet published at the 09:36 CET audit.',url:'https://www.ons.gov.uk/releases/quarterlyeconomiccommentaryjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},];
 
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
@@ -2109,7 +2149,7 @@ function officialScheduleState(o,now=new Date()){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return 'scheduled';
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Skopje',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  const timeUnverified=o.releaseTimeVerified===false||String(o.timeLabel||'').toUpperCase()==='TBA'||o.approximate===true;
- const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|survey|monthly report|growth indicator|monetary policy accounts)\b/i.test(String(o.event||''));
+ const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|survey|monthly report|growth indicator|economic commentary|monetary policy accounts)\b/i.test(String(o.event||''));
  const past=timeUnverified?day<today:(Number.isFinite(Date.parse(o.date))&&Date.parse(o.date)<=now.getTime());
  if(!past)return 'scheduled';
  return timeUnverified||nonNumericPublication?'awaiting-confirmation':'overdue';
