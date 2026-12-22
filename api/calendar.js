@@ -1848,6 +1848,18 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-22T05:00:00Z',releaseTimeVerified:true,timeLabel:'14:00 JST',
  verifiedAt:'2026-12-22T06:40:00Z',force:true},
 
+// 22 DEC 2026 · ONS Q3 GDP · OFFICIAL RELEASE PUBLISHED.
+{day:'2026-12-22',time:'07:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'GBP',
+ match:/^(?:Final GDP q\/q|GDP Quarterly National Accounts|UK GDP Quarterly National Accounts)(?: · Q3 2026)?$/i,
+ event:'UK GDP Quarterly National Accounts · Q3 2026',
+ actual:'0.6%',previous:'0.7%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · ONS PRIMARY · Q3 GDP +0.6% Q/Q',
+ source:'Office for National Statistics · GDP quarterly national accounts, UK: July to September 2026. Q3 real GDP grew 0.6% q/q, revised down by 0.1 percentage point from the previous 0.7% estimate. Published 22 Dec 2026 at 07:00 GMT.',
+ url:'https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/quarterlynationalaccounts/julytoseptember2026',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-22T07:00:00Z',releaseTimeVerified:true,timeLabel:'08:00',
+ verifiedAt:'2026-12-22T07:36:16Z',force:true},
+
 ];
 
 const OFFICIAL_UPCOMING=[
@@ -2041,7 +2053,7 @@ const OFFICIAL_UPCOMING=[
  {date:'2026-11-06T14:30:00+01:00',ccy:'USD',event:'US Employment Situation / Nonfarm Payrolls · Oct',match:/Employment Situation|Nonfarm Payrolls|Non-Farm Employment Change|Non-Farm Payrolls/i,importance:'EXTREME',source:'U.S. Bureau of Labor Statistics · official employment release schedule, 6 Nov 08:30 EST',url:'https://www.bls.gov/schedule/news_release/empsit.htm'},
 {date:'2026-12-21T16:00:00+01:00',ccy:'EUR',event:'Euro Area Flash Consumer Confidence · Dec 2026',match:/^(?:Euro Area )?(?:Flash )?Consumer Confidence(?: ·.*)?$/i,importance:'MED',source:'European Commission DG ECFIN · Flash Consumer Confidence publication schedule, 21 Dec 2026 16:00 CET',url:'https://ec.europa.eu/economy_finance/db_indicators/surveys/documents/calendar/Publication%20dates%202026.pdf',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-22T01:30:00+01:00',ccy:'AUD',event:'RBA Monetary Policy Meeting Minutes · 8 Dec 2026',match:/^(?:RBA )?Monetary Policy Meeting Minutes(?: · 8 Dec 2026)?$/i,importance:'HIGH',source:'Reserve Bank of Australia · 8 Dec 2026 Monetary Policy Board meeting minutes, scheduled 22 Dec 2026 11:30 AEDT',url:'https://www.rba.gov.au/schedules-events/schedule.html',fullScheduleOnly:true,releaseTimeVerified:true},
-{date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'UK GDP Quarterly National Accounts · Q3 2026',match:/^(?:Final GDP q\/q|GDP Quarterly National Accounts)$/i,importance:'HIGH',source:'Office for National Statistics · GDP quarterly national accounts, UK: July to September 2026, confirmed 22 Dec 2026 07:00 GMT',url:'https://www.ons.gov.uk/releases/gdpquarterlynationalaccountsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true},
+{date:'2026-12-22T08:00:00+01:00',ccy:'GBP',event:'UK GDP Quarterly National Accounts · Q3 2026',match:/^(?:Final GDP q\/q|GDP Quarterly National Accounts|UK GDP Quarterly National Accounts)(?: · Q3 2026)?$/i,importance:'HIGH',source:'Office for National Statistics · GDP quarterly national accounts, UK: July to September 2026, confirmed 22 Dec 2026 07:00 GMT',url:'https://www.ons.gov.uk/releases/gdpquarterlynationalaccountsukjulytoseptember2026',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'GDP Third Estimate q/q · Q3 2026',match:/^(?:Final GDP q\/q|GDP Third Estimate q\/q)$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis · GDP Third Estimate, 3rd Quarter 2026, 23 Dec 2026 08:30 EST',url:'https://www.bea.gov/news/schedule',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Core PCE Price Index m/m · Nov 2026',match:/^(?:Core PCE Price Index m\/m|Core PCE)$/i,importance:'HIGH',source:'U.S. Bureau of Economic Analysis · Personal Income and Outlays, November 2026, 23 Dec 2026 08:30 EST',url:'https://www.bea.gov/news/schedule',fullScheduleOnly:true,releaseTimeVerified:true},
 {date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'GDP by Industry m/m · Oct 2026',match:/^(?:GDP m\/m|GDP by Industry m\/m)$/i,importance:'HIGH',source:'Statistics Canada · GDP by industry, October 2026, confirmed for 23 Dec 2026 08:30 ET',url:'https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm',fullScheduleOnly:true,releaseTimeVerified:true},
