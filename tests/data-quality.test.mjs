@@ -3647,14 +3647,15 @@ test('DOL holiday-adjusted weekly claims are scheduled for 23 Dec and included i
 test('22 Dec Canada manufacturing and Census trade releases are verified in fallback',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const calendar=fs.readFileSync('api/calendar.js','utf8');
- assert.match(calendar,/Monthly Survey of Manufacturing: Advance indicator/);
- assert.match(calendar,/steelp_2611\\.pdf/);
- assert.match(calendar,/dq261222g-eng\\.htm/);
- assert.match(html,/VERIFIED_STATIC_CATALYSTS/);
- assert.match(html,/Conference Board Consumer Confidence · Dec 2026/);
- assert.match(html,/Monthly Survey of Manufacturing: Advance indicator · Nov 2026/);
- assert.match(html,/Preliminary U\\.S\\. Imports for Consumption of Steel Products · Nov 2026/);
- assert.match(html,/Refined petroleum products · Nov 2026/);
- assert.match(html,/allCatalysts\\(\\)[\\s\\S]*?VERIFIED_STATIC_CATALYSTS/);
- assert.match(html,/Monthly Survey of Manufacturing: Advance indicator\\(\?: ·\.\*\\)\?/);
+ assert.ok(calendar.includes('Monthly Survey of Manufacturing: Advance indicator'));
+ assert.ok(calendar.includes('steelp_2611.pdf'));
+ assert.ok(calendar.includes('dq261222g-eng.htm'));
+ assert.ok(html.includes('VERIFIED_STATIC_CATALYSTS'));
+ assert.ok(html.includes('Conference Board Consumer Confidence · Dec 2026'));
+ assert.ok(html.includes('Monthly Survey of Manufacturing: Advance indicator · Nov 2026'));
+ assert.ok(html.includes('Preliminary U.S. Imports for Consumption of Steel Products · Nov 2026'));
+ assert.ok(html.includes('Refined petroleum products · Nov 2026'));
+ assert.ok(html.includes('function allCatalysts(){'));
+ assert.ok(html.includes('...scoredLiveEvents(),...VERIFIED_STATIC_CATALYSTS'));
+ assert.ok(html.includes('Monthly Survey of Manufacturing: Advance indicator(?: ·.*)?'));
 });
