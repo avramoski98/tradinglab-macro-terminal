@@ -262,6 +262,9 @@ const OFFICIAL_REPORTS={
 };
 const USDA_SCHEDULE_REPORTS={
  '2026-12-22|Milk Production':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6684',
+ // Official ERS pages remain source links only; they still show Last Updated 17 Nov, so they are not publication proof.
+ '2026-12-22|Fruit and Tree Nuts Data':'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity',
+ '2026-12-22|Vegetables and Pulses Data':'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity',
  '2026-12-23|Livestock Slaughter':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6689',
  '2026-12-23|Peanut Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6690',
  '2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
