@@ -3298,11 +3298,16 @@ test('22 Dec ONS Business Investment, Quarterly Commentary and Consumer Trends a
  assert.ok(commentary,JSON.stringify(out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-22')).map(e=>({event:e.event,releaseState:e.releaseState,verificationStatus:e.verificationStatus,date:e.date}))));
  assert.ok(consumer,JSON.stringify(out.events.filter(e=>e.currency==='GBP'&&String(e.date||'').startsWith('2026-12-22')).map(e=>({event:e.event,releaseState:e.releaseState,verificationStatus:e.verificationStatus,date:e.date}))));
  assert.equal(investment.releaseState,'released');
- assert.equal(investment.actual,'Published');
+ assert.equal(investment.actual,'2.4%');
+ assert.equal(investment.previous,'0.4%');
+ assert.equal(investment.numericActualVerified,true);
  assert.equal(investment.verificationStatus,'verified-primary');
+ assert.equal(investment.sourceUrl,'https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/businessinvestment/julytoseptember2026revisedresults');
  assert.equal(commentary.releaseState,'released');
  assert.equal(commentary.actual,'Published');
+ assert.equal(commentary.numericActualVerified,false);
  assert.equal(commentary.verificationStatus,'verified-primary');
+ assert.equal(commentary.sourceUrl,'https://www.ons.gov.uk/economy/nationalaccounts/uksectoraccounts/articles/quarterlyeconomiccommentary/julytoseptember2026/pdf');
  assert.equal(consumer.releaseState,'released');
  assert.equal(consumer.actual,'0.6%');
  assert.equal(consumer.numericActualVerified,true);
@@ -3356,6 +3361,8 @@ test('Weekly Focus fallback includes the latest verified Euro Area and CBI catal
  assert.match(block,/retail-downturn-resumes-in-december-cbi-distributive-trades-survey/);
  assert.match(block,/CBI Total Order Books · Dec 2026/);
  assert.match(block,/actual:'-15'.*previous:'-12'/);
+ assert.match(block,/Business Investment · Q3 2026 Revised Results/);
+ assert.match(block,/actual:'2\.4%'.*previous:'0\.4%'/);
  assert.match(block,/manufacturing-output-stabilises-as-selling-price-pressures-strengthen-cbi-industrial-trends-survey/);
  assert.match(block,/Private Sector Credit m\/m · Nov 2026/);
  assert.match(block,/actual:'\+0\.6%'.*previous:'\+0\.5%'/);
