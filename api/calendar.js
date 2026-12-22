@@ -20,9 +20,9 @@ const VERIFIED=[
  event:'Richmond Fed Manufacturing Index · Dec 2026',
  actual:'4',previous:'3',forecast:'4',importance:'MED',
  label:'RELEASED · RICHMOND FED PRIMARY · COMPOSITE 4 FROM 3',
- source:"Federal Reserve Bank of Richmond official Fifth District Manufacturing Survey, 22 Dec 2026: composite manufacturing index rose to 4 from 3 in November; shipments increased to 7 from 2 and employment to 10 from 6, while new orders fell to -3 from 2. CME Econoday lists the 10:00 ET release and a consensus of 4; consensus is secondary verified.",
+ source:"Federal Reserve Bank of Richmond official Fifth District Manufacturing Survey, 22 Dec 2026: composite manufacturing index rose to 4 from 3 in November; shipments increased to 7 from 2 and employment to 10 from 6, while new orders fell to -3 from 2. The Federal Reserve Bank of New York's December economic calendar lists the survey at 10:00 ET; Myfxbook's economic calendar lists a consensus of 4. Consensus is secondary verified.",
  url:"https://www.richmondfed.org/-/media/RichmondFedOrg/region_communities/regional_data_analysis/regional_economy/surveys_of_business_conditions/manufacturing/2026/pdf/mfg_12_22_26.pdf",
- status:'verified-primary',numericActualVerified:true,forecastVerificationStatus:'verified-secondary',forecastSourceUrl:'https://www.cmegroup.com/education/events/econoday/671341',
+ status:'verified-primary',numericActualVerified:true,forecastVerificationStatus:'verified-secondary',forecastSourceUrl:'https://www.myfxbook.com/forex-economic-calendar/united-states/richmond-fed-manufacturing-index',
  sourcePublishedAt:'2026-12-22',releaseTimeVerified:true,timeLabel:'16:00',
  verifiedAt:'2026-12-22T15:36:16Z',force:true},
 
