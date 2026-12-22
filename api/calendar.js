@@ -50,6 +50,42 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-22T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',
  verifiedAt:'2026-12-22T20:52:00Z',force:true},
 
+// 22 DEC 2026 · CANADA MANUFACTURING ADVANCE INDICATOR · STATISTICS CANADA PRIMARY.
+{day:'2026-12-22',time:'14:30',dateOverride:'2026-12-22T14:30:00+01:00',ccy:'CAD',
+ match:/^Monthly Survey of Manufacturing: Advance indicator(?: ·.*)?$/i,
+ event:'Monthly Survey of Manufacturing: Advance indicator · Nov 2026',
+ actual:'0.3%',previous:'2.3%',forecast:'—',importance:'MED',
+ label:'RELEASED · STATISTICS CANADA PRIMARY · +0.3% M/M',
+ source:'Statistics Canada Monthly Survey of Manufacturing: Advance indicator, November 2026, released 22 Dec 2026 at 08:30 ET: total manufacturing sales increased 0.3% m/m; the October advance indicator was +2.3%. The November estimate is preliminary and subject to revision.',
+ url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261222/dq261222e-eng.htm',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-22T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',
+ verifiedAt:'2026-12-22T21:30:37.077Z',force:true},
+
+// 22 DEC 2026 · US STEEL IMPORTS · CENSUS BUREAU PRIMARY RELEASE.
+{day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
+ match:/^Preliminary U\.S\. Imports for Consumption of Steel Products(?: ·.*)?$/i,
+ event:'Preliminary U.S. Imports for Consumption of Steel Products · Nov 2026',
+ actual:'2,002,423 tonnes',previous:'2,038,015 tonnes',forecast:'—',importance:'LOW',
+ label:'RELEASED · CENSUS BUREAU PRIMARY · 2.00M TONNES',
+ source:'U.S. Census Bureau Preliminary U.S. Imports for Consumption of Steel Products (FT900A), November 2026, released 22 Dec 2026 at 10:00 ET: preliminary imports were 2,002,423 metric tons valued at $2.114bn, compared with October final 2,038,015 metric tons valued at $2.092bn. No consensus is asserted.',
+ url:'https://www.census.gov/foreign-trade/Press-Release/steel/steelp_2611.pdf',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-22T15:00:00Z',releaseTimeVerified:true,timeLabel:'16:00',
+ verifiedAt:'2026-12-22T21:30:37.077Z',force:true},
+
+// 22 DEC 2026 · CANADA REFINED PETROLEUM PRODUCTS · STATISTICS CANADA PRIMARY RELEASE.
+{day:'2026-12-22',time:'TBA',dateOverride:'2026-12-22T00:00:00+01:00',ccy:'CAD',
+ match:/^Refined petroleum products(?: ·.*)?$/i,
+ event:'Refined petroleum products · Nov 2026',
+ actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+ label:'RELEASED · STATISTICS CANADA PRIMARY · DATA AVAILABLE UPON REQUEST',
+ source:'Statistics Canada Refined petroleum products, November 2026, released 22 Dec 2026: November production and inventories data are available upon request; October 2026 data were revised. No single public numeric Actual is asserted.',
+ url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261222/dq261222g-eng.htm',
+ status:'verified-primary',numericActualVerified:false,
+ releaseTimeVerified:false,timeLabel:'TBA',
+ verifiedAt:'2026-12-22T21:30:37.077Z',force:true},
+
 // 18 DEC 2026 · CBI INDUSTRIAL TRENDS · OFFICIAL CBI PRIMARY RELEASE.
 // The public summary confirms total order books at -15, but does not state the prior balance.
 {day:'2026-12-18',time:'11:00',dateOverride:'2026-12-18T12:00:00+01:00',ccy:'GBP',
