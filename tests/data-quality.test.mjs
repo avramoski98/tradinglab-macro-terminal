@@ -3418,8 +3418,8 @@ test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Sur
  assert.equal(cbiService.releaseState,'awaiting-confirmation');
  assert.equal(cbiGrowth.releaseState,'released');
  assert.equal(cbiGrowth.actual,'-12%');
- assert.equal(cbiGrowth.verificationStatus,'verified-secondary');
- assert.equal(cbiGrowth.sourceUrl,'https://www.parliamenttoday.com/free/viewnews.html?id=180586');
+ assert.equal(cbiGrowth.verificationStatus,'verified-primary');
+ assert.equal(cbiGrowth.sourceUrl,'https://www.cbi.org.uk/media-centre/articles/private-sector-activity-ends-2026-on-a-subdued-note-cbi-growth-indicator/');
  assert.equal(boj.releaseState,'scheduled');
 });
 

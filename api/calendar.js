@@ -1948,17 +1948,17 @@ const VERIFIED=[
   sourcePublishedAt:'2026-12-22T09:30:00Z',releaseTimeVerified:true,timeLabel:'10:30',
   verifiedAt:'2026-12-22T11:36:16Z',force:true},
 
- // 22 DEC 2026 · CBI GROWTH INDICATOR · SECONDARY PUBLICATION CONFIRMATION.
+ // 22 DEC 2026 · CBI GROWTH INDICATOR · OFFICIAL PRIMARY PUBLICATION.
  {day:'2026-12-22',time:'01:01',dateOverride:'2026-12-22T01:01:00+01:00',ccy:'GBP',
   match:/^CBI December Growth Indicator$/i,
   event:'CBI December Growth Indicator',
   actual:'-12%',previous:'—',forecast:'—',importance:'MED',
-  label:'RELEASED · CBI GROWTH INDICATOR · SECONDARY VERIFIED',
-  source:'The CBI public survey schedule lists the December Growth Indicator for 22 Dec 2026 at 00:01 UK time. ParliamentToday published the CBI release at 00:01 and reports the headline Growth Indicator at -12%. The public CBI media page did not expose the same release; retain secondary rather than primary provenance.',
-  url:'https://www.parliamenttoday.com/free/viewnews.html?id=180586',
-  status:'verified-secondary',numericActualVerified:true,
+  label:'RELEASED · CBI GROWTH INDICATOR · PRIMARY',
+  source:'CBI official Media Centre article published 22 Dec 2026: private-sector activity fell 12% in the three months to December, and firms expect a further decline over the next three months. The CBI survey-release schedule lists the publication at 00:01 UK time.',
+  url:'https://www.cbi.org.uk/media-centre/articles/private-sector-activity-ends-2026-on-a-subdued-note-cbi-growth-indicator/',
+  status:'verified-primary',numericActualVerified:true,
   sourcePublishedAt:'2026-12-22T00:01:00Z',releaseTimeVerified:true,timeLabel:'01:01',
-  verifiedAt:'2026-12-22T09:36:16Z',force:true},
+  verifiedAt:'2026-12-22T12:44:00Z',force:true},
 
 // 22 DEC 2026 · ONS CONSUMER TRENDS · OFFICIAL RELEASE VERIFIED.
 {day:'2026-12-22',time:'09:30',dateOverride:'2026-12-22T10:30:00+01:00',ccy:'GBP',
