@@ -116,9 +116,8 @@ const USDA_EVENTS=[
   ['2026-12-18','21:00','Potato Stocks','AGRI','MED','USDA NASS','Potatoes','Stocks report'],
   ['2026-12-21','21:00','Chickens and Eggs','LIVESTOCK','LOW','USDA NASS','Eggs · Poultry','Monthly report'],
   ['2026-12-22','18:00','Cotton Ginnings','COTTON','MED','USDA NASS','Cotton','Multi-metric report'],
-  ['2026-12-22','20:00','Vegetables and Pulses Data','AGRI','MED','USDA ERS','Vegetables · Pulses','Monthly data release'],
-  ['2026-12-22','20:00','Fruit and Tree Nuts Data','AGRI','MED','USDA ERS','Fruit · Tree Nuts','Monthly data release'],
-  ['2026-12-23','17:00','Food Price Outlook','FOOD','MED','USDA ERS','Food Prices · Inflation','Monthly outlook'],
+  // ERS confirms the next Food Price Outlook update on 23 Dec, but publishes no intraday time; 00:00 is a TBA display sentinel only.
+  ['2026-12-23','00:00','Food Price Outlook','FOOD','MED','USDA ERS','Food Prices · Inflation','Monthly outlook'],
 
   ['2026-12-22','21:00','Milk Production','DAIRY','HIGH','USDA NASS','Milk · Dairy','Monthly report'],
   ['2026-12-23','21:00','Broiler Hatchery','LIVESTOCK','LOW','USDA NASS','Poultry','Weekly report'],
