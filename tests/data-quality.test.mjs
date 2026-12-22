@@ -2912,8 +2912,8 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
  const scheduleUrl='https://usda.azureedge.us/about-usda/reports-and-data/agency-reports';
  const nassUrl='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026';
  const expected=[
-   ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS',scheduleUrl],
-   ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS',scheduleUrl],
+   ['2026-12-22T20:00:00+01:00','Fruit and Tree Nuts Data','USDA ERS','https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity'],
+   ['2026-12-22T20:00:00+01:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-22T21:00:00+01:00','Milk Production','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6689'],
@@ -2940,12 +2940,12 @@ test('USDA commodity calendar follows official ERS and holiday-adjusted NASS rel
   assert.equal(vegetables.verificationStatus,'unverified');
   assert.equal(vegetables.label,'UNVERIFIED');
   assert.equal(vegetables.lastUpdate,null);
-  assert.equal(vegetables.sourceUrl,scheduleUrl);
+  assert.equal(vegetables.sourceUrl,'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity');
   assert.equal(fruit.releaseState,'overdue','scheduled time passed but the official ERS page still shows 17 Nov as Last Updated');
   assert.equal(fruit.verificationStatus,'unverified');
   assert.equal(fruit.label,'UNVERIFIED');
   assert.equal(fruit.lastUpdate,null);
-  assert.equal(fruit.sourceUrl,scheduleUrl);
+  assert.equal(fruit.sourceUrl,'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity');
 
 
 
