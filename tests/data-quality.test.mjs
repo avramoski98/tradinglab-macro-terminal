@@ -3456,6 +3456,10 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
  assert.match(block,/Summary of Deliberations/);
+ assert.match(block,/Durable Goods Orders m\/m · Nov 2026/);
+ assert.match(block,/New Home Sales · Nov 2026/);
+ assert.match(block,/Speech by Governor UEDA/);
+ assert.match(block,/Advance Economic Indicators Report · Nov 2026/);
  assert.match(block,/awaiting-confirmation/);
  assert.match(html,/function calendarStateTag\(x\)/);
  assert.match(html,/AWAITING CONFIRMATION/);
@@ -3477,4 +3481,32 @@ test('22 Dec G10 release overlays collapse stale ForexFactory aliases into offic
  const investment=one('GBP',/^Business Investment · Q3 2026 Revised Results$/i);
  assert.equal(investment.releaseState,'released');assert.equal(investment.actual,'2.4%');assert.equal(investment.verificationStatus,'verified-primary');
  assert.equal(out.events.filter(e=>e.releaseState==='overdue'&&['JPY','GBP'].includes(e.currency)&&String(e.date).startsWith('2026-12-22')).length,0);
+});
+
+
+test('23 and 28 Dec Census releases and BoJ Ueda speech survive full calendar fallback and Weekly Focus',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
+ assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
+ const block=html.slice(start,end);
+ for(const name of ['Durable Goods Orders m/m · Nov 2026','New Home Sales · Nov 2026','Speech by Governor UEDA','Advance Economic Indicators Report · Nov 2026'])assert.ok(block.includes(name),name+' must be in the fallback');
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-22T16:36:00Z')});
+ const find=(ccy,re)=>out.events.find(e=>e.currency===ccy&&re.test(e.event));
+ const durable=find('USD',/^Durable Goods Orders m\/m · Nov 2026$/);
+ const sales=find('USD',/^New Home Sales · Nov 2026/);
+ const advance=find('USD',/^Advance Economic Indicators Report · Nov 2026$/);
+ const ueda=find('JPY',/^Speech by Governor UEDA/);
+ assert.ok(durable&&sales&&advance&&ueda,'all official schedule rows must survive fallback');
+ assert.equal(durable.date,'2026-12-23T14:30:00+01:00');
+ assert.equal(durable.releaseState,'scheduled');
+ assert.equal(durable.verificationStatus,'official-schedule');
+ assert.equal(durable.sourceUrl,'https://www.census.gov/manufacturing/m3/release_schedule.html');
+ assert.equal(sales.date,'2026-12-23T16:00:00+01:00');
+ assert.equal(sales.releaseState,'scheduled');
+ assert.equal(sales.sourceUrl,'https://www.census.gov/construction/bps/schedule.html');
+ assert.equal(advance.date,'2026-12-28T14:30:00+01:00');
+ assert.equal(advance.releaseState,'scheduled');
+ assert.equal(advance.sourceUrl,'https://www.census.gov/economic-indicators/calendar-listview-2026.html');
+ assert.equal(ueda.releaseState,'scheduled');
+ assert.equal(ueda.time,'TBA');
 });
