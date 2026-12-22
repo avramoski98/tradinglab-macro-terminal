@@ -1,6 +1,6 @@
 const TARGET_TZ='Europe/Skopje';
 const USDA_SCHEDULE_URL='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026';
-const USDA_ERS_SCHEDULE_URL='https://usda.azureedge.us/about-usda/reports-and-data/agency-reports';
+const USDA_ERS_SCHEDULE_URL='https://www.ers.usda.gov/data-products/food-price-outlook';
 const FF_THIS_WEEK='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 const FF_NEXT_WEEK='https://nfs.faireconomy.media/ff_calendar_nextweek.json';
 
