@@ -4010,3 +4010,29 @@ test('23 Dec Swedish PPI is primary verified and included in static Weekly Focus
  assert.ok(html.includes("event:'Swedish PPI · Nov 2026'"),'Swedish PPI must be present in Weekly Focus verified catalysts');
  assert.ok(html.includes("event:'German Import Prices m/m · Nov 2026'"),'German Import Prices must be present in Weekly Focus verified catalysts');
 });
+
+
+test('23 Dec BoC Summary of Deliberations is released in live and fallback after official publication',()=>{
+ const checkedAt='2026-12-23T18:36:15Z';
+ const payload={mode:'live',events:[
+  {date:'2026-12-23T19:30:00+01:00',currency:'CAD',event:'Summary of Deliberations',actual:'—',releaseState:'scheduled',importance:'HIGH'}
+ ]};
+ const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date(checkedAt)});
+ const rows=out.events.filter(e=>e.currency==='CAD'&&e.event==='Summary of Deliberations');
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].actual,'Published');
+ assert.equal(rows[0].releaseState,'released');
+ assert.equal(rows[0].verificationStatus,'verified-primary');
+ assert.equal(rows[0].numericActualVerified,false);
+ assert.equal(rows[0].sourceUrl,'https://www.bankofcanada.ca/2026/12/summary-of-governing-council-deliberations-fixed-announcement-date-of-december-9-2026/');
+ assert.equal(awaitingConfirmationG10Events(out.events,checkedAt).filter(e=>e.currency==='CAD'&&e.event==='Summary of Deliberations').length,0);
+ assert.equal(pastScheduledG10Events(out.events,checkedAt).filter(e=>e.currency==='CAD'&&e.event==='Summary of Deliberations').length,0);
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[
+  {date:'2026-12-23T19:30:00+01:00',currency:'CAD',event:'Summary of Deliberations',actual:'—',releaseState:'scheduled',importance:'HIGH'}
+ ]},{includeFullSchedule:true,now:new Date(checkedAt)});
+ const fallbackRow=fallback.events.find(e=>e.currency==='CAD'&&e.event==='Summary of Deliberations');
+ assert.equal(fallbackRow.releaseState,'released');
+ assert.equal(fallbackRow.actual,'Published');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('PUBLISHED · BANK OF CANADA PRIMARY · SUMMARY AVAILABLE'));
+});
