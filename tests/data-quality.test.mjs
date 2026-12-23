@@ -2741,7 +2741,7 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Fruit and Tree Nuts Data','Vegetables and Pulses Data','Food Price Outlook','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
  assert.ok(source.includes('USDA_CONFLICTING_SCHEDULES'),'keep conflicting ESMIS schedule links visible');
- assert.ok(source.includes('www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure'),'link the NASS ASB reschedule notice mirror');
+ assert.ok(source.includes('www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure'),'link the NASS-issued ASB reschedule notice distribution');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
@@ -2968,9 +2968,9 @@ test('USDA commodity calendar marks ERS data releases published when official fi
    ['2026-12-22T20:00:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-22T21:00:00','Milk Production','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
-  ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure/article_f9d9b17c-65d8-5e46-b604-12a9eaad9f74.html'],
-  ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure/article_f9d9b17c-65d8-5e46-b604-12a9eaad9f74.html'],
-  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure/article_f9d9b17c-65d8-5e46-b604-12a9eaad9f74.html'],
+  ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'],
+  ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'],
+  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS',nassUrl],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS',nassUrl],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS',nassUrl],
@@ -3019,7 +3019,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.ok(rescheduled,event+' is rescheduled to Dec 23 at 3:00 PM ET by the NASS ASB notice');
   assert.equal(rescheduled.releaseState,'scheduled');
   assert.equal(rescheduled.actual,'—');
-  assert.equal(rescheduled.sourceUrl,'https://www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure/article_f9d9b17c-65d8-5e46-b604-12a9eaad9f74.html');
+  assert.equal(rescheduled.sourceUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
   assert.equal(rescheduled.conflictingScheduleUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
   assert.match(rescheduled.note,/NASS Agricultural Statistics Board notice.*23 Dec.*21:00 CET.*Agency Reports and ESMIS pages still list 24 Dec/i,event+' must document the official source conflict');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not retain the superseded Dec 24 date');
