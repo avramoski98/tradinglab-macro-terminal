@@ -2055,6 +2055,16 @@ const VERIFIED=[
  status:'verified-primary',numericActualVerified:true,
  sourcePublishedAt:'2026-12-22T09:30:00Z',releaseTimeVerified:true,timeLabel:'10:30',
  verifiedAt:'2026-12-22T10:36:16Z',force:true},
+// 22 DEC 2026 · NORWAY LABOUR FORCE SURVEY · SSB PRIMARY ACTUAL.
+ {day:'2026-12-22',time:'08:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'NOK',
+  match:/^(?:Norway )?(?:LFS )?Unemployment Rate(?: ·.*)?$|^Unemployment rate(?: · trend)?(?: ·.*)?$/i,
+  event:'Norway LFS Unemployment Rate · Nov 2026',
+  actual:'4.6%',previous:'4.5%',forecast:'—',importance:'HIGH',
+  label:'RELEASED · SSB PRIMARY · 4.6%',
+  source:'Statistics Norway (SSB) Labour Force Survey trend (15–74), published 22 Dec 2026 at 08:00 CET: November unemployment 4.6%; October revised from 4.7% to 4.5%.',
+  url:'https://www.ssb.no/arbeid-og-lonn/sysselsetting/statistikk/arbeidskraftundersokelsen/artikler/arbeidsledigheten-pa-4-6-prosent',
+  status:'verified-primary',numericActualVerified:true,sourcePublishedAt:'2026-12-22',
+  releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T00:16:52Z',force:true},
 ];
 
 const OFFICIAL_UPCOMING=[
@@ -2291,17 +2301,6 @@ const OFFICIAL_UPCOMING=[
 
 
  
- // 22 DEC 2026 · NORWAY LABOUR FORCE SURVEY · SSB PRIMARY ACTUAL.
- {day:'2026-12-22',time:'08:00',dateOverride:'2026-12-22T08:00:00+01:00',ccy:'NOK',
-  match:/^(?:Norway )?(?:LFS )?Unemployment Rate(?: ·.*)?$|^Unemployment rate(?: · trend)?(?: ·.*)?$/i,
-  event:'Norway LFS Unemployment Rate · Nov 2026',
-  actual:'4.6%',previous:'4.5%',forecast:'—',importance:'HIGH',
-  label:'RELEASED · SSB PRIMARY · 4.6%',
-  source:'Statistics Norway (SSB) Labour Force Survey trend (15–74), published 22 Dec 2026 at 08:00 CET: November unemployment 4.6%; October revised from 4.7% to 4.5%.',
-  url:'https://www.ssb.no/arbeid-og-lonn/sysselsetting/statistikk/arbeidskraftundersokelsen/artikler/arbeidsledigheten-pa-4-6-prosent',
-  status:'verified-primary',numericActualVerified:true,sourcePublishedAt:'2026-12-22',
-  releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T00:16:52Z',force:true},
-
  // API WSB is published to subscribers; the official schedule confirms 22 Dec,
  // but the public page does not expose the current report. Keep it awaiting
  // subscriber confirmation rather than falsely calling it overdue or released.
