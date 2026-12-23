@@ -2070,11 +2070,11 @@ const VERIFIED=[
   match:/^(?:BoJ )?Monetary Policy Meeting Minutes(?: · 29–30 Oct 2026)?$/i,
   event:'BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026',
   actual:'Published',previous:'—',forecast:'—',importance:'HIGH',
-  label:'RELEASED · BOJ MINUTES · SECONDARY CONFIRMATION',
-  source:'Bank of Japan official release schedule lists the October 29–30 meeting minutes for 23 Dec 2026 at 08:50 JST. Reuters reported on 23 Dec that the minutes had been released and described broad support for further rate increases. Qualitative publication only; no numeric Actual is inferred.',
-  url:'https://www.reuters.com/markets/us/boj-board-agreed-keep-hiking-rates-october-minutes-show-2026-12-23/',
-  status:'verified-secondary',numericActualVerified:false,sourcePublishedAt:'2026-12-23T00:50:00+01:00',
-  releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T00:25:57Z',force:true},
+  label:'RELEASED · BOJ MINUTES · PRIMARY VERIFIED',
+  source:'Bank of Japan · Minutes of the Monetary Policy Meeting on October 29 and 30, 2026. The official English PDF was published on 23 Dec 2026 at 08:50 JST. Qualitative publication only; no numeric Actual is inferred.',
+  url:'https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf',
+  status:'verified-primary',numericActualVerified:false,sourcePublishedAt:'2026-12-23T08:50:00+09:00',
+  releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T01:44:00Z',force:true},
 ];
 
 const OFFICIAL_UPCOMING=[
