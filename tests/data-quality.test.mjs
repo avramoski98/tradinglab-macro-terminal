@@ -2962,7 +2962,7 @@ test('health readiness fails for past G10 releases awaiting confirmation and sta
 });
 
 test('USDA commodity calendar marks ERS data releases published when official file dates advance and recognizes NASS releases',()=>{
-  const fixedNow=Date.parse('2026-12-23T00:46:52+01:00');
+  const fixedNow=Date.parse('2026-12-23T21:36:16+01:00');
   class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
   const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
@@ -2979,9 +2979,9 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Cold Storage','USDA NASS','https://esmis.nal.usda.gov/publication/cold-storage/2026-12-23'],
   ['2026-12-23T21:00:00+01:00','Hogs and Pigs','USDA NASS','https://esmis.nal.usda.gov/publication/hogs-and-pigs/2026-12-23'],
   ['2026-12-23T21:00:00+01:00','Poultry Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23'],
-  ['2026-12-24T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/livestock-slaughter'],
-  ['2026-12-24T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/publication/peanut-prices'],
-  ['2026-12-24T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://esmis.nal.usda.gov/publication/slaughter-weekly'],
+  ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/livestock-slaughter'],
+  ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/publication/peanut-prices'],
+  ['2026-12-24T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=l&year=2026'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
@@ -3025,16 +3025,23 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(milk.lastUpdate,'2026-12-22','display the official update date, not the scheduled clock time');
  assert.equal(milk.sourceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf');
  assert.equal(milk.actual,'—','do not fabricate a numeric Actual for a multi-metric report');
- for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
-  const rescheduled=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&String(x.date||'').includes('T21:00:00')&&x.event===event);
-  assert.ok(rescheduled,event+' follows the current USDA Agency Reports date of Dec 24 at 3:00 PM ET');
-  assert.equal(rescheduled.releaseState,'scheduled');
-  assert.equal(rescheduled.actual,'—');
-  assert.equal(rescheduled.sourceUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
-  assert.equal(rescheduled.conflictingScheduleUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/'+(event==='Livestock Slaughter'?'6689':event==='Peanut Prices'?'6690':'6691'),'retain the conflicting official NASS detail page for review');
-  assert.match(rescheduled.note,/USDA multi-metric report/,'do not invent a numeric Actual for a multi-metric report');
-  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not retain the unverified Dec 23 mirror date');
+ for(const [event,slug,releaseId] of [['Livestock Slaughter','livestock-slaughter','6689'],['Peanut Prices','peanut-prices','6690']]){
+  const published=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event);
+  assert.ok(published,event+' should follow the actual ESMIS publication date');
+  assert.equal(published.releaseState,'released');
+  assert.equal(published.label,'PUBLISHED');
+  assert.equal(published.verificationStatus,'verified-primary');
+  assert.equal(published.sourceUrl,'https://esmis.nal.usda.gov/publication/'+slug);
+  assert.equal(published.conflictingScheduleUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/'+releaseId,'retain the master schedule date for reconciliation');
+  assert.equal(published.actual,'—','multi-metric report has no single Actual');
+  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event===event),false,event+' must not remain scheduled on the old master date');
  }
+ const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly');
+ assert.ok(weekly,'Slaughter Weekly remains on the official NASS 24 Dec schedule');
+ assert.equal(weekly.releaseState,'scheduled');
+ assert.equal(weekly.sourceUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=l&year=2026');
+ assert.equal(weekly.conflictingScheduleUrl,null);
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly'),false);
 });
 
 test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 standard Thursday release',()=>{
@@ -4076,7 +4083,7 @@ test('23 Dec NASS ESMIS publications are released only when official files exist
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
  const rows=context.usdaRows().filter(x=>String(x.date||'').startsWith('2026-12-23'));
- for(const event of ['Broiler Hatchery','Cold Storage','Hogs and Pigs','Poultry Slaughter']){
+ for(const event of ['Broiler Hatchery','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices']){
   const row=rows.find(x=>x.event===event);
   assert.ok(row,event+' exists');
   assert.equal(row.releaseState,'released');
