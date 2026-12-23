@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
 import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
-import {pastScheduledG10Events} from '../api/health.js';
+import {pastScheduledG10Events,awaitingConfirmationG10Events} from '../api/health.js';
 
 test('NZD and CAD official labour release dates remain in fallback and dedupe in LIVE',()=>{
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
@@ -3897,10 +3897,11 @@ test('23 Dec MHLW October final clears checking in live and fallback calendar wi
 
 
 test('23 Dec German import prices is primary verified and UBS survey remains awaiting confirmation',()=>{
+ const checkedAt='2026-12-23T11:05:00Z';
  const out=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-23T08:00:00+01:00',currency:'EUR',event:'German Import Prices m/m',actual:'—',releaseState:'overdue',importance:'MED'},
   {date:'2026-12-23T10:00:00+01:00',currency:'CHF',event:'UBS Economic Expectations',actual:'—',releaseState:'overdue',importance:'LOW'}
- ]},{includeFullSchedule:true});
+ ]},{includeFullSchedule:true,now:new Date(checkedAt)});
  const imp=out.events.filter(e=>e.currency==='EUR'&&/^German Import Prices m\\/m · Nov 2026$/.test(e.event));
  assert.equal(imp.length,1);
  assert.equal(imp[0].actual,'-0.3%');
@@ -3911,5 +3912,7 @@ test('23 Dec German import prices is primary verified and UBS survey remains awa
  assert.equal(ubs.length,1);
  assert.equal(ubs[0].releaseState,'awaiting-confirmation');
  assert.equal(ubs[0].verificationStatus,'provider-unverified');
+ assert.equal(awaitingConfirmationG10Events(out.events,checkedAt).filter(e=>e.currency==='CHF'&&/UBS Economic Expectations/.test(e.event)).length,1);
+ assert.equal(pastScheduledG10Events(out.events,checkedAt).filter(e=>e.currency==='CHF'&&/UBS Economic Expectations/.test(e.event)).length,0);
  assert.equal(out.events.filter(e=>e.currency==='EUR'&&/German Import Prices/.test(e.event)&&e.releaseState==='overdue').length,0);
 });
