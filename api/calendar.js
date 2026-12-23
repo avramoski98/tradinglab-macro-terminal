@@ -2097,7 +2097,7 @@ const VERIFIED=[
   label:'RELEASED · MHLW OFFICIAL FINAL · PRIMARY VERIFIED',
   source:'MHLW October 2026 Monthly Labour Survey final results: total cash earnings 310,293 yen, +3.5% y/y; real cash earnings index 82.5, +0.7% y/y using CPI excluding imputed rent. Final report supersedes the 8 Dec preliminary estimates (+3.6% nominal; +0.9% real). No consensus forecast is asserted.',
   url:'https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r08/2610r/dl/pdf2610r.pdf',
-  status:'verified-primary',numericActualVerified:false,sourcePublishedAt:'2026-12-22T23:30:00Z',
+  status:'verified-primary',numericActualVerified:false,sourcePublishedAt:'2026-12-23T08:30:00+09:00',
   releaseTimeVerified:true,timeLabel:'00:30',verifiedAt:'2026-12-23T06:45:02Z',force:true},
  // 23 DEC 2026 · BOJ BIS LBS/CBS · OFFICIAL PUBLICATION CONFIRMED.
  {day:'2026-12-23',time:'00:50',dateOverride:'2026-12-23T00:50:00+01:00',ccy:'JPY',
