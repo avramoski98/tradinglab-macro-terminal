@@ -3850,3 +3850,39 @@ test('23 Dec BoJ BIS LBS/CBS publication clears checking and appears in fallback
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes('"2026-12-23","00:50","JPY","BIS International Locational & Consolidated Banking Statistics · End-Sep 2026"'));
 });
+
+
+test('23 Dec MHLW October final wage report supersedes preliminary JPY labor observations',()=>{
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ const nominal=archive.currencies.JPY.filter(r=>r.event==='Average Cash Earnings y/y'&&r.reference==='2026-10');
+ const real=archive.currencies.JPY.filter(r=>r.event==='Real Wage Growth y/y'&&r.reference==='2026-10');
+ assert.equal(nominal.length,1);
+ assert.equal(real.length,1);
+ assert.equal(nominal[0].actual,3.5);
+ assert.equal(real[0].actual,0.7);
+ assert.equal(nominal[0].stage,'official-final');
+ assert.equal(real[0].stage,'official-final');
+ assert.equal(nominal[0].releaseDate,'2026-12-23');
+ assert.equal(real[0].releaseDate,'2026-12-23');
+ assert.equal(nominal[0].verificationStatus,'verified-primary');
+ assert.equal(real[0].verificationStatus,'verified-primary');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes("Japan Monthly Labour Survey · Oct 2026 Final"));
+ assert.ok(html.includes("verificationStatus:'verified-primary',sourceUrl:'https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r08/2610r/dl/pdf2610r.pdf'"));
+});
+
+test('23 Dec MHLW October final clears checking in live and fallback calendar with primary provenance',()=>{
+ const event={date:'2026-12-23T00:30:00+01:00',currency:'JPY',event:'Monthly Labour Survey, October 2026 final',actual:'—',releaseState:'checking',importance:'MED'};
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[event]},{now:new Date('2026-12-23T06:45:02Z')});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-23T06:45:02Z')});
+ for(const out of [live,fallback]){
+  const rows=out.events.filter(e=>e.currency==='JPY'&&/Japan Monthly Labour Survey · Oct 2026 Final/.test(e.event));
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].actual,'Nominal +3.5% y/y · Real +0.7% y/y');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+  assert.equal(rows[0].numericActualVerified,false);
+  assert.equal(rows[0].sourceUrl,'https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r08/2610r/dl/pdf2610r.pdf');
+  assert.equal(rows[0].releaseTimeVerified,true);
+ }
+});
