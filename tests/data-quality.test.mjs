@@ -3870,7 +3870,7 @@ test('23 Dec EIA WPSR crude inventory release is primary-verified and not left O
  const crude=rows.find(e=>e.event==='EIA · Crude Oil Inventories'&&e.date==='2026-12-23T16:30:00+01:00');
  assert.ok(crude,'official EIA WPSR release retained');
  assert.equal(crude.releaseState,'released');
- assert.equal(crude.actual,'+0.828M');
+ assert.equal(crude.actual,'+0.827M','use the official EIA WPSR change field rather than subtracting rounded stock levels');
  assert.equal(crude.previous,'-2.074M');
  assert.equal(crude.verificationStatus,'verified-primary');
  assert.equal(crude.sourceUrl,'https://ir.eia.gov/wpsr/psw00.csv');
