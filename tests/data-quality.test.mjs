@@ -2743,6 +2743,8 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-23|Livestock Slaughter'"),'ESMIS publication date moves Livestock Slaughter to Dec 23');
  assert.ok(source.includes("'2026-12-23|Peanut Prices'"),'ESMIS publication date moves Peanut Prices to Dec 23');
  assert.ok(source.includes("'2026-12-23|Slaughter Weekly'"),'NASS Reports by Date keeps Slaughter Weekly on Dec 23');
+ assert.ok(source.includes("'2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'"),'NASS release page confirms Slaughter Weekly is available through the report application');
+ assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-23'"),'Slaughter Weekly publication note is explicit and does not invent a numeric Actual');
  assert.ok(source.includes('const USDA_CONFLICTING_SCHEDULES={};'),'current NASS schedule no longer has a date conflict');
  assert.ok(!source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'do not elevate the third-party mirror over the current NASS calendar');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
@@ -2866,6 +2868,30 @@ test('G10 S&P PMI archive has six verified monthly observations with explicit pr
  assert.ok(health.includes('primaryCoverageComplete'));
  assert.ok(html.includes("['verified-primary','verified-secondary'].includes(x[3])"));
  assert.ok(html.includes('P/S'));
+});
+
+
+test('economic history UI counts primary and secondary verified PMI observations and displays the correct LAST UPDATE',()=>{
+ const source=fs.readFileSync('assets/economic-data.js','utf8');
+ const start=source.indexOf('function seriesQuality(');
+ const end=source.indexOf('\\nfunction render()',start);
+ assert.ok(start>=0&&end>start,'seriesQuality helper is present');
+ const fn=source.slice(start,end);
+ const fixedNow=Date.parse('2026-12-23T22:36:16Z');
+ const FixedDate=class extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}};
+ const quality=vm.runInNewContext('('+fn+')',{state:{series:'S&P Manufacturing PMI',currency:'AUD'},Date:FixedDate});
+ const points=Array.from({length:6},(_,i)=>{
+  const month=String(i+6).padStart(2,'0');
+  return {event:'S&P Manufacturing PMI',reference:'2026-'+month,referenceDate:'2026-'+month+'-01',releaseDate:'2026-'+String(i+7).padStart(2,'0')+'-01T08:00:00Z',sourceUpdatedAt:'2026-12-01T08:00:00Z',sourceUrl:'https://www.spglobal.com/marketintelligence/en/mi/research-analysis/',verificationStatus:'verified-secondary',actual:50+i};
+ });
+ const result=quality(points);
+ assert.equal(result.observations,6);
+ assert.equal(result.primaryObservations,0);
+ assert.equal(result.secondaryObservations,6);
+ assert.equal(result.spanMonths,5);
+ assert.equal(result.complete,true,'six source-verified monthly periods meet the UI coverage rule');
+ assert.equal(result.latest,'2026-12-01T08:00:00Z','LAST UPDATE includes the latest verified secondary source');
+ assert.match(result.freshness,/^FRESH/);
 });
 
 test('CBI December 2026 survey releases reconcile published actuals and future schedules',()=>{
