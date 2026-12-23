@@ -1217,6 +1217,20 @@ const VERIFIED=[
   status:'verified-secondary-publication',sourcePublishedAt:'2026-10-27',releaseTimeVerified:true,
   numericActualVerified:false,verifiedAt:'2026-10-27T20:46:32Z',force:true},
 
+ // 22 Dec 2026 API WSB: Investing.com reports the API crude-stock component
+ // at +2.484M for the 21:30 UTC release. This confirms publication only;
+ // the full multi-metric WSB remains subscription-only, so do not expose
+ // +2.484M as the actual for the whole bulletin.
+ {day:'2026-12-22',time:'22:30',dateOverride:'2026-12-22T22:30:00+01:00',ccy:'USD',
+  match:/^API Weekly Statistical Bulletin(?: ·.*)?$/i,
+  event:'API Weekly Statistical Bulletin · Dec 22 (crude highlight secondary)',
+  actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+  label:'RELEASED · crude stocks +2.484M (Investing.com secondary)',
+  source:'Investing.com 22 Dec 2026 21:30 UTC: API Weekly Crude Oil Stock Actual +2.484M vs previous -1.432M. API full WSB remains subscription-only; only publication is confirmed, not the full-report contents.',
+  url:'https://uk.investing.com/economic-calendar/api-weekly-crude-oil-stock-656',
+  status:'verified-secondary-publication',sourcePublishedAt:'2026-12-22T21:30:00Z',releaseTimeVerified:true,
+  numericActualVerified:false,verifiedAt:'2026-12-22T21:30:00Z',force:true},
+
  // S&P Dow Jones Indices primary release, 27 Oct 2026 09:00 EDT / 14:00 CET.
  // August 20-city NSA annual change +2.7% vs July +2.5%.
  // This is NOT the national Case-Shiller (+2.1%) or FHFA (+2.4%) index.
