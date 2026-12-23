@@ -2121,6 +2121,25 @@ const VERIFIED=[
  status:'verified-primary',numericActualVerified:true,
  releaseTimeVerified:false,timeLabel:'08:00 · provider time',
  verifiedAt:'2026-12-23T10:36:16Z',force:true},
+// 23 DEC 2026 · SWEDISH PRODUCER PRICE INDEX · STATISTICS SWEDEN PRIMARY RELEASE.
+{day:'2026-12-23',time:'08:00',dateOverride:'2026-12-23T08:00:00+01:00',ccy:'SEK',
+ match:/^(?:Swedish )?(?:PPI y\/y|PPI YoY|Producer Price Index y\/y)(?: ·.*)?$/i,
+ event:'Swedish PPI y/y · Nov 2026',
+ actual:'+13.5%',previous:'+11.8%',forecast:'—',importance:'MED',
+ label:'RELEASED · SCB PRIMARY · +13.5% Y/Y',
+ source:'Statistics Sweden (SCB) statistical news, published 23 Dec 2026 at 08:00 CET: Producer Price Index rose 13.5% y/y in November, from 11.8% in October.',
+ url:'https://www.scb.se/hitta-statistik/statistik-efter-amne/priser-och-ekonomiska-tendenser/priser/prisindex-i-producent-och-importled-ppi/pong/statistiknyhet/prisindex-i-producent--och-importled-november-2026/',
+ status:'verified-primary',numericActualVerified:true,sourcePublishedAt:'2026-12-23T08:00:00+01:00',
+ releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T11:36:00Z',force:true},
+{day:'2026-12-23',time:'08:00',dateOverride:'2026-12-23T08:00:00+01:00',ccy:'SEK',
+ match:/^(?:Swedish )?(?:PPI m\/m|PPI MoM|Producer Price Index m\/m)(?: ·.*)?$/i,
+ event:'Swedish PPI m/m · Nov 2026',
+ actual:'+2.7%',previous:'—',forecast:'—',importance:'MED',
+ label:'RELEASED · SCB PRIMARY · +2.7% M/M',
+ source:'Statistics Sweden (SCB) statistical news, published 23 Dec 2026 at 08:00 CET: Producer Price Index rose 2.7% m/m in November.',
+ url:'https://www.scb.se/hitta-statistik/statistik-efter-amne/priser-och-ekonomiska-tendenser/priser/prisindex-i-producent-och-importled-ppi/pong/statistiknyhet/prisindex-i-producent--och-importled-november-2026/',
+ status:'verified-primary',numericActualVerified:true,sourcePublishedAt:'2026-12-23T08:00:00+01:00',
+ releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T11:36:00Z',force:true},
 ];
 
 const OFFICIAL_UPCOMING=[
