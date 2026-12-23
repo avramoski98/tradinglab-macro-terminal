@@ -3908,7 +3908,7 @@ test('23 Dec German import prices is primary verified and UBS survey remains awa
  assert.equal(imp[0].previous,'+1.8%');
  assert.equal(imp[0].releaseState,'released');
  assert.equal(imp[0].verificationStatus,'verified-primary');
- const ubs=out.events.filter(e=>e.currency==='CHF'&&/UBS Economic Expectations/.test(e.event));
+ const ubs=out.events.filter(e=>e.currency==='CHF'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/UBS Economic Expectations/.test(e.event));
  assert.equal(ubs.length,1);
  assert.equal(ubs[0].releaseState,'awaiting-confirmation');
  assert.equal(ubs[0].verificationStatus,'provider-unverified');
