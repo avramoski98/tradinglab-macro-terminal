@@ -3763,7 +3763,7 @@ test('DOL holiday-adjusted weekly claims are scheduled for 23 Dec and included i
 
 
 
-test('23 Dec BEA, Census and DOL releases clear scheduled G10 rows while missing Canada releases are overdue',()=>{
+test('23 Dec BEA, Census, DOL and Statistics Canada releases clear scheduled G10 rows with primary provenance',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-23T13:41:30Z')});
  const find=(currency,prefix)=>out.events.filter(e=>e.currency===currency&&e.event.startsWith(prefix));
  for(const [prefix,actual] of [['GDP Third Estimate q/q · Q3 2026','4.3%'],['Core PCE Price Index m/m · Nov 2026','0.2%'],['PCE Price Index m/m · Nov 2026','0.1%'],['Durable Goods Orders m/m · Nov 2026','-1.6%'],['US Core Durable Goods Orders m/m · Nov 2026','-0.2%'],['Initial Jobless Claims · week ending 19 Dec 2026','181K']]){
@@ -3773,12 +3773,21 @@ test('23 Dec BEA, Census and DOL releases clear scheduled G10 rows while missing
   assert.equal(rows[0].releaseState,'released');
   assert.equal(rows[0].verificationStatus,'verified-primary');
  }
- for(const prefix of ['GDP by Industry m/m · Oct 2026','Canada Payroll Employment, Earnings and Hours · Oct 2026']){
+ for(const [prefix,actual,previous] of [
+  ['GDP by Industry m/m · Oct 2026','+0.2%','—'],
+  ['Canada Payroll Employment, Earnings and Hours · Oct 2026','+14.4K (+0.1%)','+22.0K (+0.1%)']
+ ]){
   const rows=find('CAD',prefix);
-  assert.equal(rows.length,1,prefix+' must remain a single scheduled event');
-  assert.equal(rows[0].releaseState,'overdue');
-  assert.equal(rows[0].actual,'—');
+  assert.equal(rows.length,1,prefix+' must be a single canonical release');
+  assert.equal(rows[0].actual,actual);
+  assert.equal(rows[0].previous,previous);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
  }
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('GDP by Industry m/m · Oct 2026'));
+ assert.ok(html.includes('Payroll Employment, Earnings and Hours · Oct 2026'));
+ assert.ok(html.includes('RELEASED · STATISTICS CANADA PRIMARY'));
 });
 
 test('22 Dec Canada manufacturing and Census trade releases are verified in fallback',()=>{
