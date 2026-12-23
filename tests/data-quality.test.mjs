@@ -3831,3 +3831,22 @@ test('static Weekly Focus and Calendar fallback mark BoJ minutes released with o
  assert.ok(html.includes("verificationStatus:'verified-primary',sourceUrl:'https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf'"));
  assert.ok(html.includes('RELEASED · BOJ OFFICIAL PDF · PRIMARY VERIFIED'));
 });
+
+
+test('23 Dec BoJ BIS LBS/CBS publication clears checking and appears in fallback with primary provenance',()=>{
+ const event={date:'2026-12-23T00:50:00+01:00',currency:'JPY',event:'Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan at End-September 2026',actual:'—',releaseState:'checking',importance:'LOW'};
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[event]},{now:new Date('2026-12-23T06:36:19Z')});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-23T06:36:19Z')});
+ for(const out of [live,fallback]){
+  const rows=out.events.filter(e=>e.currency==='JPY'&&/BIS International Locational & Consolidated Banking Statistics · End-Sep 2026/.test(e.event));
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].actual,'Published');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+  assert.equal(rows[0].numericActualVerified,false);
+  assert.equal(rows[0].sourceUrl,'https://www.boj.or.jp/en/statistics/bis/ibs/ehqibs.htm');
+  assert.equal(rows[0].releaseTimeVerified,true);
+ }
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('"2026-12-23","00:50","JPY","BIS International Locational & Consolidated Banking Statistics · End-Sep 2026"'));
+});
