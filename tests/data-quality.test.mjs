@@ -2740,7 +2740,7 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-22|Vegetables and Pulses Data'"),'official ERS page and CSVs confirm the 22 Dec update');
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Fruit and Tree Nuts Data','Vegetables and Pulses Data','Food Price Outlook','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
- assert.ok(source.includes("const USDA_CONFLICTING_SCHEDULES={\\n '2026-12-24|Livestock Slaughter':"),'surface the specific NASS ASB alternate schedule notice');
+ assert.ok(source.includes("const USDA_CONFLICTING_SCHEDULES={\n '2026-12-24|Livestock Slaughter':"),'surface the specific NASS ASB alternate schedule notice');
  assert.ok(source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'retain the NASS ASB notice as conflicting schedule evidence');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
