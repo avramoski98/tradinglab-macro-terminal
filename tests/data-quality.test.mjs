@@ -2817,7 +2817,7 @@ test('Initial Jobless Claims schedule follows the DOL Christmas-week exception a
  const christmas=calendar.slice(Math.max(0,christmasIndex-350),christmasIndex+450);
  assert.ok(christmasIndex>=0,'Christmas-week claims override exists');
  assert.match(christmas,/dateOverride:'2026-12-23T14:30:00\+01:00'/);
- assert.match(christmas,/U\.S\. Department of Labor official weekly claims release schedule/);
+ assert.match(christmas,/U\.S\. Department of Labor Unemployment Insurance Weekly Claims/);
  assert.ok(christmas.includes("url:'https://www.dol.gov/ui/data.pdf'"));
  assert.doesNotMatch(christmas,/date:'2026-12-24T14:30:00\+01:00'/);
  const yearEnd=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 26 Dec 2026"));
@@ -3044,7 +3044,7 @@ test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 st
  const jan7=rows.find(e=>e.event==='EIA · Natural Gas Storage'&&e.date==='2027-01-07T16:30:00+01:00');
  assert.ok(dec23,'EIA moves the Christmas-week WNGSR to 23 Dec at noon ET');
  assert.equal(dec23.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
- assert.equal(dec23.releaseState,'scheduled');
+ assert.equal(dec23.releaseState,'overdue','the schedule-only row is overdue after the 18:00 CET release time until the verified overlay is reconciled');
  assert.equal(dec24,undefined,'main WNGSR is moved off 24 Dec');
  assert.ok(dec31,'Dec 31 remains the standard Thursday 10:30 ET main WNGSR release');
  assert.equal(dec31.sourceUrl,'https://ir.eia.gov/ngs/schedule.html');
