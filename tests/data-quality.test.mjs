@@ -2740,8 +2740,8 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-22|Vegetables and Pulses Data'"),'official ERS page and CSVs confirm the 22 Dec update');
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Fruit and Tree Nuts Data','Vegetables and Pulses Data','Food Price Outlook','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
- assert.ok(source.includes('USDA_CONFLICTING_SCHEDULES'),'keep conflicting ESMIS schedule links visible');
- assert.ok(source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'retain the disputed PublicNow notice as conflicting evidence');
+ assert.ok(source.includes('const USDA_CONFLICTING_SCHEDULES={}'),'no unresolved third-party schedule conflict remains');
+ assert.ok(!source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'do not retain the superseded PublicNow mirror as a conflict');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
@@ -2815,13 +2815,13 @@ test('Initial Jobless Claims schedule follows the DOL Christmas-week exception a
  const source="https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01";
  const christmas=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 19 Dec 2026"));
  assert.ok(christmas,'Christmas-week claims override exists');
- assert.match(christmas,/date:'2026-12-23T14:30:00\+01:00'/);
+ assert.match(christmas,/dateOverride:'2026-12-23T14:30:00\+01:00'/);
  assert.match(christmas,/U\.S\. Department of Labor official weekly claims release schedule/);
  assert.ok(christmas.includes("url:'https://www.dol.gov/ui/data.pdf'"));
  assert.doesNotMatch(christmas,/date:'2026-12-24T14:30:00\+01:00'/);
  const yearEnd=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 26 Dec 2026"));
  assert.ok(yearEnd,'year-end claims override exists');
- assert.match(yearEnd,/date:'2026-12-31T14:30:00\+01:00'/);
+ assert.match(yearEnd,/dateOverride:'2026-12-31T14:30:00\+01:00'/);
  assert.ok(yearEnd.includes("url:'"+source+"'"));
  assert.ok(calendar.includes("2027-01-07T14:30:00+01:00"));
 });
@@ -3020,8 +3020,8 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(rescheduled.releaseState,'scheduled');
   assert.equal(rescheduled.actual,'—');
   assert.equal(rescheduled.sourceUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
-  assert.equal(rescheduled.conflictingScheduleUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
-  assert.match(rescheduled.note,/USDA Agency Reports and NASS Reports by Release Day list this report on 24 Dec.*PublicNow-distributed notice claims 23 Dec/i,event+' must document the official source conflict');
+  assert.equal(rescheduled.conflictingScheduleUrl,null);
+  assert.match(rescheduled.note,/official schedules agree; no unresolved date conflict remains/i,event+' must reflect the current official schedule');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not retain the unverified Dec 23 mirror date');
  }
 });
@@ -3765,7 +3765,7 @@ test('DOL holiday-adjusted weekly claims are scheduled for 23 Dec and included i
 
 test('23 Dec BEA, Census, DOL and Statistics Canada releases clear scheduled G10 rows with primary provenance',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-23T13:41:30Z')});
- const find=(currency,prefix)=>out.events.filter(e=>e.currency===currency&&e.event.startsWith(prefix));
+ const find=(currency,event)=>out.events.filter(e=>e.currency===currency&&e.event===event);
  for(const [prefix,actual] of [['GDP Third Estimate q/q · Q3 2026','4.3%'],['Core PCE Price Index m/m · Nov 2026','0.2%'],['PCE Price Index m/m · Nov 2026','0.1%'],['Durable Goods Orders m/m · Nov 2026','-1.6%'],['US Core Durable Goods Orders m/m · Nov 2026','-0.2%'],['Initial Jobless Claims · week ending 19 Dec 2026','181K']]){
   const rows=find('USD',prefix);
   assert.equal(rows.length,1,prefix+' must be a single canonical release');
