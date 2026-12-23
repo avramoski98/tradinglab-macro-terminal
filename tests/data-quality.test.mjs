@@ -3538,7 +3538,8 @@ test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Sur
  assert.equal(out.events.filter(e=>e.currency==='USD'&&/Consumer Confidence · Dec 2026/.test(e.event)).length,1);
  assert.equal(out.events.filter(e=>e.currency==='USD'&&String(e.date||'').slice(0,10)==='2026-12-22'&&/Richmond Fed Manufacturing/.test(e.event)).length,1);
  assert.equal(boj.releaseState,'released');
-  assert.equal(boj.verificationStatus,'verified-secondary');
+  assert.equal(boj.verificationStatus,'verified-primary');
+  assert.equal(boj.sourceUrl,'https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf');
 });
 
 test('22 Dec ADP NER Pulse and Canada NHPI primary actuals clear overdue rows and populate fallback',()=>{
@@ -3756,4 +3757,12 @@ test('ECB effective deposit rate and probability bands roll forward on 23 Dec 20
  const bands=ctx.policyRateBands(ecb,after);
  assert.deepEqual({current:bands.current,hold:bands.holdRate,hike:bands.hikeRate,cut:bands.cutRate},
   {current:'2.75%',hold:'2.75%',hike:'3.00%',cut:'2.50%'});
+});
+
+
+test('static Weekly Focus and Calendar fallback mark BoJ minutes released with official primary PDF provenance',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('"2026-12-23","00:50","JPY","BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026","—","—","Published","HIGH"'));
+ assert.ok(html.includes("verificationStatus:'verified-primary',sourceUrl:'https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf'"));
+ assert.ok(html.includes('RELEASED · BOJ OFFICIAL PDF · PRIMARY VERIFIED'));
 });
