@@ -4036,3 +4036,19 @@ test('23 Dec BoC Summary of Deliberations is released in live and fallback after
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes('PUBLISHED · BANK OF CANADA PRIMARY · SUMMARY AVAILABLE'));
 });
+
+ 
+test('static calendar resolves 23 Dec New Home Sales and includes next FOMC minutes and claims',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('"New Home Sales · Nov 2026 (Census/HUD, SAAR)","632K","—","562K","HIGH"'));
+ assert.ok(html.includes('RELEASED · CENSUS/HUD PRIMARY · 562K'));
+ assert.ok(html.includes('"2026-12-30","21:00","USD","FOMC Minutes · 8–9 Dec 2026"'));
+ assert.ok(html.includes('"2026-12-31","14:30","USD","Initial Jobless Claims · week ending 26 Dec 2026"'));
+ assert.ok(html.includes('FOMC (?:Press|Chair Press|Rate Decision|Minutes)'));
+ assert.ok(html.includes("declaredState=x[10]||'scheduled'"));
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-23T19:36:16Z')});
+ const fomc=out.events.find(e=>e.currency==='USD'&&e.event==='FOMC Minutes · 8–9 Dec 2026');
+ assert.ok(fomc);
+ assert.equal(fomc.releaseState,'scheduled');
+ assert.equal(fomc.releaseTimeVerified,true);
+});
