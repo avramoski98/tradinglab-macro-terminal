@@ -18,16 +18,16 @@ function seriesQuality(points){
  const secondary=verified.filter(e=>e.verificationStatus==='verified-secondary');
  const period=e=>e.reference||String(e.referenceDate||'').slice(0,7);
  const distinct=rows=>[...new Set(rows.map(period).filter(Boolean))];
- const periods=distinct(verified).sort((a,b)=>periodIndex(a)-periodIndex(b));
- const primaryObservations=distinct(primary).length;
- const secondaryObservations=distinct(secondary).length;
- const observations=periods.length;
  const periodIndex=p=>{
   const q=String(p||'').match(/^(\\d{4})-Q([1-4])$/);
   if(q)return Number(q[1])*12+Number(q[2])*3;
   const m=String(p||'').match(/^(\\d{4})-(\\d{2})/);
   return m?Number(m[1])*12+Number(m[2]):NaN;
  };
+ const periods=distinct(verified).sort((a,b)=>periodIndex(a)-periodIndex(b));
+ const primaryObservations=distinct(primary).length;
+ const secondaryObservations=distinct(secondary).length;
+ const observations=periods.length;
  const spanMonths=periods.length>1&&frequency!=='weekly'?periodIndex(periods.at(-1))-periodIndex(periods[0]):0;
  const currentMonth=new Date().getUTCFullYear()*12+new Date().getUTCMonth()+1;
  const recent=frequency==='weekly'||(Number.isFinite(periodIndex(periods.at(-1)))&&currentMonth-periodIndex(periods.at(-1))<=(frequency==='quarterly'?6:3));
