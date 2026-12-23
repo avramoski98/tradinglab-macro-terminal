@@ -3933,4 +3933,5 @@ test('23 Dec Swedish PPI is primary verified and included in static Weekly Focus
  assert.ok(html.includes('const STATIC_RELEASES=[["2026-12-23","EUR","German Import Prices m/m · Nov 2026"'),'first static release must be a flat row');
  assert.ok(html.includes('["2026-12-23","SEK","Swedish PPI · Nov 2026"'),'Swedish PPI must be present in static releases');
  assert.ok(html.includes("event:'Swedish PPI · Nov 2026'"),'Swedish PPI must be present in Weekly Focus verified catalysts');
+ assert.ok(html.includes("event:'German Import Prices m/m · Nov 2026'"),'German Import Prices must be present in Weekly Focus verified catalysts');
 });
