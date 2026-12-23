@@ -4052,3 +4052,12 @@ test('static calendar resolves 23 Dec New Home Sales and includes next FOMC minu
  assert.equal(fomc.releaseState,'scheduled');
  assert.equal(fomc.releaseTimeVerified,true);
 });
+
+ 
+test('awaiting-confirmation calendar labels distinguish speeches from surveys',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes("isSpeech=/speaks?|speech|press conference|testimony|hearing/i.test(x[3])"));
+ assert.ok(html.includes("PUBLICATION UNCONFIRMED"));
+ assert.ok(html.includes("SPEECH · CONFIRMATION PENDING"));
+ assert.ok(html.includes("SPEECH · UNCONFIRMED"));
+});
