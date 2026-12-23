@@ -2740,13 +2740,15 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-22|Vegetables and Pulses Data'"),'official ERS page and CSVs confirm the 22 Dec update');
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Fruit and Tree Nuts Data','Vegetables and Pulses Data','Food Price Outlook','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
+ assert.ok(source.includes('USDA_CONFLICTING_SCHEDULES'),'keep conflicting ESMIS schedule links visible');
+ assert.ok(source.includes('www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure'),'link the NASS ASB reschedule notice mirror');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-23','17:00','Food Price Outlook'"),'USDA Agency Reports confirms 11:00 AM ET (17:00 CET)');
- assert.ok(source.includes("['2026-12-24','21:00','Livestock Slaughter'"),'current USDA Agency Reports and ESMIS schedule Livestock Slaughter for Dec 24 at 3:00 PM ET');
- assert.ok(source.includes("['2026-12-24','21:00','Peanut Prices'"),'current USDA Agency Reports and ESMIS schedule Peanut Prices for Dec 24 at 3:00 PM ET');
- assert.ok(source.includes("['2026-12-24','21:00','Slaughter Weekly'"),'current USDA Agency Reports schedules Slaughter Weekly for Dec 24 at 3:00 PM ET');
+ assert.ok(source.includes("['2026-12-23','21:00','Livestock Slaughter'"),'NASS ASB notice reschedules Livestock Slaughter to Dec 23 at 3:00 PM ET');
+ assert.ok(source.includes("['2026-12-23','21:00','Peanut Prices'"),'NASS ASB notice reschedules Peanut Prices to Dec 23 at 3:00 PM ET');
+ assert.ok(source.includes("['2026-12-23','21:00','Slaughter Weekly'"),'NASS ASB notice reschedules Slaughter Weekly to Dec 23 at 3:00 PM ET');
 });
 test('normalized calendar events preserve verification provenance and render unverified midnight as TBA',()=>{
  const html=fs.readFileSync('index.html','utf8');
