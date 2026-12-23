@@ -146,9 +146,9 @@ const OFFICIAL_REPORTS={
  '2026-12-21|Chickens and Eggs':'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt',
  // 22 DEC 2026 · COTTON GINNINGS · OFFICIAL NASS PDF/TXT RELEASE VERIFIED IN ESMIS.
  '2026-12-22|Cotton Ginnings':'https://esmis.nal.usda.gov/sites/default/release-files/796201/ctgn5126.txt',
-  // ERS schedule entries are not publication evidence. As of 23 Dec 2026, both
-  // official data pages still show Last Updated 11/17/2026 and Next Update 12/22/2026.
-  // Keep these scheduled entries unverified/overdue until the actual files change.
+ // Both official ERS data pages and their downloadable files now show Updated/Last Updated 12/22/2026; next update 1/20/2027.
+ '2026-12-22|Fruit and Tree Nuts Data':'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity',
+ '2026-12-22|Vegetables and Pulses Data':'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity',
  // NASS ESMIS Latest Release links to the official 22 Dec 2026 PDF.
  '2026-12-22|Milk Production':'https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf',
  '2026-09-11|WASDE':'https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report',
@@ -284,7 +284,7 @@ function usdaRows(){
    lastUpdate:published?date:null,previous:'—',forecast:format,actual:'—',
    label:published?'PUBLISHED':past?'UNVERIFIED':'PENDING',
    releaseState:published?'released':past?'overdue':'scheduled',releaseTimeVerified:true,impact:'Report-driven',
-    note:source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible as of 23 Dec 2026; keep OVERDUE and do not infer an Actual.':!published&&date==='2026-12-23'&&['Livestock Slaughter','Peanut Prices','Slaughter Weekly'].includes(event)?'NASS release-specific pages and the Dec 2026 NASS calendar confirm Dec 23 at 3:00 PM ET. The broader USDA Agency Reports summary still lists Dec 24; the report-specific NASS schedule controls.':published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
+    note:source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):!published&&date==='2026-12-23'&&['Livestock Slaughter','Peanut Prices','Slaughter Weekly'].includes(event)?'NASS release-specific pages and the Dec 2026 NASS calendar confirm Dec 23 at 3:00 PM ET. The broader USDA Agency Reports summary still lists Dec 24; the report-specific NASS schedule controls.':published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
 async function ff(url){try{const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'TradingLabMacroTerminal/5.1'},cache:'no-store'});if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}
