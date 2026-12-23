@@ -1,10 +1,10 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-23T13:41:30Z';
+const VERIFIED_AT='2026-12-23T14:36:16Z';
 const VERIFIED=[
 {
  day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'CAD',
- match:/^GDP by Industry m\/m(?: · Oct 2026)?$/i,event:'GDP by Industry m/m · Oct 2026',actual:'+0.2%',previous:'—',forecast:'—',importance:'HIGH',
+ match:/^(?:GDP by Industry m\/m|GDP m\/m)(?: ·.*)?$/i,event:'GDP by Industry m/m · Oct 2026',actual:'+0.2%',previous:'—',forecast:'—',importance:'HIGH',
  label:'RELEASED · STATISTICS CANADA PRIMARY · GDP +0.2% M/M',
  source:'Statistics Canada The Daily, Gross domestic product by industry, October 2026, released 23 Dec 2026 at 08:30 ET: real GDP by industry increased 0.2% m/m. Goods-producing industries rose 1.2%; services-producing industries declined 0.2%.',
  url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261223/dq261223a-eng.htm',status:'verified-primary',numericActualVerified:true,
@@ -12,7 +12,7 @@ const VERIFIED=[
 },
 {
  day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'CAD',
- match:/^Canada Payroll Employment, Earnings and Hours(?: · Oct 2026)?$/i,event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',actual:'+14.4K (+0.1%)',previous:'+22.0K (+0.1%)',forecast:'—',importance:'MED',
+ match:/^(?:Canada )?Payroll Employment(?:, Earnings and Hours)?(?: ·.*)?$|^Employment Change(?: ·.*)?$/i,event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',actual:'+14.4K (+0.1%)',previous:'+22.0K (+0.1%)',forecast:'—',importance:'MED',
  label:'RELEASED · STATISTICS CANADA PRIMARY · PAYROLL +14.4K',
  source:'Statistics Canada The Daily, Payroll employment, earnings and hours, and job vacancies, October 2026, released 23 Dec 2026 at 08:30 ET: payroll employment increased 14,400 (+0.1%) after +22,000 (+0.1%) in September; average weekly earnings rose 3.8% y/y to $1,359.63; job vacancies were 515,300.',
  url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261223/dq261223b-eng.htm',status:'verified-primary',numericActualVerified:true,
@@ -2417,7 +2417,7 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-23T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · week ending 19 Dec 2026',match:/^(?:Unemployment Claims|Initial Jobless Claims)(?: ·.*)?$/i,matchDays:['2026-12-23','2026-12-24'],importance:'MED',source:'U.S. Department of Labor official weekly claims release schedule: holiday-adjusted publication Wednesday 23 Dec 2026 at 08:30 EST for the week ending 19 Dec 2026; the usual Thursday release is moved one day earlier.',url:'https://oui.doleta.gov/unemploy/archive.asp',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-31T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · week ending 26 Dec 2026',match:/^Unemployment Claims$/i,matchDays:['2026-12-31'],importance:'MED',source:'FRED release calendar lists the next Unemployment Insurance Weekly Claims Report on Thu 31 Dec 2026 at 7:30 a.m. CT (08:30 ET / 14:30 CET), following the Thu 24 Dec report.',url:'https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2027-01-07T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · week ending 02 Jan 2027',match:/^Unemployment Claims$/i,matchDays:['2027-01-07'],importance:'MED',source:'U.S. Department of Labor official schedule: standard Thursday UI Weekly Claims release at 08:30 EST.',url:'https://oui.doleta.gov/unemploy/archive.asp',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',match:/^(?:Payroll Employment.*|Employment Change)$/i,importance:'MED',source:'Statistics Canada · Release schedule, 23 Dec 2026 08:30 ET',url:'https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',match:/^(?:Canada )?Payroll Employment(?:, Earnings and Hours)?(?: ·.*)?$|^Employment Change(?: ·.*)?$/i,importance:'MED',source:'Statistics Canada · Release schedule, 23 Dec 2026 08:30 ET',url:'https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T00:50:00+01:00',ccy:'JPY',event:'Services Producer Price Index y/y · Nov 2026',match:/^SPPI y\/y$/i,importance:'MED',source:'Bank of Japan · Release Schedule, 24 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T06:00:00+01:00',ccy:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',match:/^Leading Indicators$/i,importance:'LOW',source:'Cabinet Office ESRI · Release Schedule, 24 Dec 2026 14:00 JST',url:'https://www.esri.cao.go.jp/en/stat/stat-schedule-e.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Japan Unemployment Rate · Nov 2026',match:/^Unemployment Rate$/i,importance:'MED',source:'Statistics Bureau release schedule lists the November 2026 basic tabulation for 25 Dec; e-Stat release calendar confirms 08:30 JST.',url:'https://www.stat.go.jp/english/data/roudou/1543.html',timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:30 JST',scheduleVerificationStatus:'official-schedule'},
@@ -2474,6 +2474,13 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
  const rows=payload.events.map(e=>({...e}));
  const activeDates=new Set(rows.map(e=>String(e.date||'').slice(0,10)));
  for(const o of VERIFIED){
+  const sourcePublishedAt=Date.parse(o.sourcePublishedAt||'');
+  const scheduledAt=Date.parse(o.dateOverride||'');
+  const releaseGate=Number.isFinite(sourcePublishedAt)
+   ? Math.max(sourcePublishedAt,o.releaseTimeVerified===true&&Number.isFinite(scheduledAt)?scheduledAt:sourcePublishedAt)
+   : Number.isFinite(scheduledAt)?scheduledAt:Date.parse(o.verifiedAt||'');
+  // A verified result must not appear as RELEASED before its source publication time.
+  if(Number.isFinite(releaseGate)&&releaseGate>scheduleNow.getTime())continue;
   const matchDays=o.matchDays||[o.day];
   const matchingIndices=rows.map((e,index)=>({e,index})).filter(({e})=>e.currency===o.ccy&&matchDays.includes(String(e.date||'').slice(0,10))&&o.match.test(String(e.event||''))).map(x=>x.index);
   const i=matchingIndices.find(index=>rows[index].releaseState==='released'&&['verified-primary','verified-secondary','verified-secondary-publication'].includes(rows[index].verificationStatus))??matchingIndices[0]??-1;
