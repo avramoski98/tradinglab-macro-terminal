@@ -2,6 +2,23 @@
 // Source-confirmed releases, added without inventing market consensus.
 const VERIFIED_AT='2026-12-23T13:41:30Z';
 const VERIFIED=[
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'CAD',
+ match:/^GDP by Industry m\/m(?: · Oct 2026)?$/i,event:'GDP by Industry m/m · Oct 2026',actual:'+0.2%',previous:'—',forecast:'—',importance:'HIGH',
+ label:'RELEASED · STATISTICS CANADA PRIMARY · GDP +0.2% M/M',
+ source:'Statistics Canada The Daily, Gross domestic product by industry, October 2026, released 23 Dec 2026 at 08:30 ET: real GDP by industry increased 0.2% m/m. Goods-producing industries rose 1.2%; services-producing industries declined 0.2%.',
+ url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261223/dq261223a-eng.htm',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T14:36:16Z',force:true
+},
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'CAD',
+ match:/^Canada Payroll Employment, Earnings and Hours(?: · Oct 2026)?$/i,event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',actual:'+14.4K (+0.1%)',previous:'+22.0K (+0.1%)',forecast:'—',importance:'MED',
+ label:'RELEASED · STATISTICS CANADA PRIMARY · PAYROLL +14.4K',
+ source:'Statistics Canada The Daily, Payroll employment, earnings and hours, and job vacancies, October 2026, released 23 Dec 2026 at 08:30 ET: payroll employment increased 14,400 (+0.1%) after +22,000 (+0.1%) in September; average weekly earnings rose 3.8% y/y to $1,359.63; job vacancies were 515,300.',
+ url:'https://www150.statcan.gc.ca/n1/daily-quotidien/261223/dq261223b-eng.htm',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T14:36:16Z',force:true
+},
+
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
  match:/^(?:CB Consumer Confidence|Conference Board Consumer Confidence|US Consumer Confidence)(?: ·.*)?$/i,
