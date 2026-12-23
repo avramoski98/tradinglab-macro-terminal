@@ -2966,9 +2966,9 @@ test('USDA commodity calendar marks ERS data releases published when official fi
    ['2026-12-22T20:00:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-22T21:00:00','Milk Production','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
-  ['2026-12-24T21:00:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/livestock-slaughter'],
-  ['2026-12-24T21:00:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/publication/peanut-prices'],
-  ['2026-12-24T21:00:00','Slaughter Weekly','USDA NASS','https://esmis.nal.usda.gov/publication/slaughter-weekly'],
+  ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure/article_f9d9b17c-65d8-5e46-b604-12a9eaad9f74.html'],
+  ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure/article_f9d9b17c-65d8-5e46-b604-12a9eaad9f74.html'],
+  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure/article_f9d9b17c-65d8-5e46-b604-12a9eaad9f74.html'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS',nassUrl],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS',nassUrl],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS',nassUrl],
@@ -3013,13 +3013,14 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  assert.equal(milk.sourceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf');
  assert.equal(milk.actual,'—','do not fabricate a numeric Actual for a multi-metric report');
  for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
-  const rescheduled=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&String(x.date||'').includes('T21:00:00')&&x.event===event);
-  assert.ok(rescheduled,event+' is scheduled on Dec 24 at 3:00 PM ET per current USDA Agency Reports/ESMIS pages');
+  const rescheduled=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event);
+  assert.ok(rescheduled,event+' is rescheduled to Dec 23 at 3:00 PM ET by the NASS ASB notice');
   assert.equal(rescheduled.releaseState,'scheduled');
   assert.equal(rescheduled.actual,'—');
-  assert.equal(rescheduled.sourceUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
-  assert.match(rescheduled.note,/Agency Reports.*ESMIS.*24 Dec.*ASB Notice.*23 Dec.*Reports by Title or Release Day.*23 Dec/i,event+' must document the official source conflict');
-  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not duplicate the NASS release-day date');
+  assert.equal(rescheduled.sourceUrl,'https://www.mdjonline.com/extra/lifestyle/usda-nass-reschedules-reports-due-to-december-24-government-closure/article_f9d9b17c-65d8-5e46-b604-12a9eaad9f74.html');
+  assert.equal(rescheduled.conflictingScheduleUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
+  assert.match(rescheduled.note,/NASS Agricultural Statistics Board notice.*23 Dec.*21:00 CET.*Agency Reports and ESMIS pages still list 24 Dec/i,event+' must document the official source conflict');
+  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not retain the superseded Dec 24 date');
  }
 });
 
