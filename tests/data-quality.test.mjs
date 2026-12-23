@@ -3864,6 +3864,8 @@ test('23 Dec MHLW October final wage report supersedes preliminary JPY labor obs
  assert.equal(real[0].stage,'official-final');
  assert.equal(nominal[0].releaseDate,'2026-12-23');
  assert.equal(real[0].releaseDate,'2026-12-23');
+ assert.equal(nominal[0].sourceUpdatedAt,'2026-12-23T08:30:00+09:00');
+ assert.equal(real[0].sourceUpdatedAt,'2026-12-23T08:30:00+09:00');
  assert.equal(nominal[0].verificationStatus,'verified-primary');
  assert.equal(real[0].verificationStatus,'verified-primary');
  const html=fs.readFileSync('index.html','utf8');
