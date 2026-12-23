@@ -2110,7 +2110,6 @@ const VERIFIED=[
   url:'https://www.boj.or.jp/en/statistics/bis/ibs/ehqibs.htm',
   status:'verified-primary',numericActualVerified:false,sourcePublishedAt:'2026-12-22T23:50:00Z',
   releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T06:36:19Z',force:true},
-];
 
 // 23 DEC 2026 · GERMAN IMPORT PRICES · DESTATIS PRIMARY RELEASE.
 {day:'2026-12-23',time:'08:00',dateOverride:'2026-12-23T08:00:00+01:00',ccy:'EUR',
@@ -2123,6 +2122,7 @@ const VERIFIED=[
  status:'verified-primary',numericActualVerified:true,
  releaseTimeVerified:false,timeLabel:'08:00 · provider time',
  verifiedAt:'2026-12-23T10:36:16Z',force:true},
+];
 
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
