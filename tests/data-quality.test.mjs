@@ -1067,6 +1067,19 @@ test('22 Dec Norway LFS unemployment is released with SSB primary provenance in 
 });
 
 
+test('23 Dec BoJ October minutes are released qualitatively, not left overdue',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'live',events:[]},{now:new Date('2026-12-23T00:25:57Z')});
+ const row=out.events.find(e=>e.currency==='JPY'&&e.event==='BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026');
+ assert.ok(row,'BoJ minutes release should be force-added when the provider omits it');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.actual,'Published');
+ assert.equal(row.verificationStatus,'verified-secondary');
+ assert.equal(row.numericActualVerified,false);
+ assert.equal(row.sourceUrl,'https://www.reuters.com/markets/us/boj-board-agreed-keep-hiking-rates-october-minutes-show-2026-12-23/');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026'));
+});
+
 test('every official upcoming calendar overlay row has a valid date',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  const start=calendar.indexOf('const OFFICIAL_UPCOMING=[');
