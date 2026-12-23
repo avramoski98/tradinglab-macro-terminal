@@ -1399,7 +1399,7 @@ test('ABS official releases and BEA GDP/PCE primary/secondary provenance survive
   if(currency==='AUD'&&prefix==='CPI y/y · Sep'){
    assert.equal(rows[0].verificationStatus,'verified-primary');
    assert.equal(rows[0].releaseState,'released');
-   assert.equal(rows[0].actual,'4.3%');
+   assert.equal(rows[0].actual,'+4.3%');
    assert.equal(rows[0].previous,'4.0%');
    assert.ok(rows[0].sourceUrl.includes('abs.gov.au'));
   }else if(currency==='AUD'&&prefix.startsWith('International Trade Price Indexes')){
@@ -2124,7 +2124,7 @@ test('29 Oct BEA GDP primary, GDP price index publication-only and EIA +80 Bcf c
   const deflator=today.find(e=>e.event.startsWith('Advance GDP Price Index'));
   const gas=today.find(e=>e.event.startsWith('Natural Gas Storage'));
   assert.ok(gdp&&deflator&&gas);
-  assert.equal(gdp.actual,'3.4%');
+  assert.equal(gdp.actual,'+3.4% SAAR');
   assert.equal(gdp.verificationStatus,'verified-primary');
   assert.equal(deflator.actual,'Published');
   assert.equal(deflator.numericActualVerified,false);
@@ -2162,16 +2162,16 @@ test('29 Oct BEA Q3 advance GDP is in G10 archive and USD growth chart with rele
  const rows=d.currencies.USD.filter(x=>x.event==='Real GDP q/q annualized');
  const q3=rows.find(x=>x.reference==='2026-09');
  assert.ok(q3,'Q3 GDP must appear after official BEA release');
- assert.equal(q3.actual,3.4);
+ assert.equal(q3.actual,4.3);
  assert.equal(q3.verificationStatus,'verified-primary');
- assert.equal(q3.stage,'advance');
+ assert.equal(q3.stage,'third estimate');
  assert.equal(q3.releaseDate,'2026-10-29T12:30:00Z');
  assert.match(q3.sourceUrl,/bea\.gov.*gdp-advance-estimate-3rd-quarter-2026/);
  assert.ok(rows.some(x=>x.reference==='2026-03')&&rows.some(x=>x.reference==='2026-06'));
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes("'USD|growth|gdp':{label:'Real GDP q/q annualized'"));
- assert.ok(html.includes("['2026-09',3.4]"));
- assert.ok(html.includes('Q3 advance estimate released 29 Oct 2026'));
+ assert.ok(html.includes("['2026-09',4.3]"));
+ assert.ok(html.includes('Q3 third estimate released 23 Dec 2026'));
  assert.equal(d.audit.total,Object.values(d.currencies).flat().length);
  assert.equal(d.audit.verified,Object.values(d.currencies).flat().filter(x=>x.verificationStatus==='verified-primary').length);
 });
@@ -2817,7 +2817,7 @@ test('Initial Jobless Claims schedule follows the DOL Christmas-week exception a
  assert.ok(christmas,'Christmas-week claims override exists');
  assert.match(christmas,/date:'2026-12-23T14:30:00\+01:00'/);
  assert.match(christmas,/U\.S\. Department of Labor official weekly claims release schedule/);
- assert.ok(christmas.includes("url:'https://oui.doleta.gov/unemploy/archive.asp'"));
+ assert.ok(christmas.includes("url:'https://www.dol.gov/ui/data.pdf'"));
  assert.doesNotMatch(christmas,/date:'2026-12-24T14:30:00\+01:00'/);
  const yearEnd=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 26 Dec 2026"));
  assert.ok(yearEnd,'year-end claims override exists');
@@ -3243,8 +3243,8 @@ test('USD weekly initial claims Oct 31–Dec 12 2026 are primary-verified from o
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,558);
- assert.equal(archive.audit.verified,538);
+ assert.equal(archive.audit.total,559);
+ assert.equal(archive.audit.verified,539);
 });
 
 
@@ -3277,9 +3277,9 @@ test('G10 monthly history backfills 18 official missing observations without fab
   assert.equal(row.verificationStatus,'verified-primary');
   assert.ok(row.sourceUrl&&row.sourceUpdatedAt&&row.releaseDate,'official provenance required');
  }
- assert.equal(archive.audit.lastBackfill.addedRows,18);
- assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,18);
- assert.equal(archive.audit.primaryVerified,503);
+ assert.equal(archive.audit.lastBackfill.addedRows,1);
+ assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,1);
+ assert.equal(archive.audit.primaryVerified,504);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
  assert.match(archive.audit.lastBackfill.notes,/October 2025 CPI indexes were unavailable/);
@@ -3296,7 +3296,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,503);
+ assert.equal(archive.audit.primaryVerified,504);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
@@ -3305,8 +3305,8 @@ test('DOL Christmas-week Initial Jobless Claims is scheduled for 23 Dec, not 24 
  const matches=fallback.events.filter(e=>e.currency==='USD'&&/Initial Jobless Claims · week ending 19 Dec 2026/.test(e.event));
  assert.equal(matches.length,1,'one Christmas-week claims release');
  assert.equal(matches[0].date,'2026-12-23T14:30:00+01:00');
- assert.equal(matches[0].releaseState,'scheduled');
- assert.equal(matches[0].sourceUrl,'https://oui.doleta.gov/unemploy/archive.asp');
+ assert.equal(matches[0].releaseState,'released');
+ assert.equal(matches[0].sourceUrl,'https://www.dol.gov/ui/data.pdf');
  assert.equal(fallback.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-24')&&/Initial Jobless Claims/.test(e.event)).length,0,'no stale 24 Dec claims release');
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-23T14:30:00+01:00',currency:'USD',event:'Unemployment Claims',releaseState:'scheduled',importance:'MED'},
@@ -3315,6 +3315,9 @@ test('DOL Christmas-week Initial Jobless Claims is scheduled for 23 Dec, not 24 
  const liveMatches=live.events.filter(e=>e.currency==='USD'&&/Initial Jobless Claims · week ending 19 Dec 2026/.test(e.event));
  assert.equal(liveMatches.length,1,'live and official schedule reconcile to one release');
  assert.equal(liveMatches[0].date,'2026-12-23T14:30:00+01:00');
+ assert.equal(liveMatches[0].releaseState,'released');
+ assert.equal(liveMatches[0].actual,'181K');
+ assert.equal(liveMatches[0].sourceUrl,'https://www.dol.gov/ui/data.pdf');
 });
 
 
@@ -3748,7 +3751,7 @@ test('DOL holiday-adjusted weekly claims are scheduled for 23 Dec and included i
  assert.equal(focusContext.weeklyPolicyEventName('Initial Jobless Claims · week ending 19 Dec 2026'),true);
  const out=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-24T14:30:00+01:00',currency:'USD',event:'Unemployment Claims',actual:'—',releaseState:'scheduled',importance:'MED'}
- ]},{includeFullSchedule:true,now:new Date('2026-12-22T19:36:00Z')});
+ ]},{includeFullSchedule:true,now:new Date('2026-12-23T13:36:00Z')});
  const claims=out.events.filter(e=>e.currency==='USD'&&/^Initial Jobless Claims · week ending 19 Dec 2026$/i.test(e.event));
  assert.equal(claims.length,1,'one canonical claims event');
  assert.equal(claims[0].date,'2026-12-23T14:30:00+01:00');
