@@ -2740,7 +2740,9 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-22|Vegetables and Pulses Data'"),'official ERS page and CSVs confirm the 22 Dec update');
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Fruit and Tree Nuts Data','Vegetables and Pulses Data','Food Price Outlook','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
- assert.ok(source.includes('const USDA_CONFLICTING_SCHEDULES={};'),'do not treat an unlisted third-party mirror as an official NASS reschedule');
+ assert.ok(source.includes("'2026-12-24|Livestock Slaughter'"),'retain the NASS detail-page conflict for Livestock Slaughter');
+ assert.ok(source.includes("'2026-12-24|Peanut Prices'"),'retain the NASS detail-page conflict for Peanut Prices');
+ assert.ok(source.includes("'2026-12-24|Slaughter Weekly'"),'retain the NASS detail-page conflict for Slaughter Weekly');
  assert.ok(!source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'do not elevate the third-party mirror over the current NASS calendar');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
@@ -2973,15 +2975,19 @@ test('USDA commodity calendar marks ERS data releases published when official fi
    ['2026-12-22T20:00:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-22T21:00:00','Milk Production','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf'],
   ['2026-12-23T17:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
+  ['2026-12-23T21:00:00+01:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6685'],
+  ['2026-12-23T21:00:00+01:00','Cold Storage','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6686'],
+  ['2026-12-23T21:00:00+01:00','Hogs and Pigs','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6687'],
+  ['2026-12-23T21:00:00+01:00','Poultry Slaughter','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6688'],
   ['2026-12-24T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/livestock-slaughter'],
   ['2026-12-24T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/publication/peanut-prices'],
   ['2026-12-24T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://esmis.nal.usda.gov/publication/slaughter-weekly'],
-  ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS',nassUrl],
-  ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS',nassUrl],
-  ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS',nassUrl],
-  ['2026-12-30T21:00:00','Egg Products','USDA NASS',nassUrl],
-  ['2026-12-31T21:00:00','Peanut Prices','USDA NASS',nassUrl],
-  ['2026-12-31T21:00:00','Slaughter Weekly','USDA NASS',nassUrl]
+  ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
+  ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
+  ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
+  ['2026-12-30T21:00:00','Egg Products','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6696'],
+  ['2026-12-31T21:00:00','Peanut Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6697'],
+  ['2026-12-31T21:00:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6698']
  ];
  for(const [date,event,source,url] of expected){
   const row=rows.find(x=>String(x.date||'').startsWith(date)&&x.event===event);
@@ -3025,8 +3031,8 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(rescheduled.releaseState,'scheduled');
   assert.equal(rescheduled.actual,'—');
   assert.equal(rescheduled.sourceUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
-  assert.equal(rescheduled.conflictingScheduleUrl,null,'current NASS calendar is the controlling official schedule');
-  assert.match(rescheduled.note,/USDA multi-metric report/,'do not retain an unsupported third-party reschedule conflict');
+  assert.equal(rescheduled.conflictingScheduleUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/'+(event==='Livestock Slaughter'?'6689':event==='Peanut Prices'?'6690':'6691'),'retain the conflicting official NASS detail page for review');
+  assert.match(rescheduled.note,/USDA multi-metric report/,'do not invent a numeric Actual for a multi-metric report');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not retain the unverified Dec 23 mirror date');
  }
 });
@@ -4060,4 +4066,19 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
  assert.ok(html.includes("PUBLICATION UNCONFIRMED"));
  assert.ok(html.includes("SPEECH · CONFIRMATION PENDING"));
  assert.ok(html.includes("SPEECH · UNCONFIRMED"));
+});
+
+ 
+test('past unverified NASS reports await publication confirmation instead of false overdue',()=>{
+ const fixedNow=Date.parse('2026-12-23T21:01:00+01:00');
+ class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
+ const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const row=context.usdaRows().find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Broiler Hatchery');
+ assert.ok(row);
+ assert.equal(row.releaseState,'awaiting-confirmation');
+ assert.equal(row.label,'AWAITING CONFIRMATION');
+ assert.equal(row.verificationStatus,'unverified');
+ assert.equal(row.actual,'—');
 });
