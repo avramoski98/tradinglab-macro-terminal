@@ -3875,7 +3875,7 @@ test('23 Dec EIA WPSR crude inventory release is primary-verified and not left O
  assert.equal(crude.verificationStatus,'verified-primary');
  assert.equal(crude.sourceUrl,'https://ir.eia.gov/wpsr/psw00.csv');
  assert.equal(crude.label,'RELEASED · EIA PRIMARY');
- assert.match(crude.note,/Release_Date 2026-12-23.*423\.309M.*422\.481M/i);
+ assert.match(crude.note,/official EIA WPSR reports.*\+827K.*423\.309M.*422\.481M/i);
 });
 
 test('22 Dec Canada manufacturing and Census trade releases are verified in fallback',()=>{
