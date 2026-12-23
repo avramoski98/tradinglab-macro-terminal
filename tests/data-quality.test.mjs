@@ -3061,7 +3061,10 @@ test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 st
  const dec31Provider=providerRows.find(e=>String(e.date).startsWith('2026-12-31')&&/Natural Gas Storage/i.test(e.event));
  assert.ok(dec23Provider,'retain the official Dec 23 gas release');
  assert.equal(dec23Provider.date,'2026-12-23T18:00:00+01:00');
- assert.equal(dec23Provider.releaseState,'scheduled');
+ assert.equal(dec23Provider.releaseState,'released');
+ assert.equal(dec23Provider.actual,'-101B');
+ assert.equal(dec23Provider.previous,'-55B');
+ assert.equal(dec23Provider.verificationStatus,'verified-primary');
  assert.ok(dec31Provider,'retain the standard Dec 31 main WNGSR release');
  assert.equal(dec31Provider.releaseState,'scheduled');
  assert.equal(dec31Provider.verificationStatus,'official-schedule');
@@ -3236,20 +3239,20 @@ test('per-currency Weekly Focus retains same-day TBA high-impact events',()=>{
 });
 
 
-test('USD weekly initial claims Oct 31–Dec 12 2026 are primary-verified from original DOL releases',()=>{
+test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from original DOL releases',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
- const rows=archive.currencies.USD.filter(x=>x.event==='Initial Jobless Claims'&&x.frequency==='weekly'&&/^2026-(10-31|11-(07|14|21|28)|12-(05|12))$/.test(x.reference)).sort((a,b)=>a.reference.localeCompare(b.reference));
- assert.equal(rows.length,7);
+ const rows=archive.currencies.USD.filter(x=>x.event==='Initial Jobless Claims'&&x.frequency==='weekly'&&/^2026-(10-31|11-(07|14|21|28)|12-(05|12|19))$/.test(x.reference)).sort((a,b)=>a.reference.localeCompare(b.reference));
+ assert.equal(rows.length,8);
  assert.deepEqual(rows.map(x=>[x.reference,x.actual]),[
-  ['2026-10-31',191],['2026-11-07',202],['2026-11-14',203],['2026-11-21',191],['2026-11-28',181],['2026-12-05',195],['2026-12-12',181]
+  ['2026-10-31',191],['2026-11-07',202],['2026-11-14',203],['2026-11-21',191],['2026-11-28',181],['2026-12-05',195],['2026-12-12',181],['2026-12-19',181]
  ]);
- assert.ok(rows.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl.startsWith('https://oui.doleta.gov/press/2026/')&&x.releaseDate&&x.sourceUpdatedAt&&x.verifiedAt));
+ assert.ok(rows.every(x=>x.verificationStatus==='verified-primary'&&(x.sourceUrl==='https://www.dol.gov/ui/data.pdf'||x.sourceUrl.startsWith('https://oui.doleta.gov/press/2026/'))&&x.releaseDate&&x.sourceUpdatedAt&&x.verifiedAt));
  assert.equal(rows.find(x=>x.reference==='2026-11-07').revisionVintage,'2026-11-19');
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,559);
- assert.equal(archive.audit.verified,539);
+ assert.equal(archive.audit.total,560);
+ assert.equal(archive.audit.verified,540);
 });
 
 
@@ -3284,7 +3287,7 @@ test('G10 monthly history backfills 18 official missing observations without fab
  }
  assert.equal(archive.audit.lastBackfill.addedRows,1);
  assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,1);
- assert.equal(archive.audit.primaryVerified,504);
+ assert.equal(archive.audit.primaryVerified,505);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
  assert.match(archive.audit.lastBackfill.notes,/October 2025 CPI indexes were unavailable/);
@@ -3301,7 +3304,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,504);
+ assert.equal(archive.audit.primaryVerified,505);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
