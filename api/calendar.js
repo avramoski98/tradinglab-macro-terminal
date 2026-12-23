@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-23T06:45:02Z';
+const VERIFIED_AT='2026-12-23T10:36:16Z';
 const VERIFIED=[
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
@@ -2111,6 +2111,18 @@ const VERIFIED=[
   releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T06:36:19Z',force:true},
 ];
 
+// 23 DEC 2026 · GERMAN IMPORT PRICES · DESTATIS PRIMARY RELEASE.
+{day:'2026-12-23',time:'08:00',dateOverride:'2026-12-23T08:00:00+01:00',ccy:'EUR',
+ match:/^German Import Prices m\/m(?: ·.*)?$/i,
+ event:'German Import Prices m/m · Nov 2026',
+ actual:'-0.3%',previous:'+1.8%',forecast:'—',importance:'MED',
+ label:'RELEASED · DESTATIS PRIMARY · IMPORT PRICES -0.3% M/M',
+ source:'Destatis press release No. 455, 23 Dec 2026: November import prices fell 0.3% m/m and rose 11.3% y/y; October import prices rose 1.8% m/m. The exact 08:00 CET event time comes from the calendar provider and is not independently confirmed by Destatis.',
+ url:'https://www.destatis.de/EN/Press/2026/12/PE26_455_614.html',
+ status:'verified-primary',numericActualVerified:true,
+ releaseTimeVerified:false,timeLabel:'08:00 · provider time',
+ verifiedAt:'2026-12-23T10:36:16Z',force:true},
+
 const OFFICIAL_UPCOMING=[
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
 // Luxembourg schedule. These remain SCHEDULED until actuals are independently
@@ -2355,6 +2367,7 @@ const OFFICIAL_UPCOMING=[
   timeLabel:'~16:30 ET / 22:30 CET',
   source:'American Petroleum Institute · 2026 WSB release schedule; subscriber-only report',
   url:'https://www.api.org/energy-insights/statistics/wsb'},
+{date:'2026-12-23T10:00:00+01:00',ccy:'CHF',event:'UBS Economic Expectations · Dec 2026 (survey)',match:/^UBS Economic Expectations$/i,importance:'LOW',source:'The public ForexFactory calendar lists UBS Economic Expectations at 10:00 CET on 23 Dec 2026. No public UBS/CFA result was located in this audit; keep the provider-only item awaiting confirmation rather than inventing an Actual.',url:'https://nfs.faireconomy.media/ff_calendar_thisweek.json',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'10:00 · provider time',scheduleVerificationStatus:'provider-unverified'},
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){
