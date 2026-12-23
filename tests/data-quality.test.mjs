@@ -3015,7 +3015,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(rows.some(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event===event),false,event+' must not remain on the older Dec 23 schedule');
    const rescheduled=rows.find(x=>x.date==='2026-12-24T21:00:00+01:00'&&x.event===event);
    assert.ok(rescheduled,event+' is scheduled on Dec 24 at 3:00 PM ET');
-   assert.match(rescheduled.note,/older NASS Reports by Release Day page still lists Dec 23/i,event+' must surface the official-source schedule discrepancy');
+   assert.match(rescheduled.note,/older monthly Reports by Date calendar lists Dec 23.*Last modified 01\/14\/2022/i,event+' must identify the stale legacy calendar entry');
  }
 });
 
