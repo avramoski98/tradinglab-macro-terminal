@@ -97,6 +97,19 @@ function currentPolicyRate(bank,now=new Date()){
   return bank.current;
 }
 
+function policyRateBands(bank,now=new Date()){
+  const current=currentPolicyRate(bank,now);
+  if(bank.id==='ECB'&&current==='2.75%')return {...bank,current,holdRate:'2.75%',hikeRate:'3.00%',cutRate:'2.50%'};
+  return {...bank,current};
+}
+
+function currentRateForProvider(bank,section,now=new Date()){
+  const resolved=policyRateBands(bank,now);
+  // CentralBank.Watch still shows the pre-effective ECB rate on 23 Dec.
+  // The official ECB effective-date override must win over that stale provider field.
+  return bank.id==='ECB'?resolved.current:parseCurrent(section,resolved.current);
+}
+
 async function fetchBankFromRoot(bank,index,rootText,rootError){
   const checkedAt=new Date().toISOString();
   try{
@@ -109,7 +122,7 @@ async function fetchBankFromRoot(bank,index,rootText,rootError){
     return {
       ...bank,
       nextMeeting:parseMeeting(section,bank.nextMeeting),
-      current:bank.id==='FED'?currentPolicyRate(bank):parseCurrent(section,currentPolicyRate(bank)),
+      current:currentRateForProvider(bank,section),
       probabilities,
       live:true,
       stale:false,
@@ -119,8 +132,7 @@ async function fetchBankFromRoot(bank,index,rootText,rootError){
     };
   }catch(e){
     return {
-       ...bank,
-       current:currentPolicyRate(bank),
+       ...policyRateBands(bank),
        probabilities:null,
       live:false,
       stale:true,
