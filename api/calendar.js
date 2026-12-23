@@ -19,6 +19,17 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T14:36:16Z',force:true
 },
 
+{
+ day:'2026-12-23',time:'16:00',dateOverride:'2026-12-23T16:00:00+01:00',ccy:'USD',
+ match:/^(?:New Home Sales|New Residential Sales|New Single-Family Houses Sold)(?: ·.*)?$/i,
+ event:'New Home Sales · Nov 2026',actual:'562K',previous:'632K',forecast:'—',importance:'HIGH',
+ label:'RELEASED · CENSUS/HUD PRIMARY · 562K',
+ source:'U.S. Census Bureau and HUD official release, 23 Dec 2026: November new-home sales were 562,000 SAAR, 11.1% below October 632,000; inventory 471,000, supply 10.1 months, median price $411,800. No consensus asserted.',
+ url:'https://www.census.gov/construction/nrs/current/index.html',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T15:00:00Z',releaseTimeVerified:true,timeLabel:'16:00',verifiedAt:'2026-12-23T15:42:00Z',force:true
+},
+
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
  match:/^(?:CB Consumer Confidence|Conference Board Consumer Confidence|US Consumer Confidence)(?: ·.*)?$/i,
