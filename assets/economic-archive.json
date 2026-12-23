@@ -11757,7 +11757,7 @@
         "U.S. Bureau of Economic Analysis — GDP Third Estimate, Q3 2026, 23 Dec 2026",
         "U.S. Bureau of Economic Analysis — Personal Income and Outlays, November 2026, 23 Dec 2026"
       ],
-      "notes": "23 Dec 2026: Added November 2026 Core PCE y/y +3.4% as a primary-verified monthly observation. Updated the existing Q3 2026 real GDP q/q annualized record from the advance estimate +3.4% to the third estimate +4.3%; unchanged from the second estimate. No values inferred."
+      "notes": "23 Dec 2026: Added November 2026 Core PCE y/y +3.4% as a primary-verified monthly observation. Updated the existing Q3 2026 real GDP q/q annualized record from the advance estimate +3.4% to the third estimate +4.3%; unchanged from the second estimate. No values inferred. BLS October 2025 CPI indexes were unavailable, so no October 2026 CPI y/y observation was fabricated."
     },
     "provenanceComplete": 539,
     "undatedVerified": 0,
