@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-23T06:36:19Z';
+const VERIFIED_AT='2026-12-23T06:45:02Z';
 const VERIFIED=[
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
@@ -2089,6 +2089,16 @@ const VERIFIED=[
   url:'https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf',
   status:'verified-primary',numericActualVerified:false,sourcePublishedAt:'2026-12-23T08:50:00+09:00',
   releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T01:44:00Z',force:true},
+ // 23 DEC 2026 · JAPAN MONTHLY LABOUR SURVEY OCT FINAL · MHLW PRIMARY.
+ {day:'2026-12-23',time:'00:30',dateOverride:'2026-12-23T00:30:00+01:00',ccy:'JPY',
+  match:/Monthly Labour Survey|Monthly Labour Statistics|毎月勤労統計調査/i,
+  event:'Japan Monthly Labour Survey · Oct 2026 Final',
+  actual:'Nominal +3.5% y/y · Real +0.7% y/y',previous:'Nominal +3.6% · Real +0.9%',forecast:'—',importance:'MED',
+  label:'RELEASED · MHLW OFFICIAL FINAL · PRIMARY VERIFIED',
+  source:'MHLW October 2026 Monthly Labour Survey final results: total cash earnings 310,293 yen, +3.5% y/y; real cash earnings index 82.5, +0.7% y/y using CPI excluding imputed rent. Final report supersedes the 8 Dec preliminary estimates (+3.6% nominal; +0.9% real). No consensus forecast is asserted.',
+  url:'https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r08/2610r/dl/pdf2610r.pdf',
+  status:'verified-primary',numericActualVerified:false,sourcePublishedAt:'2026-12-22T23:30:00Z',
+  releaseTimeVerified:true,timeLabel:'00:30',verifiedAt:'2026-12-23T06:45:02Z',force:true},
  // 23 DEC 2026 · BOJ BIS LBS/CBS · OFFICIAL PUBLICATION CONFIRMED.
  {day:'2026-12-23',time:'00:50',dateOverride:'2026-12-23T00:50:00+01:00',ccy:'JPY',
   match:/BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan/i,
