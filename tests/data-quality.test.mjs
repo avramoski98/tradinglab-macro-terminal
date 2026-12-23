@@ -3902,7 +3902,7 @@ test('23 Dec German import prices is primary verified and UBS survey remains awa
   {date:'2026-12-23T08:00:00+01:00',currency:'EUR',event:'German Import Prices m/m',actual:'—',releaseState:'overdue',importance:'MED'},
   {date:'2026-12-23T10:00:00+01:00',currency:'CHF',event:'UBS Economic Expectations',actual:'—',releaseState:'overdue',importance:'LOW'}
  ]},{includeFullSchedule:true,now:new Date(checkedAt)});
- const imp=out.events.filter(e=>e.currency==='EUR'&&/^German Import Prices m\\/m · Nov 2026$/.test(e.event));
+ const imp=out.events.filter(e=>e.currency==='EUR'&&e.event==='German Import Prices m/m · Nov 2026');
  assert.equal(imp.length,1);
  assert.equal(imp[0].actual,'-0.3%');
  assert.equal(imp[0].previous,'+1.8%');
