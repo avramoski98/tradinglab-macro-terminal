@@ -2091,7 +2091,7 @@ const VERIFIED=[
   releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T01:44:00Z',force:true},
  // 23 DEC 2026 · BOJ BIS LBS/CBS · OFFICIAL PUBLICATION CONFIRMED.
  {day:'2026-12-23',time:'00:50',dateOverride:'2026-12-23T00:50:00+01:00',ccy:'JPY',
-  match:/^(?:Results of )?BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan(?: at End-September 2026| \\(end-Sept\\. 2026\\))?$/i,
+  match:/BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan/i,
   event:'BIS International Locational & Consolidated Banking Statistics · End-Sep 2026',
   actual:'Published',previous:'—',forecast:'—',importance:'LOW',
   label:'RELEASED · BOJ OFFICIAL STATISTICS · PRIMARY VERIFIED',
