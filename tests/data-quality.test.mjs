@@ -1076,6 +1076,15 @@ test('23 Dec BoJ October minutes are released qualitatively, not left overdue',(
  assert.equal(row.verificationStatus,'verified-secondary');
  assert.equal(row.numericActualVerified,false);
  assert.equal(row.sourceUrl,'https://www.reuters.com/markets/us/boj-board-agreed-keep-hiking-rates-october-minutes-show-2026-12-23/');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[{
+  date:'2026-12-23T00:50:00+01:00',currency:'JPY',
+  event:'BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026',
+  actual:'—',releaseState:'awaiting-confirmation',verificationStatus:'official-schedule',importance:'HIGH'
+ }]},{includeFullSchedule:true,now:new Date('2026-12-23T01:30:00Z')});
+ const matches=live.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-23')&&/Monetary Policy Meeting Minutes/.test(e.event));
+ assert.equal(matches.length,1,'verified BoJ minutes must replace the schedule placeholder, not duplicate it');
+ assert.equal(matches[0].releaseState,'released');
+ assert.equal(matches[0].verificationStatus,'verified-secondary');
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes('BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026'));
 });
@@ -2725,10 +2734,10 @@ test('Weekly Focus and calendar display unverified midnight release times as TBA
  assert.ok(html.includes("tm=tba?'TBA':"),'calendar and Weekly Focus must display TBA instead of a false 00:00 countdown');
 });
 
-test('holiday-week USDA commodity calendar includes official ERS and NASS releases and respects the Dec 25 holiday',()=>{
+test('holiday-week USDA commodity calendar includes verified ERS and NASS releases and respects the Dec 25 holiday',()=>{
  const source=fs.readFileSync('api/commodity-calendar.js','utf8');
- assert.ok(!source.includes("'2026-12-22|Fruit and Tree Nuts Data'"),'scheduled ERS update must not be treated as a published report');
- assert.ok(!source.includes("'2026-12-22|Vegetables and Pulses Data'"),'scheduled ERS update must not be treated as a published report');
+ assert.ok(source.includes("'2026-12-22|Fruit and Tree Nuts Data'"),'official ERS page and CSVs confirm the 22 Dec update');
+ assert.ok(source.includes("'2026-12-22|Vegetables and Pulses Data'"),'official ERS page and CSVs confirm the 22 Dec update');
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Fruit and Tree Nuts Data','Vegetables and Pulses Data','Food Price Outlook','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
@@ -2943,7 +2952,7 @@ test('health readiness fails for past G10 releases awaiting confirmation and sta
  assert.ok(health.includes('age<=48*60*60*1000'));
 });
 
-test('USDA commodity calendar keeps unpublished ERS updates overdue and recognizes NASS releases',()=>{
+test('USDA commodity calendar marks ERS data releases published when official file dates advance and recognizes NASS releases',()=>{
   const fixedNow=Date.parse('2026-12-23T00:46:52+01:00');
   class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
   const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
@@ -2977,17 +2986,17 @@ test('USDA commodity calendar keeps unpublished ERS updates overdue and recogniz
  }
  const vegetables=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Vegetables and Pulses Data');
  const fruit=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Fruit and Tree Nuts Data');
-  assert.equal(vegetables.releaseState,'overdue','official ERS page still shows the 17 Nov data vintage; the scheduled 22 Dec update is not published');
-  assert.equal(vegetables.verificationStatus,'unverified');
-  assert.equal(vegetables.label,'UNVERIFIED');
-  assert.equal(vegetables.lastUpdate,null,'do not invent an update date when the official page is unchanged');
-  assert.match(vegetables.note,/Last Updated 11\/17\/2026/);
+  assert.equal(vegetables.releaseState,'released','official ERS page and downloadable files were updated 22 Dec');
+  assert.equal(vegetables.verificationStatus,'verified-primary');
+  assert.equal(vegetables.label,'PUBLISHED');
+  assert.equal(vegetables.lastUpdate,'2026-12-22','use the official file update date');
+  assert.match(vegetables.note,/Last Updated 12\/22\/2026/);
   assert.equal(vegetables.sourceUrl,'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity');
-  assert.equal(fruit.releaseState,'overdue','official ERS page still shows the 17 Nov data vintage; the scheduled 22 Dec update is not published');
-  assert.equal(fruit.verificationStatus,'unverified');
-  assert.equal(fruit.label,'UNVERIFIED');
-  assert.equal(fruit.lastUpdate,null,'do not invent an update date when the official page is unchanged');
-  assert.match(fruit.note,/Last Updated 11\/17\/2026/);
+  assert.equal(fruit.releaseState,'released','official ERS page and downloadable files were updated 22 Dec');
+  assert.equal(fruit.verificationStatus,'verified-primary');
+  assert.equal(fruit.label,'PUBLISHED');
+  assert.equal(fruit.lastUpdate,'2026-12-22','use the official file update date');
+  assert.match(fruit.note,/Last Updated 12\/22\/2026/);
   assert.equal(fruit.sourceUrl,'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity');
 
 
