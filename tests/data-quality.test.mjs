@@ -1038,16 +1038,32 @@ test('NOK official manufacturing production has six source-verified monthly obse
 });
 
 
-test('NOK LFS six verified trend observations are not relabeled as SA',()=>{
+test('NOK LFS eight verified trend observations include the November 2026 release and October revision',()=>{
  const d=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const rows=d.currencies.NOK.filter(x=>x.event==='Unemployment rate · trend');
- assert.deepEqual(rows.map(x=>x.reference),['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09']);
- assert.deepEqual(rows.map(x=>x.actual),[4.7,4.7,4.5,4.5,4.6,4.6]);
+ assert.deepEqual(rows.map(x=>x.reference),['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11']);
+ assert.deepEqual(rows.map(x=>x.actual),[4.7,4.7,4.5,4.5,4.6,4.6,4.5,4.6]);
  assert.ok(rows.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl.includes('ssb.no')&&x.releaseDate&&x.sourceUpdatedAt));
+ assert.equal(rows[6].sourceUpdatedAt,'2026-12-22T07:00:00Z','October revision uses the 22 Dec SSB vintage');
+ assert.equal(rows[7].releaseDate,'2026-12-22T07:00:00Z','November observation uses the official release timestamp');
  assert.equal(d.currencies.NOK.filter(x=>x.event==='Unemployment rate · SA').length,0,'unverified SA legacy readings must be retired');
  assert.ok(html.includes("NOK:{metric:'Unemployment rate · trend (LFS 15–74)'"));
  assert.ok(html.includes("ccy==='NOK'?/^Unemployment rate · trend$/i.test(ev)"));
  assert.equal(d.audit.total,Object.values(d.currencies).flat().length);
+});
+
+test('22 Dec Norway LFS unemployment is released with SSB primary provenance in Calendar and Weekly Focus',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'live',events:[]},{now:new Date('2026-12-23T00:16:52Z')});
+ const row=out.events.find(e=>e.currency==='NOK'&&e.event==='Norway LFS Unemployment Rate · Nov 2026');
+ assert.ok(row,'SSB release must be force-added when the provider omits it');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.actual,'4.6%');
+ assert.equal(row.previous,'4.5%');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.sourceUrl,'https://www.ssb.no/arbeid-og-lonn/sysselsetting/statistikk/arbeidskraftundersokelsen/artikler/arbeidsledigheten-pa-4-6-prosent');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('Norway LFS Unemployment Rate · Nov 2026'));
+ assert.ok(html.includes('2026-12-22T07:00:00Z'));
 });
 
 
