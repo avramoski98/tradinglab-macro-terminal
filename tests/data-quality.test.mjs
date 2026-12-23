@@ -3066,8 +3066,12 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  }
  const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly');
  assert.ok(weekly,'Slaughter Weekly is scheduled on the official NASS Dec 23 calendar');
- assert.equal(weekly.releaseState,'awaiting-confirmation','no post-release download links are visible yet');
- assert.equal(weekly.label,'AWAITING CONFIRMATION');
+ assert.equal(weekly.releaseState,'released','official NASS release page confirms availability through the report application');
+ assert.equal(weekly.label,'PUBLISHED');
+ assert.equal(weekly.verificationStatus,'verified-primary');
+ assert.equal(weekly.lastUpdate,'2026-12-23');
+ assert.equal(weekly.publicationEvidenceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
+ assert.match(weekly.note,/available through the report application/);
  assert.equal(weekly.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
  assert.equal(weekly.conflictingScheduleUrl,null);
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
