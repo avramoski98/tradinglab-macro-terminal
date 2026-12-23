@@ -2243,6 +2243,20 @@ const VERIFIED=[
  label:'RELEASED · CENSUS PRIMARY · EX-TRANSPORT ORDERS -0.2% M/M',source:'U.S. Census Bureau Advance Report on Durable Goods, released 23 Dec 2026 at 08:30 ET: November new orders excluding transportation decreased 0.2%. No consensus asserted.',url:'https://www.census.gov/manufacturing/m3/adv/current/index.html',status:'verified-primary',numericActualVerified:true,
  sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T13:41:30Z',force:true
 }
+,
+{
+ day:'2026-12-23',time:'19:30',dateOverride:'2026-12-23T19:30:00+01:00',ccy:'CAD',
+ match:/^(?:Summary of Deliberations|Bank of Canada Summary of Deliberations)(?: ·.*)?$/i,
+ event:'Bank of Canada Summary of Deliberations · 9 Dec 2026',
+ actual:'Published',previous:'—',forecast:'—',importance:'HIGH',
+ label:'RELEASED · BANK OF CANADA PRIMARY · SUMMARY PUBLISHED',
+ source:'Bank of Canada official Summary of Governing Council deliberations published 23 Dec 2026 at 13:30 ET (19:30 CET). The document records the discussions leading to the 9 Dec policy decision; members reached a clear consensus to raise the policy rate to 2.75%. Qualitative publication; no numeric Actual applies.',
+ url:'https://www.bankofcanada.ca/2026/12/summary-of-governing-council-deliberations-fixed-announcement-date-of-december-9-2026/',
+ status:'verified-primary',numericActualVerified:false,
+ sourcePublishedAt:'2026-12-23T18:30:00Z',releaseTimeVerified:true,timeLabel:'19:30',
+ verifiedAt:'2026-12-23T23:36:16Z',force:true
+}
+
 ];
 
 const OFFICIAL_UPCOMING=[
