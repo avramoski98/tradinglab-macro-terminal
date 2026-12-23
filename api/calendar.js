@@ -2345,9 +2345,9 @@ const OFFICIAL_UPCOMING=[
 // past releases without a public Actual remain awaiting-confirmation, never fabricated.
 {date:'2026-12-22T01:01:00+01:00',ccy:'GBP',event:'CBI Monthly Service Sector Survey · Dec 2026',match:/^(?:CBI Services Business Volume|CBI Monthly Service Sector Survey)$/i,importance:'MED',source:'Confederation of British Industry public survey-release schedule lists 22 Dec 2026 at 00:01 UK time.',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-22T01:01:00+01:00',ccy:'GBP',event:'CBI December Growth Indicator',match:/^(?:CBI Growth Indicator|CBI December Growth Indicator)$/i,importance:'MED',source:'Confederation of British Industry public survey-release schedule lists the December Growth Indicator for 22 Dec 2026 at 00:01 UK time.',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-// 21 DEC 2026 · CBI DISTRIBUTIVE TRADES SURVEY · OFFICIAL SCHEDULE, PUBLICATION UNCONFIRMED.
- // CBI lists the monthly survey release at 11:00 UK time; no public Actual was located.
- // Once the scheduled time passes, keep this as awaiting-confirmation rather than inventing an Actual.
+// 21 DEC 2026 · CBI DISTRIBUTIVE TRADES SURVEY.
+ // The primary CBI publication is verified in the release overlay above; the
+ // separate schedule placeholder is intentionally omitted to avoid duplication.
 // Riksbank minutes from the 15 Dec 2026 policy meeting are scheduled for 22 Dec at 09:30 CET.
 // Keep this high-impact policy communication in the calendar even if the provider feed omits it.
 {date:'2026-12-22T09:30:00+01:00',ccy:'SEK',event:'Riksbank Minutes · 15 Dec 2026 Monetary Policy Meeting',match:/Riksbank.*Minutes|Minutes of the (?:Monetary Policy|Executive Board).*Meeting/i,importance:'HIGH',source:'Sveriges Riksbank · official calendar confirms publication of the 15 Dec meeting minutes on 22 Dec 2026 at 09:30 CET',url:'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2026/2026-12-22/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
