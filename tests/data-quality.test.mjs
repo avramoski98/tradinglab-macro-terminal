@@ -3741,3 +3741,19 @@ test('22 Dec subscriber-only API WSB awaits confirmation instead of being falsel
  assert.equal(row.sourceUrl,'https://www.api.org/energy-insights/statistics/wsb');
  assert.equal(out.events.filter(e=>e.releaseState==='overdue'&&/^API Weekly Statistical Bulletin/.test(e.event)).length,0);
 });
+
+
+test('ECB effective deposit rate and probability bands roll forward on 23 Dec 2026 despite stale provider rate',()=>{
+ const source=fs.readFileSync('api/rates.js','utf8');
+ const ctx={Date,AbortController,setTimeout,clearTimeout,fetch:()=>{},process};
+ vm.createContext(ctx);
+ vm.runInContext(source.replace('export default async function','async function'),ctx);
+ const ecb={id:'ECB',current:'2.50%',holdRate:'2.50%',hikeRate:'2.75%',cutRate:'2.25%'};
+ const before=new Date('2026-12-22T22:59:59Z');
+ const after=new Date('2026-12-22T23:00:00Z');
+ assert.equal(ctx.currentRateForProvider(ecb,'Current Rate: 2.50%',before),'2.50%');
+ assert.equal(ctx.currentRateForProvider(ecb,'Current Rate: 2.50%',after),'2.75%');
+ const bands=ctx.policyRateBands(ecb,after);
+ assert.deepEqual({current:bands.current,hold:bands.holdRate,hike:bands.hikeRate,cut:bands.cutRate},
+  {current:'2.75%',hold:'2.75%',hike:'3.00%',cut:'2.50%'});
+});
