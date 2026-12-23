@@ -2152,7 +2152,7 @@ const VERIFIED=[
  source:'Statistics Sweden (SCB) statistical news, published 23 Dec 2026 at 08:00 CET: Producer Price Index rose 2.7% m/m in November.',
  url:'https://www.scb.se/hitta-statistik/statistik-efter-amne/priser-och-ekonomiska-tendenser/priser/prisindex-i-producent-och-importled-ppi/pong/statistiknyhet/prisindex-i-producent--och-importled-november-2026/',
  status:'verified-primary',numericActualVerified:true,sourcePublishedAt:'2026-12-23T08:00:00+01:00',
- releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T11:36:00Z',force:true},,
+ releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T11:36:00Z',force:true},
 {
  day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
  match:/^(?:GDP Third Estimate q\/q|GDP q\/q|Final GDP q\/q)(?: ·.*)?$/i,event:'GDP Third Estimate q/q · Q3 2026',actual:'4.3%',previous:'4.3%',forecast:'—',importance:'HIGH',
