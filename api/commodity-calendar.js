@@ -265,6 +265,16 @@ const OFFICIAL_REPORTS={
  // 21 DEC 2026 · CHICKENS AND EGGS official NASS TXT publication confirmed in ESMIS.
 };
 const USDA_SCHEDULE_REPORTS={
+ '2026-12-23|Broiler Hatchery':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6685',
+ '2026-12-23|Cold Storage':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6686',
+ '2026-12-23|Hogs and Pigs':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6687',
+ '2026-12-23|Poultry Slaughter':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6688',
+ '2026-12-28|Peanut Stocks and Processing':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6693',
+ '2026-12-30|Agricultural Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6694',
+ '2026-12-30|Broiler Hatchery':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6695',
+ '2026-12-30|Egg Products':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6696',
+ '2026-12-31|Peanut Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6697',
+ '2026-12-31|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6698',
  '2026-12-22|Fruit and Tree Nuts Data':'https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity',
  '2026-12-22|Vegetables and Pulses Data':'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity',
  '2026-12-22|Milk Production':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6684',
@@ -286,8 +296,8 @@ function usdaRows(){
   return {date:releaseDate,timeZone:TARGET_TZ,country:'COM',currency:'COM',event,category,markets,importance,source,
    sourceUrl:sourceUrl||null,publicationEvidenceUrl:officialReportUrl||null,conflictingScheduleUrl,verificationStatus:published?'verified-primary':past?'unverified':'official-schedule',
    lastUpdate:published?date:null,previous:'—',forecast:format,actual:'—',
-   label:published?'PUBLISHED':past?'UNVERIFIED':'PENDING',
-   releaseState:published?'released':past?'overdue':'scheduled',releaseTimeVerified:time!=='TBA',impact:'Report-driven',
+   label:published?'PUBLISHED':past?'AWAITING CONFIRMATION':'PENDING',
+   releaseState:published?'released':past?'awaiting-confirmation':'scheduled',releaseTimeVerified:time!=='TBA',impact:'Report-driven',
     note:source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
