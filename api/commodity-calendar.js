@@ -282,8 +282,12 @@ const USDA_SCHEDULE_REPORTS={
  '2026-12-24|Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices',
  '2026-12-24|Slaughter Weekly':'https://esmis.nal.usda.gov/publication/slaughter-weekly'
 };
-// No alternate Dec 23 reschedule appears in the official 2026 NASS ASB Notices index; use the current NASS Reports by Date calendar.
-const USDA_CONFLICTING_SCHEDULES={};
+// The NASS master Reports-by-Date calendar and USDA Agency Reports schedule place these three reports on 24 Dec; their individual detail pages still show 23 Dec. Preserve the official-page discrepancy for review rather than silently changing the master date.
+const USDA_CONFLICTING_SCHEDULES={
+ '2026-12-24|Livestock Slaughter':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6689',
+ '2026-12-24|Peanut Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6690',
+ '2026-12-24|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
+};
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
 function surprise(event,actual,forecast){const a=num(actual),f=num(forecast);if(!Number.isFinite(a)||!Number.isFinite(f))return'—';if(a===f)return'IN LINE';const lower=/crude oil inventories|natural gas storage|gasoline inventories/i.test(event);return lower?(a<f?'BULLISH':'BEARISH'):(a>f?'BEAT':'MISS');}
