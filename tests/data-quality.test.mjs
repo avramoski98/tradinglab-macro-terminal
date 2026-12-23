@@ -2874,7 +2874,7 @@ test('G10 S&P PMI archive has six verified monthly observations with explicit pr
 test('economic history UI counts primary and secondary verified PMI observations and displays the correct LAST UPDATE',()=>{
  const source=fs.readFileSync('assets/economic-data.js','utf8');
  const start=source.indexOf('function seriesQuality(');
- const end=source.indexOf('\\nfunction render()',start);
+ const end=source.indexOf('\nfunction render()',start);
  assert.ok(start>=0&&end>start,'seriesQuality helper is present');
  const fn=source.slice(start,end);
  const fixedNow=Date.parse('2026-12-23T22:36:16Z');
