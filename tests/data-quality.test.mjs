@@ -3017,8 +3017,8 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.ok(rescheduled,event+' is scheduled on Dec 24 at 3:00 PM ET per current USDA Agency Reports/ESMIS pages');
   assert.equal(rescheduled.releaseState,'scheduled');
   assert.equal(rescheduled.actual,'—');
-  assert.equal(rescheduled.sourceUrl,'https://usda.azureedge.us/about-usda/reports-and-data/agency-reports');
-  assert.match(rescheduled.note,/Agency Reports.*ESMIS.*24 Dec.*Reports by Title or Release Day.*23 Dec/i,event+' must document the official source conflict');
+  assert.equal(rescheduled.sourceUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
+  assert.match(rescheduled.note,/Agency Reports.*ESMIS.*24 Dec.*ASB Notice.*23 Dec.*Reports by Title or Release Day.*23 Dec/i,event+' must document the official source conflict');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not duplicate the NASS release-day date');
  }
 });
