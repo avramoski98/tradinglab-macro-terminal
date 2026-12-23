@@ -4091,7 +4091,7 @@ test('23 Dec NASS ESMIS publications are released only when official files exist
 test('23 Dec BEA November Personal Income and Outlays adds primary-verified income and spending catalysts',()=>{
  const context={Date,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
- vm.runInContext(fs.readFileSync('api/calendar.js','utf8').replace(/^export /gm,''),context);
+ vm.runInContext(fs.readFileSync('api/calendar.js','utf8').replace('export default async function','async function').replace(/^export /gm,''),context);
  const apply=vm.runInContext('applyVerifiedReleaseOverlay',context);
  const result=apply({events:[]},{now:new Date('2026-12-23T21:50:00Z')});
  const income=result.events.find(x=>x.event==='Personal Income m/m · Nov 2026');
