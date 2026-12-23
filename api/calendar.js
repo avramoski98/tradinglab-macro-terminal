@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-23T00:16:52.000Z';
+const VERIFIED_AT='2026-12-23T00:25:57Z';
 const VERIFIED=[
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
@@ -2065,6 +2065,16 @@ const VERIFIED=[
   url:'https://www.ssb.no/arbeid-og-lonn/sysselsetting/statistikk/arbeidskraftundersokelsen/artikler/arbeidsledigheten-pa-4-6-prosent',
   status:'verified-primary',numericActualVerified:true,sourcePublishedAt:'2026-12-22',
   releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T00:16:52Z',force:true},
+// 23 DEC 2026 · BOJ OCTOBER MPM MINUTES · RELEASE CONFIRMED.
+ {day:'2026-12-23',time:'00:50',dateOverride:'2026-12-23T00:50:00+01:00',ccy:'JPY',
+  match:/^Monetary Policy Meeting Minutes$/i,
+  event:'BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'HIGH',
+  label:'RELEASED · BOJ MINUTES · SECONDARY CONFIRMATION',
+  source:'Bank of Japan official release schedule lists the October 29–30 meeting minutes for 23 Dec 2026 at 08:50 JST. Reuters reported on 23 Dec that the minutes had been released and described broad support for further rate increases. Qualitative publication only; no numeric Actual is inferred.',
+  url:'https://www.reuters.com/markets/us/boj-board-agreed-keep-hiking-rates-october-minutes-show-2026-12-23/',
+  status:'verified-secondary',numericActualVerified:false,sourcePublishedAt:'2026-12-23T00:50:00+01:00',
+  releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T00:25:57Z',force:true},
 ];
 
 const OFFICIAL_UPCOMING=[
