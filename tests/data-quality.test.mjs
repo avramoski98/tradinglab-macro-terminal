@@ -3729,17 +3729,20 @@ test('22 Dec Canada manufacturing and Census trade releases are verified in fall
 });
 
 
-test('22 Dec subscriber-only API WSB awaits confirmation instead of being falsely marked overdue',()=>{
+test('22 Dec API WSB publication is secondary-confirmed without inventing the full-report actual',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-22T22:30:00+01:00',currency:'USD',event:'API Weekly Statistical Bulletin',actual:'—',releaseState:'overdue',importance:'LOW'}
  ]},{now:new Date('2026-12-22T22:50:00+01:00')});
  const row=out.events.find(e=>e.currency==='USD'&&String(e.date||'').startsWith('2026-12-22')&&/^API Weekly Statistical Bulletin/.test(e.event));
  assert.ok(row,'API WSB schedule row should be present');
- assert.equal(row.releaseState,'awaiting-confirmation');
- assert.equal(row.verificationStatus,'official-schedule');
- assert.equal(row.releaseTimeVerified,false);
- assert.equal(row.time,'~16:30 ET / 22:30 CET');
- assert.equal(row.sourceUrl,'https://www.api.org/energy-insights/statistics/wsb');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.verificationStatus,'verified-secondary-publication');
+ assert.equal(row.releaseTimeVerified,true);
+ assert.equal(row.actual,'Published','the crude-stock component is not the full multi-metric WSB actual');
+ assert.equal(row.numericActualVerified,false);
+ assert.equal(row.sourceUrl,'https://uk.investing.com/economic-calendar/api-weekly-crude-oil-stock-656');
+ assert.match(row.label,/crude stocks \+2\.484M/);
+ assert.match(row.source,/full WSB remains subscription-only/);
  assert.equal(out.events.filter(e=>e.releaseState==='overdue'&&/^API Weekly Statistical Bulletin/.test(e.event)).length,0);
 });
 
