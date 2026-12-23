@@ -2990,7 +2990,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(row.actual,'—','do not fabricate a single Actual for a multi-metric report');
   assert.equal(row.sourceUrl,url);
   assert.equal(row.releaseTimeVerified,true,'USDA Agency Reports publishes the official 11:00 AM ET release time');
-  if(event==='Food Price Outlook'){assert.equal(row.releaseState,'scheduled');assert.match(row.note,/11:00 AM ET.*17:00 CET/i);assert.equal(row.sourceUrl,'https://usda.azureedge.us/about-usda/reports-and-data/agency-reports');}
+  if(event==='Food Price Outlook'){assert.equal(row.releaseState,'released');assert.equal(row.verificationStatus,'verified-primary');assert.equal(row.label,'PUBLISHED');assert.equal(row.lastUpdate,'2026-12-23');assert.equal(row.sourceUrl,scheduleUrl);assert.equal(row.publicationEvidenceUrl,'https://www.ers.usda.gov/data-products/food-price-outlook');assert.match(row.note,/Updated\/Last Updated 12\/23\/2026/);}
  }
  const vegetables=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Vegetables and Pulses Data');
  const fruit=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Fruit and Tree Nuts Data');
