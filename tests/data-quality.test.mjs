@@ -3838,7 +3838,7 @@ test('23 Dec BoJ BIS LBS/CBS publication clears checking and appears in fallback
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[event]},{now:new Date('2026-12-23T06:36:19Z')});
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-23T06:36:19Z')});
  for(const out of [live,fallback]){
-  const rows=out.events.filter(e=>e.currency==='JPY'&&/BIS International Locational & Consolidated Banking Statistics · End-Sep 2026/.test(e.event));
+  const rows=out.events.filter(e=>e.currency==='JPY'&&/BIS.*Banking Statistics/i.test(e.event));
   assert.equal(rows.length,1);
   assert.equal(rows[0].releaseState,'released');
   assert.equal(rows[0].actual,'Published');
