@@ -1073,9 +1073,9 @@ test('23 Dec BoJ October minutes are released qualitatively, not left overdue',(
  assert.ok(row,'BoJ minutes release should be force-added when the provider omits it');
  assert.equal(row.releaseState,'released');
  assert.equal(row.actual,'Published');
- assert.equal(row.verificationStatus,'verified-secondary');
+ assert.equal(row.verificationStatus,'verified-primary');
  assert.equal(row.numericActualVerified,false);
- assert.equal(row.sourceUrl,'https://www.reuters.com/markets/us/boj-board-agreed-keep-hiking-rates-october-minutes-show-2026-12-23/');
+ assert.equal(row.sourceUrl,'https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf');
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[{
   date:'2026-12-23T00:50:00+01:00',currency:'JPY',
   event:'BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026',
@@ -1084,7 +1084,7 @@ test('23 Dec BoJ October minutes are released qualitatively, not left overdue',(
  const matches=live.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-23')&&/Monetary Policy Meeting Minutes/.test(e.event));
  assert.equal(matches.length,1,'verified BoJ minutes must replace the schedule placeholder, not duplicate it');
  assert.equal(matches[0].releaseState,'released');
- assert.equal(matches[0].verificationStatus,'verified-secondary');
+ assert.equal(matches[0].verificationStatus,'verified-primary');
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes('BoJ Monetary Policy Meeting Minutes · 29–30 Oct 2026'));
 });
