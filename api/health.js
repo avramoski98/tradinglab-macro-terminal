@@ -65,8 +65,11 @@ export function awaitingConfirmationG10Events(events,checkedAt){
   if(!G10.includes(currency)||String(e.releaseState||e.status||'').toLowerCase()!=='awaiting-confirmation')return false;
   const day=String(e.date||'').slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
-  const timeUnverified=e.releaseTimeVerified===false||String(e.timeLabel||e.time||'').toUpperCase()==='TBA';
-  return timeUnverified?day<today:(Number.isFinite(Date.parse(e.date))&&Date.parse(e.date)<now);
+  const timeLabel=String(e.timeLabel||e.time||'');
+  const timeUnverified=e.releaseTimeVerified===false||timeLabel.toUpperCase()==='TBA';
+  const providerClockUnverified=timeUnverified&&/\b\d{1,2}:\d{2}\b/.test(timeLabel)&&!/TBA/i.test(timeLabel);
+  const scheduledTime=Date.parse(e.date);
+  return timeUnverified?day<today||(providerClockUnverified&&Number.isFinite(scheduledTime)&&scheduledTime<=now):(Number.isFinite(scheduledTime)&&scheduledTime<now);
  }).map(e=>({date:e.date,currency:e.currency||e.ccy,event:e.event,releaseState:e.releaseState||e.status||null,label:e.label||null,source:e.source||null,verificationStatus:e.verificationStatus||null}));
 }
 function periodKey(row){
