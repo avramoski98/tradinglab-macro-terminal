@@ -12,20 +12,38 @@ function seriesQuality(points){
  const name=state.series||'';
  const frequency=/weekly|claims/i.test(name)?'weekly':(/gdp|quarter|q\/q/i.test(name)||(state.currency==='NZD'&&/cpi|unemployment/i.test(name)))?'quarterly':'monthly';
  const required=frequency==='quarterly'?2:frequency==='weekly'?26:6;
- const verified=points.filter(e=>e.verificationStatus==='verified-primary'&&e.sourceUrl&&e.releaseDate&&e.sourceUpdatedAt&&e.referenceDate&&Number.isFinite(Number(e.actual)));
- const observations=new Set(verified.map(e=>e.reference||String(e.referenceDate).slice(0,7))).size;
+ const hasProvenance=e=>['verified-primary','verified-secondary'].includes(e.verificationStatus)&&e.sourceUrl&&e.releaseDate&&e.sourceUpdatedAt&&e.referenceDate&&Number.isFinite(Number(e.actual));
+ const verified=points.filter(hasProvenance);
+ const primary=verified.filter(e=>e.verificationStatus==='verified-primary');
+ const secondary=verified.filter(e=>e.verificationStatus==='verified-secondary');
+ const period=e=>e.reference||String(e.referenceDate||'').slice(0,7);
+ const distinct=rows=>[...new Set(rows.map(period).filter(Boolean))];
+ const periods=distinct(verified).sort((a,b)=>periodIndex(a)-periodIndex(b));
+ const primaryObservations=distinct(primary).length;
+ const secondaryObservations=distinct(secondary).length;
+ const observations=periods.length;
+ const periodIndex=p=>{
+  const q=String(p||'').match(/^(\\d{4})-Q([1-4])$/);
+  if(q)return Number(q[1])*12+Number(q[2])*3;
+  const m=String(p||'').match(/^(\\d{4})-(\\d{2})/);
+  return m?Number(m[1])*12+Number(m[2]):NaN;
+ };
+ const spanMonths=periods.length>1&&frequency!=='weekly'?periodIndex(periods.at(-1))-periodIndex(periods[0]):0;
+ const currentMonth=new Date().getUTCFullYear()*12+new Date().getUTCMonth()+1;
+ const recent=frequency==='weekly'||(Number.isFinite(periodIndex(periods.at(-1)))&&currentMonth-periodIndex(periods.at(-1))<=(frequency==='quarterly'?6:3));
+ const coverageComplete=observations>=required&&(frequency==='weekly'||(spanMonths>=(frequency==='quarterly'?3:5)&&recent));
  const latest=verified.map(e=>e.sourceUpdatedAt).filter(x=>Number.isFinite(Date.parse(x))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;
- const maxAgeDays=frequency==='quarterly'?120:frequency==='weekly'?14:50;
  const ageDays=latest?(Date.now()-Date.parse(latest))/86400000:null;
- const freshness=ageDays===null?'НЕПОТВРДЕН LAST UPDATE':ageDays>maxAgeDays?'STALE':'FRESH · потврден извор';
- return {frequency,required,observations,latest,freshness,complete:observations>=required};
+ const freshAgeDays=frequency==='quarterly'?110:frequency==='weekly'?14:45;
+ const watchAgeDays=frequency==='quarterly'?155:frequency==='weekly'?21:75;
+ const freshness=ageDays===null?'NO_VERIFIED_LAST_UPDATE':ageDays<0?'FUTURE_DATE_ERROR':ageDays<=freshAgeDays?'FRESH · проверен извор':ageDays<=watchAgeDays?'WATCH · постар проверен извор':'STALE';
+ return {frequency,required,observations,primaryObservations,secondaryObservations,spanMonths,latest,freshness,complete:coverageComplete};
 }
 function render(){const candidates=visible(),names=[...new Set(candidates.map(e=>e.event))];if(!names.includes(state.series))state.series=names[0]||'';const points=candidates.filter(e=>e.event===state.series);state.points=points;const last=points.at(-1),previous=points.at(-2),unit=last?.unit||'';
  $('title').textContent=def()[1];$('subtitle').textContent=state.currency+' · Историја на објави · '+state.months+' месеци';
- const verifiedCount=points.filter(e=>e.verificationStatus==='verified-primary').length;
  const quality=seriesQuality(points);
- const status=state.mode==='live'?'Поврзан извор · Проверено '+time(state.checkedAt):state.mode==='loading'?'Се проверува изворот…':`ПРОВЕРЕН ПРЕСЕК · ${verifiedCount}/${points.length} вредности во оваа серија потврдени од официјален извор · Проверка: ${time(state.checkedAt)}. Останатите се непроверена архива. Ова не е автоматски live историски извор.`;
- $('status').textContent=status+' · COVERAGE '+quality.observations+'/'+quality.required+' '+(quality.complete?'COMPLETE':'INCOMPLETE')+' · LAST UPDATE '+(quality.latest?date(quality.latest):'НЕПОТВРДЕН')+' · '+quality.freshness+(state.addendumWarning?' · CPI ADDENDUM НЕДОСТАПЕН':'');$('status').className='status '+(state.mode==='live'&&quality.complete&&quality.freshness.startsWith('FRESH')?'live':'');
+ const status=state.mode==='live'?'Поврзан извор · Проверено '+time(state.checkedAt):state.mode==='loading'?'Се проверува изворот…':`ПРОВЕРЕН ПРЕСЕК · ${quality.primaryObservations} primary / ${quality.secondaryObservations} secondary verified periods · Проверка: ${time(state.checkedAt)}. Историскиот пресек не е автоматски live извор.`;
+ $('status').textContent=status+' · COVERAGE '+quality.observations+'/'+quality.required+' '+(quality.complete?'COMPLETE':'INCOMPLETE')+' · P/S '+quality.primaryObservations+'/'+quality.secondaryObservations+' · LAST UPDATE '+(quality.latest?date(quality.latest):'НЕПОТВРДЕН')+' · '+quality.freshness+(state.addendumWarning?' · CPI ADDENDUM НЕДОСТАПЕН':'');$('status').className='status '+(state.mode==='live'&&quality.complete&&quality.freshness.startsWith('FRESH')?'live':'');
  $('series-name').innerHTML=names.length>1?`<label>Серија <select id="series">${names.map(n=>`<option ${n===state.series?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:esc(state.series||def()[1]);if($('series'))$('series').onchange=e=>{state.series=e.target.value;render();};
  $('unit').textContent=unit==='%'?'Проценти · единиците се исти во целата серија':unit==='K'?'Илјади лица (K)':unit==='B'?'Милијарди (B)':unit==='M'?'Милиони (M)':unit==='index'?'Индексни поени':'Оригинални единици на изворот';
  const periods=new Set(points.map(e=>e.referenceDate?.slice(0,7)||e.reference));const dated=points.filter(e=>e.releaseDate).length,verified=points.filter(e=>e.verificationStatus==='verified-primary').length;
@@ -33,7 +51,7 @@ function render(){const candidates=visible(),names=[...new Set(candidates.map(e=
  draw(points);$('ledger').innerHTML=points.slice().reverse().map((e,i)=>`<tr><td>${esc(e.releaseDate?date(e.releaseDate):'Непотврдено')}<small>${e.releaseDate?e.releaseTimeKnown===false?'Времето не е потврдено':new Date(e.releaseDate).toLocaleTimeString('en-GB',{timeZone:'Europe/Skopje',hour:'2-digit',minute:'2-digit'}):'Архивска вредност'}</small></td><td>${esc(e.reference||date(e.referenceDate))}</td><td>${esc(value(e.actual,e.unit))}</td><td>${esc(value(e.forecast,e.unit))}</td><td class="${e.surprise>0?'positive':e.surprise<0?'negative':''}">${e.surprise==null?'—':esc(value(e.surprise))+(e.unit==='%'?' pp':'')}</td><td>${esc(value(e.previous,e.unit))}</td><td>${e.priorBeforeRevision==null?'—':esc(value(e.priorBeforeRevision,e.unit)+' → '+value(e.previous,e.unit))}</td><td>${safeSource(e)}<small>${e.verificationStatus==='verified-primary'?'✓ Официјално потврдено · '+esc(e.stage||'final'):e.verificationStatus==='verified-secondary'?'◐ Проверено преку секундарен извор · не се брои во официјален COVERAGE':'Непроверена архива'}</small></td></tr>`).join('')||'<tr><td colspan="8">Нема достапни набљудувања за овој показател.</td></tr>';
  let change=last&&previous?last.actual-previous.actual:null;
  $('read').innerHTML='<h2>Како да го читаш податокот</h2><p>'+esc(!last?'Нема доволно податоци за оценка. Не се генерира заклучок од празна серија.':(change==null?'Достапна е само една објава.':`Последната вредност е ${change>0?'повисока':change<0?'пониска':'иста'} од претходната за ${value(Math.abs(change))}${unit==='%'?' процентни поени':''}.`))+' '+esc(/unemployment|claims/.test(state.indicator)?'Повисока невработеност или повеќе барања за помош означуваат послаб пазар на труд.':'Споредбата со прогнозата е одделна од трендот. Влијанието врз валутата зависи и од инфлацијата, каматите и очекувањата.')+' '+(state.mode!=='live'?'Само вредностите со ✓ имаат завршена проверка. Претходните периоди може да се ревидирани; ако датумот е непознат, оската го покажува периодот.':'')+'</p>';
- $('provenance').textContent='Проверка: '+time(state.checkedAt)+' · LAST UPDATE (извор): '+(quality.latest?time(quality.latest):'НЕПОТВРДЕН')+' · '+quality.freshness;$('export').disabled=!points.length;$('detail').textContent='Избери столбче за резултат, прогноза и извор.';
+ $('provenance').textContent='Проверка: '+time(state.checkedAt)+' · LAST UPDATE (извор): '+(quality.latest?time(quality.latest):'НЕПОТВРДЕН')+' · P/S '+quality.primaryObservations+'/'+quality.secondaryObservations+' · '+quality.freshness;$('export').disabled=!points.length;$('detail').textContent='Избери столбче за резултат, прогноза и извор.';
 }
 function safeSource(e){try{const u=new URL(e.sourceUrl);if(u.protocol==='https:'||u.protocol==='http:')return `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(e.source)} ↗</a>`;}catch{}return esc(e.source||'Непознат извор');}
 function detail(e){$('detail').innerHTML=`<b>${esc(e.event)}</b> · Објавено: ${esc(e.releaseDate?(e.releaseTimeKnown===false?date(e.releaseDate):time(e.releaseDate)):'непотврден датум')} · Период: ${esc(e.reference||date(e.referenceDate))}<br>Резултат: <b>${esc(value(e.actual,e.unit))}</b> · Прогноза: ${esc(value(e.forecast,e.unit))} · Претходно: ${esc(value(e.previous,e.unit))}${e.priorBeforeRevision==null?'':` · Ревизија на претходен период: ${esc(value(e.priorBeforeRevision,e.unit))} → ${esc(value(e.previous,e.unit))}`} · ${safeSource(e)}`;}
