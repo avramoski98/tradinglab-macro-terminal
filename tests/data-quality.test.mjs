@@ -3746,6 +3746,29 @@ test('22 Dec API WSB publication is secondary-confirmed without inventing the fu
  assert.equal(out.events.filter(e=>e.releaseState==='overdue'&&/^API Weekly Statistical Bulletin/.test(e.event)).length,0);
 });
 
+test('Weekly Focus includes verified publication-only secondary releases without a numeric Actual',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('function isVerifiedCatalyst(x)');
+ const end=html.indexOf('\nfunction weekBounds()',start);
+ assert.ok(start>=0&&end>start,'Weekly Focus verified-catalyst functions should exist');
+ const ctx={
+  liveEvents:[{date:'2026-12-22T22:30:00+01:00',currency:'USD',event:'API Weekly Statistical Bulletin · Dec 22 (crude highlight secondary)',actual:'Published',forecast:'—',previous:'—',verificationStatus:'verified-secondary-publication',sourceUrl:'https://uk.investing.com/economic-calendar/api-weekly-crude-oil-stock-656',sourceUpdatedAt:'2026-12-22T21:30:00Z',impact:'Secondary source confirms publication; full-report numeric Actual is not verified'}],
+  catalystKind:()=> 'MACRO',
+  num:()=>NaN,
+  catalystWeight:()=>0
+ };
+ vm.createContext(ctx);
+ vm.runInContext(html.slice(start,end),ctx);
+ assert.equal(ctx.isVerifiedCatalyst(ctx.liveEvents[0]),true);
+ const rows=ctx.scoredLiveEvents();
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].actual,'Published');
+ assert.equal(rows[0].result,'RELEASED · SECONDARY PUBLICATION');
+ assert.equal(rows[0].score,0,'publication-only confirmation must not create a numeric surprise');
+ assert.equal(rows[0].highImpact,false);
+ assert.ok((html.match(/isVerifiedCatalyst\(x\)/g)||[]).length>=2,'Weekly Focus and currency catalyst filters must accept the publication-only tier');
+});
+
 
 test('ECB effective deposit rate and probability bands roll forward on 23 Dec 2026 despite stale provider rate',()=>{
  const source=fs.readFileSync('api/rates.js','utf8');
