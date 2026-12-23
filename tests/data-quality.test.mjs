@@ -2166,14 +2166,14 @@ test('29 Oct BEA Q3 advance GDP is in G10 archive and USD growth chart with rele
  assert.equal(q3.verificationStatus,'verified-primary');
  assert.equal(q3.stage,'third estimate');
  assert.equal(q3.releaseDate,'2026-10-29T12:30:00Z');
- assert.match(q3.sourceUrl,/bea\.gov.*gdp-advance-estimate-3rd-quarter-2026/);
+ assert.match(q3.sourceUrl,/bea\.gov.*gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd/);
  assert.ok(rows.some(x=>x.reference==='2026-03')&&rows.some(x=>x.reference==='2026-06'));
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes("'USD|growth|gdp':{label:'Real GDP q/q annualized'"));
  assert.ok(html.includes("['2026-09',4.3]"));
  assert.ok(html.includes('Q3 third estimate released 23 Dec 2026'));
  assert.equal(d.audit.total,Object.values(d.currencies).flat().length);
- assert.equal(d.audit.verified,Object.values(d.currencies).flat().filter(x=>x.verificationStatus==='verified-primary').length);
+ assert.equal(d.audit.verified,Object.values(d.currencies).flat().filter(x=>['verified-primary','verified-secondary'].includes(x.verificationStatus)).length);
 });
 
 test('29 Oct ECB press conference publication clears fallback OVERDUE without claiming Q&A verified',()=>{
@@ -3307,6 +3307,7 @@ test('DOL Christmas-week Initial Jobless Claims is scheduled for 23 Dec, not 24 
  assert.equal(matches[0].date,'2026-12-23T14:30:00+01:00');
  assert.equal(matches[0].releaseState,'released');
  assert.equal(matches[0].sourceUrl,'https://www.dol.gov/ui/data.pdf');
+ assert.equal(matches[0].actual,'181K');
  assert.equal(fallback.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-24')&&/Initial Jobless Claims/.test(e.event)).length,0,'no stale 24 Dec claims release');
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-23T14:30:00+01:00',currency:'USD',event:'Unemployment Claims',releaseState:'scheduled',importance:'MED'},
@@ -3755,10 +3756,30 @@ test('DOL holiday-adjusted weekly claims are scheduled for 23 Dec and included i
  const claims=out.events.filter(e=>e.currency==='USD'&&/^Initial Jobless Claims · week ending 19 Dec 2026$/i.test(e.event));
  assert.equal(claims.length,1,'one canonical claims event');
  assert.equal(claims[0].date,'2026-12-23T14:30:00+01:00');
- assert.equal(claims[0].sourceUrl,'https://oui.doleta.gov/unemploy/archive.asp');
- assert.equal(claims[0].releaseState,'scheduled');
+ assert.equal(claims[0].sourceUrl,'https://www.dol.gov/ui/data.pdf');
+ assert.equal(claims[0].releaseState,'released');
+ assert.equal(claims[0].actual,'181K');
 });
 
+
+
+test('23 Dec BEA, Census and DOL releases clear scheduled G10 rows while missing Canada releases are overdue',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-23T13:41:30Z')});
+ const find=(currency,prefix)=>out.events.filter(e=>e.currency===currency&&e.event.startsWith(prefix));
+ for(const [prefix,actual] of [['GDP Third Estimate q/q · Q3 2026','4.3%'],['Core PCE Price Index m/m · Nov 2026','0.2%'],['PCE Price Index m/m · Nov 2026','0.1%'],['Durable Goods Orders m/m · Nov 2026','-1.6%'],['US Core Durable Goods Orders m/m · Nov 2026','-0.2%'],['Initial Jobless Claims · week ending 19 Dec 2026','181K']]){
+  const rows=find('USD',prefix);
+  assert.equal(rows.length,1,prefix+' must be a single canonical release');
+  assert.equal(rows[0].actual,actual);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+ }
+ for(const prefix of ['GDP by Industry m/m · Oct 2026','Canada Payroll Employment, Earnings and Hours · Oct 2026']){
+  const rows=find('CAD',prefix);
+  assert.equal(rows.length,1,prefix+' must remain a single scheduled event');
+  assert.equal(rows[0].releaseState,'overdue');
+  assert.equal(rows[0].actual,'—');
+ }
+});
 
 test('22 Dec Canada manufacturing and Census trade releases are verified in fallback',()=>{
  const html=fs.readFileSync('index.html','utf8');
