@@ -2378,7 +2378,8 @@ function officialScheduleState(o,now=new Date()){
  const nonNumericPublication=/\b(?:minutes|summary of deliberations|speech|speaks?|remarks|press conference|testimony|hearing|survey|monthly report|growth indicator|economic commentary|monetary policy accounts)\b/i.test(String(o.event||''));
  const subscriberOnlyPublication=o.subscriberOnly===true;
  const scheduledTime=Date.parse(o.date);
- const past=timeUnverified?day<today||(subscriberOnlyPublication&&Number.isFinite(scheduledTime)&&scheduledTime<=now.getTime()):(Number.isFinite(scheduledTime)&&scheduledTime<=now.getTime());
+ const providerClockUnverified=timeUnverified&&/\b\d{1,2}:\d{2}\b/.test(String(o.timeLabel||''))&&!/TBA/i.test(String(o.timeLabel||''));
+ const past=timeUnverified?day<today||(providerClockUnverified&&Number.isFinite(scheduledTime)&&scheduledTime<=now.getTime())||(subscriberOnlyPublication&&Number.isFinite(scheduledTime)&&scheduledTime<=now.getTime()):(Number.isFinite(scheduledTime)&&scheduledTime<=now.getTime());
  if(!past)return 'scheduled';
  return timeUnverified||nonNumericPublication||subscriberOnlyPublication?'awaiting-confirmation':'overdue';
 }
