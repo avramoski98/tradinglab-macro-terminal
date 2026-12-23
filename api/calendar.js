@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-23T00:25:57Z';
+const VERIFIED_AT='2026-12-23T06:36:19Z';
 const VERIFIED=[
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
@@ -2089,6 +2089,16 @@ const VERIFIED=[
   url:'https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf',
   status:'verified-primary',numericActualVerified:false,sourcePublishedAt:'2026-12-23T08:50:00+09:00',
   releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T01:44:00Z',force:true},
+ // 23 DEC 2026 · BOJ BIS LBS/CBS · OFFICIAL PUBLICATION CONFIRMED.
+ {day:'2026-12-23',time:'00:50',dateOverride:'2026-12-23T00:50:00+01:00',ccy:'JPY',
+  match:/^(?:Results of )?BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan(?: at End-September 2026| \\(end-Sept\\. 2026\\))?$/i,
+  event:'BIS International Locational & Consolidated Banking Statistics · End-Sep 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+  label:'RELEASED · BOJ OFFICIAL STATISTICS · PRIMARY VERIFIED',
+  source:'Bank of Japan published the Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan (end-September 2026) on 23 Dec 2026 at 08:50 JST. Net external claims reported by banks located in Japan were $3,650.5bn, up $130.5bn q/q. This is a multi-metric statistical release; no single numeric Actual is asserted.',
+  url:'https://www.boj.or.jp/en/statistics/bis/ibs/ehqibs.htm',
+  status:'verified-primary',numericActualVerified:false,sourcePublishedAt:'2026-12-22T23:50:00Z',
+  releaseTimeVerified:true,timeLabel:'00:50',verifiedAt:'2026-12-23T06:36:19Z',force:true},
 ];
 
 const OFFICIAL_UPCOMING=[
