@@ -1097,6 +1097,19 @@ const VERIFIED=[
   status:'verified-secondary',sourcePublishedAt:'2026-10-28',
   releaseTimeVerified:false,verifiedAt:'2026-10-28T09:19:00Z',force:true},
 
+ // 23 Dec 2026: AWP/Cash.ch and Keystone-SDA report the UBS-CFA December
+ // indicator at 9.8 (November 2.3). The 10:00 CET calendar slot is provider-sourced;
+ // the publication itself was reported at 10:30 CET.
+ {day:'2026-12-23',time:'10:00',dateOverride:'2026-12-23T10:00:00+01:00',ccy:'CHF',
+  match:/^(?:UBS Economic Expectations|ZEW Expectations|(?:Swiss )?Economic Sentiment Index)(?: ·.*)?$/i,
+  event:'UBS Economic Expectations · Dec 2026 (UBS-CFA survey)',
+  actual:'9.8',previous:'2.3',forecast:'—',importance:'LOW',
+  label:'RELEASED · UBS-CFA 9.8 · secondary verified',
+  source:'AWP/Cash.ch 23 Dec 2026 10:30 CET, citing UBS: UBS-CFA expectations rose to 9.8 from 2.3 in November; Keystone-SDA / Nau.ch independently corroborated the result. Survey ran 10–17 Dec with 51 analysts; no consensus asserted.',
+  url:'https://www.cash.ch/news/konjunkturerwartungen-hellen-sich-auf-994673',
+  status:'verified-secondary',sourcePublishedAt:'2026-12-23T09:30:00Z',
+  releaseTimeVerified:false,verifiedAt:'2026-12-23T09:30:00Z',force:true},
+
  // 28 Oct 2026 08:00 CET: November German consumer climate was published.
  // FinancialJuice reported -30.8 vs -30.6 prior at 07:00 UTC.
  // NIM's official schedule confirms the release time, but the original NIM
@@ -2386,7 +2399,7 @@ const OFFICIAL_UPCOMING=[
   timeLabel:'~16:30 ET / 22:30 CET',
   source:'American Petroleum Institute · 2026 WSB release schedule; subscriber-only report',
   url:'https://www.api.org/energy-insights/statistics/wsb'},
-{date:'2026-12-23T10:00:00+01:00',ccy:'CHF',event:'UBS Economic Expectations · Dec 2026 (survey)',match:/^UBS Economic Expectations$/i,importance:'LOW',source:'The public ForexFactory calendar lists UBS Economic Expectations at 10:00 CET on 23 Dec 2026. No public UBS/CFA result was located in this audit; keep the provider-only item awaiting confirmation rather than inventing an Actual.',url:'https://nfs.faireconomy.media/ff_calendar_thisweek.json',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'10:00 · provider time',scheduleVerificationStatus:'provider-unverified'},
+{date:'2026-12-23T10:00:00+01:00',ccy:'CHF',event:'UBS Economic Expectations · Dec 2026 (survey)',match:/^UBS Economic Expectations$/i,importance:'LOW',source:'The public calendar lists the UBS-CFA survey at 10:00 CET; AWP/Cash.ch and Keystone-SDA reported the December result at 10:30 CET. The verified secondary overlay supplies Actual 9.8; exact issuer release time remains unverified.',url:'https://nfs.faireconomy.media/ff_calendar_thisweek.json',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'10:00 · provider time',scheduleVerificationStatus:'provider-unverified'},
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){
