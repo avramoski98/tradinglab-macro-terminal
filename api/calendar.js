@@ -30,6 +30,16 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-23T15:00:00Z',releaseTimeVerified:true,timeLabel:'16:00',verifiedAt:'2026-12-23T15:42:00Z',force:true
 },
 
+{
+ day:'2026-12-23',time:'19:30',dateOverride:'2026-12-23T19:30:00+01:00',ccy:'CAD',
+ match:/^(?:BOC )?Summary of Deliberations$/i,event:'Summary of Deliberations',actual:'Published',previous:'—',forecast:'—',importance:'HIGH',
+ label:'PUBLISHED · BANK OF CANADA PRIMARY · SUMMARY AVAILABLE',
+ source:'Bank of Canada official Summary of Governing Council deliberations, published 23 Dec 2026. The document records the Governing Council discussion leading to the 9 Dec policy decision. The scheduled publication time was 13:30 ET; no numeric Actual is applicable.',
+ url:'https://www.bankofcanada.ca/2026/12/summary-of-governing-council-deliberations-fixed-announcement-date-of-december-9-2026/',
+ status:'verified-primary',numericActualVerified:false,
+ sourcePublishedAt:'2026-12-23T18:30:00Z',releaseTimeVerified:true,timeLabel:'19:30',verifiedAt:'2026-12-23T18:36:15Z',force:true
+},
+
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
  match:/^(?:CB Consumer Confidence|Conference Board Consumer Confidence|US Consumer Confidence)(?: ·.*)?$/i,
