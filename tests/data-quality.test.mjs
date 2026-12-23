@@ -2740,8 +2740,8 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-22|Vegetables and Pulses Data'"),'official ERS page and CSVs confirm the 22 Dec update');
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Fruit and Tree Nuts Data','Vegetables and Pulses Data','Food Price Outlook','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
- assert.ok(source.includes("const USDA_CONFLICTING_SCHEDULES={\n '2026-12-24|Livestock Slaughter':"),'surface the specific NASS ASB alternate schedule notice');
- assert.ok(source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'retain the NASS ASB notice as conflicting schedule evidence');
+ assert.ok(source.includes('const USDA_CONFLICTING_SCHEDULES={};'),'do not treat an unlisted third-party mirror as an official NASS reschedule');
+ assert.ok(!source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'do not elevate the third-party mirror over the current NASS calendar');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
@@ -3025,8 +3025,8 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(rescheduled.releaseState,'scheduled');
   assert.equal(rescheduled.actual,'—');
   assert.equal(rescheduled.sourceUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
-  assert.equal(rescheduled.conflictingScheduleUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
-  assert.match(rescheduled.note,/NASS Agricultural Statistics Board notice issued 16 Dec.*23 Dec.*24 Dec.*manual confirmation/i,event+' must expose the unresolved official schedule conflict');
+  assert.equal(rescheduled.conflictingScheduleUrl,null,'current NASS calendar is the controlling official schedule');
+  assert.match(rescheduled.note,/USDA multi-metric report/,'do not retain an unsupported third-party reschedule conflict');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not retain the unverified Dec 23 mirror date');
  }
 });
