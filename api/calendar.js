@@ -2606,6 +2606,8 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   // suppress only the matching official-schedule placeholder for that same survey.
   const germanPrimary=uniqueRows.find(v=>v.currency==='EUR'&&String(v.date||'').slice(0,10)==='2026-12-23'&&/^German Import Prices m\/m(?: ·.*)?$/i.test(String(v.event||''))&&v.releaseState==='released'&&v.verificationStatus==='verified-primary');
   const duplicateGermanImport=e.currency==='EUR'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/^German Import Prices m\/m(?: ·.*)?$/i.test(String(e.event||''))&&!!germanPrimary&&e!==germanPrimary;
+  const ubsAwaiting=uniqueRows.find(v=>v.currency==='CHF'&&String(v.date||'').slice(0,10)==='2026-12-23'&&/UBS Economic Expectations/i.test(String(v.event||''))&&v.releaseState==='awaiting-confirmation');
+  const duplicateUbs=e.currency==='CHF'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/UBS Economic Expectations/i.test(String(e.event||''))&&!!ubsAwaiting&&e!==ubsAwaiting;
   const cbiDay=String(e.date||'').slice(0,10);
   const duplicateCbiPlaceholder=e.currency==='GBP'&&e.releaseState!=='released'&&
    e.verificationStatus==='official-schedule'&&e.actual==='—'&&/CBI/i.test(String(e.event||''))&&
@@ -2615,7 +2617,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     /CBI/i.test(String(v.event||''))&&
     ((cbiDay==='2026-12-18'&&/Industrial Trends/i.test(String(e.event||''))&&/Industrial Trends/i.test(String(v.event||'')))||
      (cbiDay==='2026-12-21'&&/Distributive Trades/i.test(String(e.event||''))&&/Distributive Trades/i.test(String(v.event||'')))));
-  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport);
+  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
