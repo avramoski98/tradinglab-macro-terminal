@@ -4069,16 +4069,26 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('past unverified NASS reports await publication confirmation instead of false overdue',()=>{
- const fixedNow=Date.parse('2026-12-23T21:01:00+01:00');
+test('23 Dec NASS ESMIS publications are released only when official files exist',()=>{
+ const fixedNow=Date.parse('2026-12-23T21:36:16+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
- const row=context.usdaRows().find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Broiler Hatchery');
- assert.ok(row);
- assert.equal(row.releaseState,'awaiting-confirmation');
- assert.equal(row.label,'AWAITING CONFIRMATION');
- assert.equal(row.verificationStatus,'unverified');
- assert.equal(row.actual,'—');
+ const rows=context.usdaRows().filter(x=>String(x.date||'').startsWith('2026-12-23'));
+ for(const event of ['Broiler Hatchery','Cold Storage','Hogs and Pigs']){
+  const row=rows.find(x=>x.event===event);
+  assert.ok(row,event+' exists');
+  assert.equal(row.releaseState,'released');
+  assert.equal(row.label,'PUBLISHED');
+  assert.equal(row.verificationStatus,'verified-primary');
+  assert.match(row.publicationEvidenceUrl,/esmis\.nal\.usda\.gov\/publication/);
+  assert.equal(row.actual,'—');
+ }
+ const pending=rows.find(x=>x.event==='Poultry Slaughter');
+ assert.ok(pending);
+ assert.equal(pending.releaseState,'awaiting-confirmation');
+ assert.equal(pending.label,'AWAITING CONFIRMATION');
+ assert.equal(pending.verificationStatus,'unverified');
+ assert.equal(pending.actual,'—');
 });
