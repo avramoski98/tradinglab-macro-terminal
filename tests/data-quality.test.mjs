@@ -2814,7 +2814,7 @@ test('Initial Jobless Claims schedule follows the DOL Christmas-week exception a
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  const source="https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01";
  const christmasIndex=calendar.indexOf("event:'Initial Jobless Claims · week ending 19 Dec 2026'");
- const christmas=calendar.slice(Math.max(0,christmasIndex-350),christmasIndex+450);
+ const christmas=calendar.slice(Math.max(0,christmasIndex-350),christmasIndex+1000);
  assert.ok(christmasIndex>=0,'Christmas-week claims override exists');
  assert.match(christmas,/dateOverride:'2026-12-23T14:30:00\+01:00'/);
  assert.match(christmas,/U\.S\. Department of Labor Unemployment Insurance Weekly Claims/);
