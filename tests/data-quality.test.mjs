@@ -2978,7 +2978,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Broiler Hatchery','USDA NASS','https://esmis.nal.usda.gov/publication/broiler-hatchery/2026-12-23'],
   ['2026-12-23T21:00:00+01:00','Cold Storage','USDA NASS','https://esmis.nal.usda.gov/publication/cold-storage/2026-12-23'],
   ['2026-12-23T21:00:00+01:00','Hogs and Pigs','USDA NASS','https://esmis.nal.usda.gov/publication/hogs-and-pigs/2026-12-23'],
-  ['2026-12-23T21:00:00+01:00','Poultry Slaughter','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6688'],
+  ['2026-12-23T21:00:00+01:00','Poultry Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23'],
   ['2026-12-24T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/livestock-slaughter'],
   ['2026-12-24T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/publication/peanut-prices'],
   ['2026-12-24T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://esmis.nal.usda.gov/publication/slaughter-weekly'],
@@ -4085,4 +4085,25 @@ test('23 Dec NASS ESMIS publications are released only when official files exist
   assert.match(row.publicationEvidenceUrl,/esmis\.nal\.usda\.gov\/publication/);
   assert.equal(row.actual,'—','multi-metric report must not be reduced to a fabricated single Actual');
  }
+});
+
+
+test('23 Dec BEA November Personal Income and Outlays adds primary-verified income and spending catalysts',()=>{
+ const context={Date,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/calendar.js','utf8').replace(/^export /gm,''),context);
+ const apply=vm.runInContext('applyVerifiedReleaseOverlay',context);
+ const result=apply({events:[]},{now:new Date('2026-12-23T21:50:00Z')});
+ const income=result.events.find(x=>x.event==='Personal Income m/m · Nov 2026');
+ const spending=result.events.find(x=>x.event==='Personal Spending (current-dollar PCE) m/m · Nov 2026');
+ assert.ok(income,'November personal income should be included in static fallback');
+ assert.ok(spending,'November personal spending should be included in static fallback');
+ assert.equal(income.actual,'+0.3%');
+ assert.equal(income.previous,'+0.8%');
+ assert.equal(income.verificationStatus,'verified-primary');
+ assert.equal(income.releaseState,'released');
+ assert.equal(spending.actual,'+0.4%');
+ assert.equal(spending.previous,'+0.2%');
+ assert.equal(spending.verificationStatus,'verified-primary');
+ assert.equal(spending.releaseState,'released');
 });
