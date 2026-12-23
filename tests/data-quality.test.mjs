@@ -4076,19 +4076,13 @@ test('23 Dec NASS ESMIS publications are released only when official files exist
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
  const rows=context.usdaRows().filter(x=>String(x.date||'').startsWith('2026-12-23'));
- for(const event of ['Broiler Hatchery','Cold Storage','Hogs and Pigs']){
+ for(const event of ['Broiler Hatchery','Cold Storage','Hogs and Pigs','Poultry Slaughter']){
   const row=rows.find(x=>x.event===event);
   assert.ok(row,event+' exists');
   assert.equal(row.releaseState,'released');
   assert.equal(row.label,'PUBLISHED');
   assert.equal(row.verificationStatus,'verified-primary');
   assert.match(row.publicationEvidenceUrl,/esmis\.nal\.usda\.gov\/publication/);
-  assert.equal(row.actual,'—');
+  assert.equal(row.actual,'—','multi-metric report must not be reduced to a fabricated single Actual');
  }
- const pending=rows.find(x=>x.event==='Poultry Slaughter');
- assert.ok(pending);
- assert.equal(pending.releaseState,'awaiting-confirmation');
- assert.equal(pending.label,'AWAITING CONFIRMATION');
- assert.equal(pending.verificationStatus,'unverified');
- assert.equal(pending.actual,'—');
 });
