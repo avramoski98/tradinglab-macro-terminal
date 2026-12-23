@@ -2740,8 +2740,8 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-22|Vegetables and Pulses Data'"),'official ERS page and CSVs confirm the 22 Dec update');
  for(const name of ['Chickens and Eggs','Milk Production','Cotton Ginnings','Fruit and Tree Nuts Data','Vegetables and Pulses Data','Food Price Outlook','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices','Slaughter Weekly'])assert.ok(source.includes(name),name+' should be present in the holiday-week schedule');
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
- assert.ok(source.includes('const USDA_CONFLICTING_SCHEDULES={}'),'no unresolved third-party schedule conflict remains');
- assert.ok(!source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'do not retain the superseded PublicNow mirror as a conflict');
+ assert.ok(source.includes("const USDA_CONFLICTING_SCHEDULES={\\n '2026-12-24|Livestock Slaughter':"),'surface the specific NASS ASB alternate schedule notice');
+ assert.ok(source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'retain the NASS ASB notice as conflicting schedule evidence');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
@@ -3806,7 +3806,7 @@ test('23 Dec Census/HUD November New Home Sales is released after its official 1
  assert.equal(rows[0].verificationStatus,'verified-primary');
  assert.equal(rows[0].sourceUrl,'https://www.census.gov/construction/nrs/current/index.html');
  const html=fs.readFileSync('index.html','utf8');
- const start=html.indexOf('const VERIFIED_STATIC_CATALYSTS=['),end=html.indexOf('\\n];',start);
+ const start=html.indexOf('const VERIFIED_STATIC_CATALYSTS=['),end=html.indexOf('\n];',start);
  assert.ok(start>=0&&end>start,'verified static catalyst fallback exists');
  const block=html.slice(start,end);
  assert.match(block,/New Home Sales · Nov 2026/);
@@ -3826,7 +3826,7 @@ test('23 Dec EIA WPSR crude inventory release is primary-verified and not left O
  assert.equal(crude.verificationStatus,'verified-primary');
  assert.equal(crude.sourceUrl,'https://ir.eia.gov/wpsr/psw00.csv');
  assert.equal(crude.label,'RELEASED · EIA PRIMARY');
- assert.match(crude.note,/Release_Date 2026-12-23.*423\\.309M.*422\\.481M/i);
+ assert.match(crude.note,/Release_Date 2026-12-23.*423\.309M.*422\.481M/i);
 });
 
 test('22 Dec Canada manufacturing and Census trade releases are verified in fallback',()=>{
