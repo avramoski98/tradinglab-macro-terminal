@@ -2743,7 +2743,7 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
- assert.ok(source.includes("['2026-12-23','17:00','Food Price Outlook'"),'USDA Agency Reports confirms 11:00 AM ET');
+ assert.ok(source.includes("['2026-12-23','TBA','Food Price Outlook'"),'ERS confirms the date but does not publish a release time');
  assert.ok(source.includes("['2026-12-24','21:00','Livestock Slaughter'"),'current USDA Agency Reports and ESMIS schedule Livestock Slaughter for Dec 24 at 3:00 PM ET');
  assert.ok(source.includes("['2026-12-24','21:00','Peanut Prices'"),'current USDA Agency Reports and ESMIS schedule Peanut Prices for Dec 24 at 3:00 PM ET');
  assert.ok(source.includes("['2026-12-24','21:00','Slaughter Weekly'"),'current USDA Agency Reports schedules Slaughter Weekly for Dec 24 at 3:00 PM ET');
@@ -2965,10 +2965,10 @@ test('USDA commodity calendar marks ERS data releases published when official fi
    ['2026-12-22T20:00:00','Fruit and Tree Nuts Data','USDA ERS','https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity'],
    ['2026-12-22T20:00:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
   ['2026-12-22T21:00:00','Milk Production','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796202/mkpr1226.pdf'],
-  ['2026-12-23T17:00:00','Food Price Outlook','USDA ERS',scheduleUrl],
-  ['2026-12-24T21:00:00','Livestock Slaughter','USDA NASS',scheduleUrl],
-  ['2026-12-24T21:00:00','Peanut Prices','USDA NASS',scheduleUrl],
-  ['2026-12-24T21:00:00','Slaughter Weekly','USDA NASS',scheduleUrl],
+  ['2026-12-23T00:00:00+01:00','Food Price Outlook','USDA ERS',scheduleUrl],
+  ['2026-12-24T21:00:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/livestock-slaughter'],
+  ['2026-12-24T21:00:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/publication/peanut-prices'],
+  ['2026-12-24T21:00:00','Slaughter Weekly','USDA NASS','https://esmis.nal.usda.gov/publication/slaughter-weekly'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS',nassUrl],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS',nassUrl],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS',nassUrl],
@@ -2982,7 +2982,8 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(row.source,source);
   assert.equal(row.actual,'—','do not fabricate a single Actual for a multi-metric report');
   assert.equal(row.sourceUrl,url);
-  assert.equal(row.releaseTimeVerified,true,'the USDA agency/NASS calendar provides an explicit release time');
+  assert.equal(row.releaseTimeVerified,event==='Food Price Outlook'?false:true,'do not claim an unverified USDA release time');
+  if(event==='Food Price Outlook'){assert.equal(row.releaseState,'scheduled');assert.match(row.note,/does not publish a release time/i);}
  }
  const vegetables=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Vegetables and Pulses Data');
  const fruit=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Fruit and Tree Nuts Data');
