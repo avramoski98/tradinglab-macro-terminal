@@ -272,11 +272,8 @@ const USDA_SCHEDULE_REPORTS={
  '2026-12-24|Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices',
  '2026-12-24|Slaughter Weekly':'https://esmis.nal.usda.gov/publication/slaughter-weekly'
 };
-const USDA_CONFLICTING_SCHEDULES={
- '2026-12-24|Livestock Slaughter':'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE',
- '2026-12-24|Peanut Prices':'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE',
- '2026-12-24|Slaughter Weekly':'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'
-};
+// No alternate Dec 23 reschedule appears in the official 2026 NASS ASB Notices index; use the current NASS Reports by Date calendar.
+const USDA_CONFLICTING_SCHEDULES={};
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
 function surprise(event,actual,forecast){const a=num(actual),f=num(forecast);if(!Number.isFinite(a)||!Number.isFinite(f))return'—';if(a===f)return'IN LINE';const lower=/crude oil inventories|natural gas storage|gasoline inventories/i.test(event);return lower?(a<f?'BULLISH':'BEARISH'):(a>f?'BEAT':'MISS');}
@@ -291,7 +288,7 @@ function usdaRows(){
    lastUpdate:published?date:null,previous:'—',forecast:format,actual:'—',
    label:published?'PUBLISHED':past?'UNVERIFIED':'PENDING',
    releaseState:published?'released':past?'overdue':'scheduled',releaseTimeVerified:time!=='TBA',impact:'Report-driven',
-    note:source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):!published&&date==='2026-12-24'&&['Livestock Slaughter','Peanut Prices','Slaughter Weekly'].includes(event)?'Current USDA Agency Reports and ESMIS list this report on 24 Dec 2026 at 3:00 PM ET, while a specific NASS Agricultural Statistics Board notice issued 16 Dec says it was moved to 23 Dec 2026 at 3:00 PM ET because federal offices close on 24 Dec. Conflicting official schedule evidence remains; keep both sources visible and require manual confirmation. No publication or numeric Actual is inferred.':published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
+    note:source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):published?(event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
 async function ff(url){try{const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'TradingLabMacroTerminal/5.1'},cache:'no-store'});if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}
