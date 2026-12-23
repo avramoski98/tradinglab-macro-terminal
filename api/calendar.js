@@ -2211,6 +2211,22 @@ const VERIFIED=[
 },
 {
  day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
+ match:/^(?:Personal Income(?: m\/m)?|Personal Income Change)(?: ·.*)?$/i,event:'Personal Income m/m · Nov 2026',actual:'+0.3%',previous:'+0.8%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · BEA PRIMARY · PERSONAL INCOME +0.3% M/M',
+ source:'BEA Personal Income and Outlays, November 2026, released 23 Dec 2026 at 08:30 ET: personal income increased $94.3 billion (+0.3% m/m); October was +0.8%. No consensus asserted.',
+ url:'https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T21:36:00Z',force:true
+},
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
+ match:/^(?:Personal Spending(?: m\/m)?|Personal Consumption Expenditures(?: m\/m)?|Consumer Spending(?: m\/m)?)(?: ·.*)?$/i,event:'Personal Spending (current-dollar PCE) m/m · Nov 2026',actual:'+0.4%',previous:'+0.2%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · BEA PRIMARY · PERSONAL SPENDING +0.4% M/M',
+ source:'BEA Personal Income and Outlays, November 2026, released 23 Dec 2026 at 08:30 ET: current-dollar PCE increased $89.2 billion (+0.4% m/m); October was +0.2%. Real PCE increased +0.3% m/m; the personal saving rate was 4.2%. No consensus asserted.',
+ url:'https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T21:36:00Z',force:true
+},
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
  match:/^(?:Initial Jobless Claims|Unemployment Claims)(?: ·.*)?$/i,event:'Initial Jobless Claims · week ending 19 Dec 2026',actual:'181K',previous:'181K',forecast:'—',importance:'MED',
  label:'RELEASED · DOL PRIMARY · 181K',source:"U.S. Department of Labor Unemployment Insurance Weekly Claims, released 23 Dec 2026 at 08:30 ET: seasonally adjusted initial claims were 181,000 for the week ending 19 Dec, unchanged from the prior unrevised 181,000; four-week average 184,500, down 2,500.",url:'https://www.dol.gov/ui/data.pdf',status:'verified-primary',numericActualVerified:true,
  sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T13:36:44Z',force:true
