@@ -19,9 +19,9 @@ function seriesQuality(points){
  const period=e=>e.reference||String(e.referenceDate||'').slice(0,7);
  const distinct=rows=>[...new Set(rows.map(period).filter(Boolean))];
  const periodIndex=p=>{
-  const q=String(p||'').match(/^(\\d{4})-Q([1-4])$/);
+  const q=String(p||'').match(/^(\d{4})-Q([1-4])$/);
   if(q)return Number(q[1])*12+Number(q[2])*3;
-  const m=String(p||'').match(/^(\\d{4})-(\\d{2})/);
+  const m=String(p||'').match(/^(\d{4})-(\d{2})/);
   return m?Number(m[1])*12+Number(m[2]):NaN;
  };
  const periods=distinct(verified).sort((a,b)=>periodIndex(a)-periodIndex(b));
