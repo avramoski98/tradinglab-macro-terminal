@@ -2357,7 +2357,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
  for(const o of VERIFIED){
   const matchDays=o.matchDays||[o.day];
   const matchingIndices=rows.map((e,index)=>({e,index})).filter(({e})=>e.currency===o.ccy&&matchDays.includes(String(e.date||'').slice(0,10))&&o.match.test(String(e.event||''))).map(x=>x.index);
-  const i=matchingIndices.find(index=>rows[index].releaseState==='released'&&['verified-primary','verified-secondary'].includes(rows[index].verificationStatus))??matchingIndices[0]??-1;
+  const i=matchingIndices.find(index=>rows[index].releaseState==='released'&&['verified-primary','verified-secondary','verified-secondary-publication'].includes(rows[index].verificationStatus))??matchingIndices[0]??-1;
   const base=i>=0?rows[i]:null;
   if(!base&&!matchDays.some(day=>activeDates.has(day))&&!o.force)continue;
   const record={
@@ -2384,7 +2384,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   if(o.fullScheduleOnly&&!options.includeFullSchedule)continue;
   const matchDays=new Set([o.date.slice(0,10),...(o.matchDays||[])]);
   const matchingIndices=rows.map((e,index)=>({e,index})).filter(({e})=>e.currency===o.ccy&&matchDays.has(String(e.date||'').slice(0,10))&&o.match.test(String(e.event||''))).map(x=>x.index);
-  const matching=matchingIndices.find(index=>rows[index].releaseState==='released'&&['verified-primary','verified-secondary'].includes(rows[index].verificationStatus))??matchingIndices[0]??-1;
+  const matching=matchingIndices.find(index=>rows[index].releaseState==='released'&&['verified-primary','verified-secondary','verified-secondary-publication'].includes(rows[index].verificationStatus))??matchingIndices[0]??-1;
   if(matching>=0){
    // ForexFactory has shown 06:30 CET for the BoJ 15:30 JST press conference;
    // 15:30 JST is 07:30 CET after the 25 Oct DST change. Override the feed time.
@@ -2442,7 +2442,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
      event:o.event,importance:o.importance,source:o.source,sourceUrl:o.url,
      verificationStatus:'official-schedule',releaseTimeVerified:true};
    }
-   const preserveVerified=rows[matching].releaseState==='released'&&['verified-primary','verified-secondary'].includes(rows[matching].verificationStatus);
+   const preserveVerified=rows[matching].releaseState==='released'&&['verified-primary','verified-secondary','verified-secondary-publication'].includes(rows[matching].verificationStatus);
    const preserveReleased=rows[matching].releaseState==='released',current=rows[matching];
    const state=preserveReleased?'released':officialScheduleState(o,scheduleNow);
    const label=preserveReleased?(current.label||'RELEASED'):(state==='overdue'?'OVERDUE · publication unverified':state==='awaiting-confirmation'?'Awaiting confirmation · publication':o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official');
