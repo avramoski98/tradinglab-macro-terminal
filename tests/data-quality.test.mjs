@@ -3894,3 +3894,22 @@ test('23 Dec MHLW October final clears checking in live and fallback calendar wi
   assert.equal(rows[0].releaseTimeVerified,true);
  }
 });
+
+
+test('23 Dec German import prices is primary verified and UBS survey remains awaiting confirmation',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-23T08:00:00+01:00',currency:'EUR',event:'German Import Prices m/m',actual:'—',releaseState:'overdue',importance:'MED'},
+  {date:'2026-12-23T10:00:00+01:00',currency:'CHF',event:'UBS Economic Expectations',actual:'—',releaseState:'overdue',importance:'LOW'}
+ ]},{includeFullSchedule:true});
+ const imp=out.events.filter(e=>e.currency==='EUR'&&/^German Import Prices m\\/m · Nov 2026$/.test(e.event));
+ assert.equal(imp.length,1);
+ assert.equal(imp[0].actual,'-0.3%');
+ assert.equal(imp[0].previous,'+1.8%');
+ assert.equal(imp[0].releaseState,'released');
+ assert.equal(imp[0].verificationStatus,'verified-primary');
+ const ubs=out.events.filter(e=>e.currency==='CHF'&&/UBS Economic Expectations/.test(e.event));
+ assert.equal(ubs.length,1);
+ assert.equal(ubs[0].releaseState,'awaiting-confirmation');
+ assert.equal(ubs[0].verificationStatus,'provider-unverified');
+ assert.equal(out.events.filter(e=>e.currency==='EUR'&&/German Import Prices/.test(e.event)&&e.releaseState==='overdue').length,0);
+});
