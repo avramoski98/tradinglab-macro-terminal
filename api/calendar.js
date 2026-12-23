@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-23T10:36:16Z';
+const VERIFIED_AT='2026-12-23T13:36:44Z';
 const VERIFIED=[
 // 22 DEC 2026 · US CONSUMER CONFIDENCE · CONFERENCE BOARD PRIMARY ACTUAL; REUTERS CONSENSUS SECONDARY.
 {day:'2026-12-22',time:'16:00',dateOverride:'2026-12-22T16:00:00+01:00',ccy:'USD',
@@ -2152,7 +2152,31 @@ const VERIFIED=[
  source:'Statistics Sweden (SCB) statistical news, published 23 Dec 2026 at 08:00 CET: Producer Price Index rose 2.7% m/m in November.',
  url:'https://www.scb.se/hitta-statistik/statistik-efter-amne/priser-och-ekonomiska-tendenser/priser/prisindex-i-producent-och-importled-ppi/pong/statistiknyhet/prisindex-i-producent--och-importled-november-2026/',
  status:'verified-primary',numericActualVerified:true,sourcePublishedAt:'2026-12-23T08:00:00+01:00',
- releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T11:36:00Z',force:true},
+ releaseTimeVerified:true,timeLabel:'08:00',verifiedAt:'2026-12-23T11:36:00Z',force:true},,
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
+ match:/^(?:GDP Third Estimate q\/q|GDP q\/q|Final GDP q\/q)(?: ·.*)?$/i,event:'GDP Third Estimate q/q · Q3 2026',actual:'4.3%',previous:'4.3%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · BEA PRIMARY · Q3 GDP 4.3% SAAR',source:"U.S. Bureau of Economic Analysis, GDP Third Estimate released 23 Dec 2026 at 08:30 ET: real GDP increased 4.3% SAAR in Q3, unchanged from the second estimate. Current-dollar GDP +6.3%; real final sales to private domestic purchasers +5.5%; core PCE price index +2.6% SAAR.",url:'https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T13:36:44Z',force:true
+},
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
+ match:/^(?:Core PCE Price Index m\/m|Core PCE)(?: ·.*)?$/i,event:'Core PCE Price Index m/m · Nov 2026',actual:'0.2%',previous:'0.3%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · BEA PRIMARY · CORE PCE +0.2% M/M',source:"BEA Personal Income and Outlays, November 2026, released 23 Dec 2026 at 08:30 ET: core PCE price index +0.2% m/m and +3.4% y/y; October monthly change was +0.3%. No consensus asserted.",url:'https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T13:36:44Z',force:true
+},
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
+ match:/^(?:PCE Price Index m\/m|PCE Price Index)(?: ·.*)?$/i,event:'PCE Price Index m/m · Nov 2026',actual:'0.1%',previous:'0.3%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · BEA PRIMARY · PCE +0.1% M/M',source:"BEA Personal Income and Outlays, November 2026, released 23 Dec 2026 at 08:30 ET: headline PCE price index +0.1% m/m and +3.8% y/y; October monthly change was +0.3%. No consensus asserted.",url:'https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T13:36:44Z',force:true
+},
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
+ match:/^(?:Initial Jobless Claims|Unemployment Claims)(?: ·.*)?$/i,event:'Initial Jobless Claims · week ending 19 Dec 2026',actual:'181K',previous:'181K',forecast:'—',importance:'MED',
+ label:'RELEASED · DOL PRIMARY · 181K',source:"U.S. Department of Labor Unemployment Insurance Weekly Claims, released 23 Dec 2026 at 08:30 ET: seasonally adjusted initial claims were 181,000 for the week ending 19 Dec, unchanged from the prior unrevised 181,000; four-week average 184,500, down 2,500.",url:'https://www.dol.gov/ui/data.pdf',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T13:36:44Z',force:true
+}
 ];
 
 const OFFICIAL_UPCOMING=[
