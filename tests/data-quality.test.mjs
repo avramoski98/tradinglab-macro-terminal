@@ -640,7 +640,7 @@ test('Swiss SECO unemployment has six verified monthly observations and publicat
  assert.deepEqual(rows.map(x=>x.actual),[3.0,3.1,3.1,3.1,3.1,3.1]);
  assert.deepEqual(rows.map(x=>x.releaseDate),['2026-05-07','2026-06-04','2026-07-06','2026-08-06','2026-09-07','2026-10-06']);
  assert.ok(rows.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl.includes('seco.admin.ch')&&x.sourceUpdatedAt&&x.releaseTimeKnown===false));
- assert.equal(d.audit.verified,Object.values(d.currencies).flat().filter(x=>x.verificationStatus==='verified-primary').length);
+ assert.equal(d.audit.primaryVerified,Object.values(d.currencies).flat().filter(x=>x.verificationStatus==='verified-primary').length);
 });
 
 
@@ -3223,8 +3223,8 @@ test('USD weekly initial claims Oct 31–Dec 12 2026 are primary-verified from o
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,541);
- assert.equal(archive.audit.verified,521);
+ assert.equal(archive.audit.total,542);
+ assert.equal(archive.audit.verified,522);
 });
 
 
@@ -3238,7 +3238,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,486);
+ assert.equal(archive.audit.primaryVerified,487);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
@@ -3481,7 +3481,7 @@ test('21 Dec USDA Chickens and Eggs is released after ESMIS confirms publication
  assert.equal(row.label,'PUBLISHED');
  assert.equal(row.actual,'—','multi-metric report must not be collapsed into a fabricated numeric Actual');
  assert.equal(row.sourceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt');
- assert.equal(row.lastUpdate,'2026-12-21T21:00:00+01:00');
+ assert.equal(row.lastUpdate,'2026-12-21');
  assert.match(row.note,/9\.3786 billion \(\+7% y\/y\)/);
  assert.match(row.note,/391\.346 million \(\+6%\)/);
 });
@@ -3524,7 +3524,8 @@ test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Sur
  assert.equal(richmond.forecastSourceUrl,'https://www.myfxbook.com/forex-economic-calendar/united-states/richmond-fed-manufacturing-index');
  assert.equal(out.events.filter(e=>e.currency==='USD'&&/Consumer Confidence · Dec 2026/.test(e.event)).length,1);
  assert.equal(out.events.filter(e=>e.currency==='USD'&&String(e.date||'').slice(0,10)==='2026-12-22'&&/Richmond Fed Manufacturing/.test(e.event)).length,1);
- assert.equal(boj.releaseState,'scheduled');
+ assert.equal(boj.releaseState,'released');
+  assert.equal(boj.verificationStatus,'verified-secondary');
 });
 
 test('22 Dec ADP NER Pulse and Canada NHPI primary actuals clear overdue rows and populate fallback',()=>{
