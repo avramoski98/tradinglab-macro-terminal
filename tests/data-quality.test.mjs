@@ -2813,15 +2813,16 @@ test('Weekly Focus deduplication prefers verified calendar provenance over legac
 test('Initial Jobless Claims schedule follows the DOL Christmas-week exception and standard Thursday dates',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  const source="https://fred.stlouisfed.org/releases/calendar?rid=180&ve=2026-12-31&view=year&vs=2026-12-01";
- const christmas=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 19 Dec 2026"));
- assert.ok(christmas,'Christmas-week claims override exists');
+ const christmasIndex=calendar.indexOf("event:'Initial Jobless Claims · week ending 19 Dec 2026'");
+ const christmas=calendar.slice(Math.max(0,christmasIndex-350),christmasIndex+450);
+ assert.ok(christmasIndex>=0,'Christmas-week claims override exists');
  assert.match(christmas,/dateOverride:'2026-12-23T14:30:00\+01:00'/);
  assert.match(christmas,/U\.S\. Department of Labor official weekly claims release schedule/);
  assert.ok(christmas.includes("url:'https://www.dol.gov/ui/data.pdf'"));
  assert.doesNotMatch(christmas,/date:'2026-12-24T14:30:00\+01:00'/);
  const yearEnd=calendar.split('\n').find(line=>line.includes("Initial Jobless Claims · week ending 26 Dec 2026"));
  assert.ok(yearEnd,'year-end claims override exists');
- assert.match(yearEnd,/dateOverride:'2026-12-31T14:30:00\+01:00'/);
+ assert.match(yearEnd,/date:'2026-12-31T14:30:00\+01:00'/);
  assert.ok(yearEnd.includes("url:'"+source+"'"));
  assert.ok(calendar.includes("2027-01-07T14:30:00+01:00"));
 });
@@ -2922,7 +2923,11 @@ test('per-currency Weekly Focus catalysts are restricted to verified releases fr
   {ccy:'USD',event:'newer',date:'2026-12-21T08:00:00Z',verificationStatus:'verified-primary',sourceUrl:'https://example.com/newer',actual:'3'},
   {ccy:'USD',event:'future',date:'2026-12-22T08:00:00Z',verificationStatus:'verified-primary',sourceUrl:'https://example.com/future',actual:'4'}
  ];
- const helper=vm.runInNewContext('(()=>{'+source+';return recentFocusCatalysts})()', {Date:FixedDate,allCatalysts:()=>rows});
+ const verifyStart=html.indexOf('function isVerifiedCatalyst(');
+ const verifyEnd=html.indexOf('\nfunction ',verifyStart+10);
+ assert.ok(verifyStart>=0&&verifyEnd>verifyStart,'isVerifiedCatalyst helper exists');
+ const verifySource=html.slice(verifyStart,verifyEnd);
+ const helper=vm.runInNewContext('(()=>{'+verifySource+';'+source+';return recentFocusCatalysts})()', {Date:FixedDate,allCatalysts:()=>rows});
  assert.deepEqual(Array.from(helper('USD',10),x=>x.event),['newer','recent']);
 });
 
@@ -3021,7 +3026,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(rescheduled.actual,'—');
   assert.equal(rescheduled.sourceUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
   assert.equal(rescheduled.conflictingScheduleUrl,null);
-  assert.match(rescheduled.note,/official schedules agree; no unresolved date conflict remains/i,event+' must reflect the current official schedule');
+  assert.match(rescheduled.note,/official schedules agree and no unresolved date conflict remains/i,event+' must reflect the current official schedule');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not retain the unverified Dec 23 mirror date');
  }
 });
@@ -3549,8 +3554,8 @@ test('21 Dec USDA Chickens and Eggs is released after ESMIS confirms publication
 });
 
 
-test('22 Dec RBA and CBI Growth Indicator are released while the CBI Service Survey awaits confirmation',()=>{
- const now=new Date('2026-12-22T17:36:16Z');
+test('22 Dec RBA/CBI and 23 Dec BoJ releases reconcile while the CBI Service Survey awaits confirmation',()=>{
+ const now=new Date('2026-12-23T14:36:16Z');
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
  const find=(ccy,re)=>out.events.find(e=>e.currency===ccy&&re.test(e.event));
  const rba=find('AUD',/RBA Monetary Policy Meeting Minutes/);
