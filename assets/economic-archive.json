@@ -11744,7 +11744,7 @@
         "Statistics Norway — October 2026 industrial production and November 2026 PPI tables",
         "Japan Ministry of Health, Labour and Welfare — October 2026 Monthly Labour Survey final"
       ],
-      "notes": "Backfilled 18 missing monthly observations from official statistical releases/time-series tables, including two final October 2026 Japan MHLW wage observations. No values were inferred."
+      "notes": "Backfilled 18 missing monthly observations from official statistical releases/time-series tables, including two final October 2026 Japan MHLW wage observations. No values were inferred. BLS did not publish October 2026 12-month CPI changes because October 2025 CPI indexes were unavailable; those gaps remain intentionally blank."
     },
     "provenanceComplete": 538,
     "undatedVerified": 0,
