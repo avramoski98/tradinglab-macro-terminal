@@ -1067,6 +1067,16 @@ test('22 Dec Norway LFS unemployment is released with SSB primary provenance in 
 });
 
 
+test('every official upcoming calendar overlay row has a valid date',()=>{
+ const calendar=fs.readFileSync('api/calendar.js','utf8');
+ const start=calendar.indexOf('const OFFICIAL_UPCOMING=[');
+ const end=calendar.indexOf('\n];',start);
+ assert.ok(start>=0&&end>start,'OFFICIAL_UPCOMING array exists');
+ const entries=[...calendar.slice(start,end).matchAll(/\{([^{}]*)\}/gs)].map(m=>m[1]);
+ assert.ok(entries.length>0);
+ assert.ok(entries.every(entry=>/\bdate\s*:/.test(entry)),'every official upcoming overlay row needs a date before applyVerifiedReleaseOverlay calls date.slice');
+});
+
 test('Canada S&P manufacturing PMI has seven May-November observations with explicit primary versus secondary provenance',()=>{
  const d=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const rows=d.currencies.CAD.filter(x=>x.event==='S&P Manufacturing PMI'&&x.reference>='2026-05'&&x.reference<='2026-11').sort((a,b)=>a.reference.localeCompare(b.reference));
