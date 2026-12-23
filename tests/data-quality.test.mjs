@@ -3236,8 +3236,44 @@ test('USD weekly initial claims Oct 31–Dec 12 2026 are primary-verified from o
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,542);
- assert.equal(archive.audit.verified,522);
+ assert.equal(archive.audit.total,558);
+ assert.equal(archive.audit.verified,538);
+});
+
+
+test('G10 monthly history backfills 16 official missing observations without fabricating unavailable CPI y/y data',()=>{
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ const expected=[
+  ['USD','Average Hourly Earnings y/y','2026-10',3.1],
+  ['GBP','Unemployment rate · SA','2026-08',4.6],
+  ['GBP','Unemployment rate · SA','2026-09',4.7],
+  ['JPY','Household Consumption Expenditure y/y · real','2026-09',-6.8],
+  ['JPY','Core CPI excluding fresh food and energy y/y','2026-10',2.2],
+  ['JPY','Core CPI excluding fresh food y/y','2026-10',2.2],
+  ['JPY','Headline CPI y/y','2026-10',2.3],
+  ['JPY','Average Cash Earnings y/y','2026-09',4.4],
+  ['JPY','Real Wage Growth y/y','2026-09',2.0],
+  ['CHF','CPI y/y','2026-10',1.5],
+  ['CHF','Unemployment rate · SA','2026-10',3.1],
+  ['CAD','Core CPI-median y/y','2026-10',2.0],
+  ['CAD','Core CPI-trim y/y','2026-10',1.8],
+  ['SEK','Unemployment rate · SA smoothed','2026-10',8.6],
+  ['NOK','Manufacturing Production m/m · SA','2026-09',0.0],
+  ['NOK','Producer Price Index (PPI) total y/y','2026-10',59.1]
+ ];
+ for(const [ccy,event,reference,actual] of expected){
+  const row=(archive.currencies[ccy]||[]).find(x=>x.event===event&&x.reference===reference);
+  assert.ok(row,ccy+' '+event+' '+reference+' should be present');
+  assert.equal(row.actual,actual,ccy+' '+event+' '+reference);
+  assert.equal(row.verificationStatus,'verified-primary');
+  assert.ok(row.sourceUrl&&row.sourceUpdatedAt&&row.releaseDate,'official provenance required');
+ }
+ assert.equal(archive.audit.lastBackfill.addedRows,16);
+ assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,16);
+ assert.equal(archive.audit.primaryVerified,503);
+ assert.equal(archive.audit.secondaryVerified,35);
+ assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
+ assert.match(archive.audit.lastBackfill.notes,/October 2025 CPI indexes were unavailable/);
 });
 
 
@@ -3251,7 +3287,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,487);
+ assert.equal(archive.audit.primaryVerified,503);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
