@@ -1,4 +1,3 @@
-import legacyHandler from '../lib/calendar-legacy.mjs';
 
 // Source-confirmed releases, added without inventing market consensus.
 const VERIFIED_AT='2026-12-23T10:36:16Z';
@@ -2605,6 +2604,8 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   // CBI's public schedule and the verified release overlay can both be present in
   // provider rows under different labels. Once a dated, source-tiered Actual exists,
   // suppress only the matching official-schedule placeholder for that same survey.
+  const germanPrimary=uniqueRows.find(v=>v.currency==='EUR'&&String(v.date||'').slice(0,10)==='2026-12-23'&&/^German Import Prices m\/m(?: ·.*)?$/i.test(String(v.event||''))&&v.releaseState==='released'&&v.verificationStatus==='verified-primary');
+  const duplicateGermanImport=e.currency==='EUR'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/^German Import Prices m\/m(?: ·.*)?$/i.test(String(e.event||''))&&!!germanPrimary&&e!==germanPrimary;
   const cbiDay=String(e.date||'').slice(0,10);
   const duplicateCbiPlaceholder=e.currency==='GBP'&&e.releaseState!=='released'&&
    e.verificationStatus==='official-schedule'&&e.actual==='—'&&/CBI/i.test(String(e.event||''))&&
@@ -2614,7 +2615,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     /CBI/i.test(String(v.event||''))&&
     ((cbiDay==='2026-12-18'&&/Industrial Trends/i.test(String(e.event||''))&&/Industrial Trends/i.test(String(v.event||'')))||
      (cbiDay==='2026-12-21'&&/Distributive Trades/i.test(String(e.event||''))&&/Distributive Trades/i.test(String(v.event||'')))));
-  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder);
+  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
@@ -2624,6 +2625,7 @@ dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   releaseOverlayVerifiedAt:VERIFIED_AT};
 }
 export default async function handler(req,res){
+ const {default:legacyHandler}=await import('../lib/calendar-legacy.mjs');
  const proxy={
   setHeader:(...args)=>res.setHeader(...args),
   status(code){res.status(code);return this;},
