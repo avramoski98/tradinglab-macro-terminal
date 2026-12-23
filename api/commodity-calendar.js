@@ -285,9 +285,9 @@ function usdaRows(){
  const now=Date.now();
  return USDA_EVENTS.map(([date,time,event,category,importance,source,markets,format])=>{
   const releaseDate=time==='TBA'?`${date}T00:00:00+01:00`:iso(date,time),past=time!=='TBA'&&now>=new Date(releaseDate).getTime();
-  const officialReportUrl=OFFICIAL_REPORTS[date+'|'+event],scheduleReportUrl=USDA_SCHEDULE_REPORTS[date+'|'+event],conflictingScheduleUrl=USDA_CONFLICTING_SCHEDULES[date+'|'+event]||null,published=Boolean(officialReportUrl),scheduleUrl=source==='USDA ERS'?USDA_ERS_SCHEDULE_URL:USDA_SCHEDULE_URL,sourceUrl=officialReportUrl||scheduleReportUrl||scheduleUrl;
+  const officialReportUrl=OFFICIAL_REPORTS[date+'|'+event],scheduleReportUrl=USDA_SCHEDULE_REPORTS[date+'|'+event],conflictingScheduleUrl=USDA_CONFLICTING_SCHEDULES[date+'|'+event]||null,published=Boolean(officialReportUrl),scheduleUrl=source==='USDA ERS'?USDA_ERS_SCHEDULE_URL:USDA_SCHEDULE_URL,sourceUrl=event==='Food Price Outlook'?scheduleUrl:(officialReportUrl||scheduleReportUrl||scheduleUrl);
   return {date:releaseDate,timeZone:TARGET_TZ,country:'COM',currency:'COM',event,category,markets,importance,source,
-   sourceUrl:sourceUrl||null,conflictingScheduleUrl,verificationStatus:published?'verified-primary':past?'unverified':'official-schedule',
+   sourceUrl:sourceUrl||null,publicationEvidenceUrl:officialReportUrl||null,conflictingScheduleUrl,verificationStatus:published?'verified-primary':past?'unverified':'official-schedule',
    lastUpdate:published?date:null,previous:'—',forecast:format,actual:'—',
    label:published?'PUBLISHED':past?'UNVERIFIED':'PENDING',
    releaseState:published?'released':past?'overdue':'scheduled',releaseTimeVerified:time!=='TBA',impact:'Report-driven',
