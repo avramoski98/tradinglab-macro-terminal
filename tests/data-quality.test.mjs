@@ -3025,8 +3025,8 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(rescheduled.releaseState,'scheduled');
   assert.equal(rescheduled.actual,'—');
   assert.equal(rescheduled.sourceUrl,'https://esmis.nal.usda.gov/publication/'+(event==='Livestock Slaughter'?'livestock-slaughter':event==='Peanut Prices'?'peanut-prices':'slaughter-weekly'));
-  assert.equal(rescheduled.conflictingScheduleUrl,null);
-  assert.match(rescheduled.note,/official schedules agree and no unresolved date conflict remains/i,event+' must reflect the current official schedule');
+  assert.equal(rescheduled.conflictingScheduleUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
+  assert.match(rescheduled.note,/NASS Agricultural Statistics Board notice issued 16 Dec.*23 Dec.*24 Dec.*manual confirmation/i,event+' must expose the unresolved official schedule conflict');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&String(x.date||'').includes('T21:00:00')&&x.event===event),false,event+' must not retain the unverified Dec 23 mirror date');
  }
 });
@@ -3793,6 +3793,40 @@ test('23 Dec BEA, Census, DOL and Statistics Canada releases clear scheduled G10
  assert.ok(html.includes('GDP by Industry m/m · Oct 2026'));
  assert.ok(html.includes('Payroll Employment, Earnings and Hours · Oct 2026'));
  assert.ok(html.includes('RELEASED · STATISTICS CANADA PRIMARY'));
+});
+
+test('23 Dec Census/HUD November New Home Sales is released after its official 10:00 ET publication time and reaches Weekly Focus fallback',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-23T15:42:00Z')});
+ const rows=out.events.filter(e=>e.currency==='USD'&&/^New Home Sales · Nov 2026$/i.test(e.event));
+ assert.equal(rows.length,1,'one canonical New Home Sales release');
+ assert.equal(rows[0].date,'2026-12-23T16:00:00+01:00');
+ assert.equal(rows[0].actual,'562K');
+ assert.equal(rows[0].previous,'632K');
+ assert.equal(rows[0].releaseState,'released');
+ assert.equal(rows[0].verificationStatus,'verified-primary');
+ assert.equal(rows[0].sourceUrl,'https://www.census.gov/construction/nrs/current/index.html');
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const VERIFIED_STATIC_CATALYSTS=['),end=html.indexOf('\\n];',start);
+ assert.ok(start>=0&&end>start,'verified static catalyst fallback exists');
+ const block=html.slice(start,end);
+ assert.match(block,/New Home Sales · Nov 2026/);
+ assert.match(block,/actual:'562K SAAR'/);
+});
+
+test('23 Dec EIA WPSR crude inventory release is primary-verified and not left OVERDUE',()=>{
+ const context={Date,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const rows=context.reconcileEia([{date:'2026-12-23T16:30:00+01:00',title:'Crude Oil Inventories',event:'Crude Oil Inventories',actual:'—',releaseState:'overdue'}]);
+ const crude=rows.find(e=>e.event==='EIA · Crude Oil Inventories'&&e.date==='2026-12-23T16:30:00+01:00');
+ assert.ok(crude,'official EIA WPSR release retained');
+ assert.equal(crude.releaseState,'released');
+ assert.equal(crude.actual,'+0.828M');
+ assert.equal(crude.previous,'-2.074M');
+ assert.equal(crude.verificationStatus,'verified-primary');
+ assert.equal(crude.sourceUrl,'https://ir.eia.gov/wpsr/psw00.csv');
+ assert.equal(crude.label,'RELEASED · EIA PRIMARY');
+ assert.match(crude.note,/Release_Date 2026-12-23.*423\\.309M.*422\\.481M/i);
 });
 
 test('22 Dec Canada manufacturing and Census trade releases are verified in fallback',()=>{
