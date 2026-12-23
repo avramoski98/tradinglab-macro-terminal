@@ -3245,7 +3245,7 @@ test('USD weekly initial claims Oct 31–Dec 12 2026 are primary-verified from o
 });
 
 
-test('G10 monthly history backfills 16 official missing observations without fabricating unavailable CPI y/y data',()=>{
+test('G10 monthly history backfills 18 official missing observations without fabricating unavailable CPI y/y data',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const expected=[
   ['USD','Average Hourly Earnings y/y','2026-10',3.1],
@@ -3257,6 +3257,8 @@ test('G10 monthly history backfills 16 official missing observations without fab
   ['JPY','Headline CPI y/y','2026-10',2.3],
   ['JPY','Average Cash Earnings y/y','2026-09',4.4],
   ['JPY','Real Wage Growth y/y','2026-09',2.0],
+  ['JPY','Average Cash Earnings y/y','2026-10',3.5],
+  ['JPY','Real Wage Growth y/y','2026-10',0.7],
   ['CHF','CPI y/y','2026-10',1.5],
   ['CHF','Unemployment rate · SA','2026-10',3.1],
   ['CAD','Core CPI-median y/y','2026-10',2.0],
@@ -3272,8 +3274,8 @@ test('G10 monthly history backfills 16 official missing observations without fab
   assert.equal(row.verificationStatus,'verified-primary');
   assert.ok(row.sourceUrl&&row.sourceUpdatedAt&&row.releaseDate,'official provenance required');
  }
- assert.equal(archive.audit.lastBackfill.addedRows,16);
- assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,16);
+ assert.equal(archive.audit.lastBackfill.addedRows,18);
+ assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,18);
  assert.equal(archive.audit.primaryVerified,503);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
