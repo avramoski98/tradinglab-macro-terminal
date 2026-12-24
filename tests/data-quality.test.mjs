@@ -4164,7 +4164,7 @@ test('static calendar resolves 23 Dec New Home Sales and includes next FOMC minu
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes('"New Home Sales · Nov 2026 (Census/HUD, SAAR)","632K","—","562K","HIGH"'));
  assert.ok(html.includes('RELEASED · CENSUS/HUD PRIMARY · 562K'));
- assert.ok(html.includes('"2026-12-30","21:00","USD","FOMC Minutes · 8–9 Dec 2026"'));
+ assert.ok(html.includes('"2026-12-30","20:00","USD","FOMC Minutes · 8–9 Dec 2026"'));
  assert.ok(html.includes('"2026-12-31","14:30","USD","Initial Jobless Claims · week ending 26 Dec 2026"'));
  assert.ok(html.includes('FOMC (?:Press|Chair Press|Rate Decision|Minutes)'));
  assert.ok(html.includes("declaredState=x[10]||'scheduled'"));
@@ -4173,6 +4173,7 @@ test('static calendar resolves 23 Dec New Home Sales and includes next FOMC minu
  assert.ok(fomc);
  assert.equal(fomc.releaseState,'scheduled');
  assert.equal(fomc.releaseTimeVerified,true);
+ assert.equal(fomc.date,'2026-12-30T20:00:00+01:00');
 });
 
  
