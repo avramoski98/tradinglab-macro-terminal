@@ -3297,12 +3297,12 @@ test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from o
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,560);
- assert.equal(archive.audit.verified,540);
+ assert.equal(archive.audit.total,568);
+ assert.equal(archive.audit.verified,548);
 });
 
 
-test('G10 monthly history backfills 18 official missing observations without fabricating unavailable CPI y/y data',()=>{
+test('G10 monthly history backfills official missing observations without fabricating unavailable CPI y/y data',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const expected=[
   ['USD','Average Hourly Earnings y/y','2026-10',3.1],
@@ -3331,9 +3331,18 @@ test('G10 monthly history backfills 18 official missing observations without fab
   assert.equal(row.verificationStatus,'verified-primary');
   assert.ok(row.sourceUrl&&row.sourceUpdatedAt&&row.releaseDate,'official provenance required');
  }
- assert.equal(archive.audit.lastBackfill.addedRows,1);
- assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,1);
- assert.equal(archive.audit.primaryVerified,505);
+ const spii=archive.currencies.JPY.filter(x=>x.event==='Services Producer Price Index y/y').sort((a,b)=>a.reference.localeCompare(b.reference));
+ assert.equal(spii.length,8,'eight monthly BoJ SPPI observations from April through November');
+ assert.deepEqual(spii.map(x=>[x.reference,x.actual]),[
+  ['2026-04',3.6],['2026-05',3.6],['2026-06',3.4],['2026-07',3.7],
+  ['2026-08',3.6],['2026-09',3.9],['2026-10',4.2],['2026-11',3.7]
+ ]);
+ assert.ok(spii.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl==='https://www.boj.or.jp/en/statistics/pi/cspi_release/sppi2611.pdf'&&x.sourceUpdatedAt==='2026-12-23T23:50:00Z'&&x.releaseDate&&x.referenceDate));
+ assert.equal(spii[4].revisionVintage,'2026-12-24');
+ assert.equal(spii[5].revisionVintage,'2026-12-24');
+ assert.equal(archive.audit.lastBackfill.addedRows,8);
+ assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,8);
+ assert.equal(archive.audit.primaryVerified,513);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
  assert.match(archive.audit.lastBackfill.notes,/October 2025 CPI indexes were unavailable/);
@@ -3350,8 +3359,29 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,505);
+ assert.equal(archive.audit.primaryVerified,513);
  assert.equal(archive.audit.secondaryVerified,35);
+});
+
+test('24 Dec BoJ November SPPI is released with primary provenance in live and fallback calendar and Weekly Focus',()=>{
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const rows=fallback.events.filter(e=>e.currency==='JPY'&&/Services Producer Price Index y\/y · Nov 2026/.test(e.event));
+ assert.equal(rows.length,1,'one verified November SPPI release');
+ assert.equal(rows[0].releaseState,'released');
+ assert.equal(rows[0].actual,'+3.7%');
+ assert.equal(rows[0].previous,'+4.2%');
+ assert.equal(rows[0].date,'2026-12-24T00:50:00+01:00');
+ assert.equal(rows[0].sourceUrl,'https://www.boj.or.jp/en/statistics/pi/cspi_release/sppi2611.pdf');
+ assert.equal(rows[0].verificationStatus,'verified-primary');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-24T00:50:00+01:00',currency:'JPY',event:'SPPI y/y',releaseState:'scheduled',importance:'MED'}
+ ]},{includeFullSchedule:true});
+ const liveRows=live.events.filter(e=>e.currency==='JPY'&&/Services Producer Price Index y\/y · Nov 2026/.test(e.event));
+ assert.equal(liveRows.length,1,'live SPPI row is reconciled without a duplicate');
+ assert.equal(liveRows[0].releaseState,'released');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/Services Producer Price Index y\/y · Nov 2026/);
+ assert.match(html,/sppi2611\.pdf/);
 });
 
 test('DOL Christmas-week Initial Jobless Claims is scheduled for 23 Dec, not 24 Dec',()=>{
