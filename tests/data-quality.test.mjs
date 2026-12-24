@@ -3803,6 +3803,42 @@ test('23 and 28 Dec Census releases and BoJ Ueda speech survive full calendar fa
  assert.equal(ueda.time,'TBA');
 });
 
+test('24 Dec Ueda Keidanren speech is primary-released on the official PDF and enters Weekly Focus',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
+ assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
+ const block=html.slice(start,end);
+ const uedaRow=block.split('\n').find(line=>line.includes('Speech by Governor UEDA'));
+ assert.ok(uedaRow,'Ueda speech row exists');
+ assert.match(uedaRow,/"Published".*"released"/,'static fallback must mark the published speech as released');
+ assert.ok(html.includes("event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren · 24 Dec 2026'"),'Weekly Focus manual catalyst exists');
+ assert.ok(html.includes("sourceUrl:'https://www.boj.or.jp/about/press/koen_2026/data/ko261224a1.pdf'"),'official Japanese speech PDF is linked');
+ assert.match(html,/function weeklyPolicyEventName\(name\).*Speech by Governor UEDA/,'policy-event filter recognizes the Ueda speech');
+ const out=applyVerifiedReleaseOverlay({mode:'live',events:[{date:'2026-12-24T00:00:00+01:00',currency:'JPY',event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren',releaseState:'scheduled',importance:'HIGH'}]},{now:new Date('2026-12-24T05:00:00Z')});
+ const row=out.events.find(e=>e.currency==='JPY'&&e.event.startsWith('Speech by Governor UEDA'));
+ assert.ok(row,'live Ueda calendar row is reconciled');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.actual,'Published');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.sourceUrl,'https://www.boj.or.jp/about/press/koen_2026/data/ko261224a1.pdf');
+ assert.equal(row.releaseTimeVerified,false,'the official source confirms the date, not the exact speech time');
+ assert.equal(row.actualVerifiedAt,null,'publication-only catalyst has no numeric Actual timestamp');
+ assert.equal(row.time,'TBA · publication date verified');
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-24T04:48:00Z','LAST UPDATE must use the newest individual verification timestamp');
+});
+
+test('25 Dec Tokyo Core CPI calendar correctly references November 2026',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
+ const block=html.slice(start,end);
+ assert.ok(block.includes('Tokyo Core CPI y/y · Nov 2026'));
+ assert.equal(block.includes('Tokyo Core CPI y/y · Dec 2026'),false);
+ const api=fs.readFileSync('api/calendar.js','utf8');
+ assert.ok(api.includes("event:'Tokyo Core CPI y/y · Nov 2026'"));
+ assert.ok(api.includes('November 2026 Tokyo-area preliminary CPI on 25 Dec'));
+ assert.equal(api.includes('December 2026 Tokyo-area preliminary CPI on 25 Dec'),false);
+});
+
 test('22 Dec USDA Cotton Ginnings is released after ESMIS confirms publication',()=>{
  const context={Date,process,console,fetch:async()=>({ok:false,json:async()=>[]})};
  vm.createContext(context);
