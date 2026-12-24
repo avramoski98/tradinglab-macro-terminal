@@ -292,8 +292,7 @@ const USDA_SCHEDULE_REPORTS={
 // ESMIS confirms Livestock Slaughter and Peanut Prices on 23 Dec even though the NASS Reports-by-Date calendar still lists 24 Dec. Keep that conflict visible. Slaughter Weekly remains scheduled for 24 Dec; release record 6691 is not publication evidence.
 const USDA_CONFLICTING_SCHEDULES={
  '2026-12-23|Livestock Slaughter':USDA_SCHEDULE_URL,
- '2026-12-23|Peanut Prices':USDA_SCHEDULE_URL,
- '2026-12-24|Slaughter Weekly':'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'
+ '2026-12-23|Peanut Prices':USDA_SCHEDULE_URL
 };
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
