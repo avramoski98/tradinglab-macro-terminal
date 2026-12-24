@@ -5,6 +5,14 @@ import economic from '../api/economic.js';
 import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
 import {pastScheduledG10Events,awaitingConfirmationG10Events} from '../api/health.js';
 
+test('calendar overlay LAST UPDATE is at least as recent as its newest verified record',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const verified=out.events.map(e=>e.verifiedAt).filter(x=>Number.isFinite(Date.parse(x)));
+ assert.ok(verified.length>0);
+ const latest=verified.map(Date.parse).reduce((a,b)=>Math.max(a,b),0);
+ assert.ok(Date.parse(out.releaseOverlayVerifiedAt)>=latest,'overlay LAST UPDATE must not predate the latest verified record');
+});
+
 test('NZD and CAD official labour release dates remain in fallback and dedupe in LIVE',()=>{
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const expected=[
