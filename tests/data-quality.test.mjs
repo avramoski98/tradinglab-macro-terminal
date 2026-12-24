@@ -2993,7 +2993,7 @@ test('per-currency Weekly Focus catalysts are restricted to verified releases fr
 test('news freshness requires a valid RSS publication within 48 hours and rejects future or undated items',()=>{
  const source=fs.readFileSync('api/news.js','utf8');
  const start=source.indexOf('export function newsFreshness(');
- const end=source.indexOf('\nasync function fetchRSS',start);
+ const end=source.indexOf('\nexport async function fetchRSS',start);
  assert.ok(start>=0&&end>start,'newsFreshness helper exists');
  const fn=source.slice(start,end).replace('export function','function');
  const helper=vm.runInNewContext('(()=>{'+fn+';return newsFreshness})()', {Date});
