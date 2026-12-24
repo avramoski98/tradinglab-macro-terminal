@@ -4154,7 +4154,7 @@ test('23 Dec NASS releases are verified only with dated official publication evi
   assert.equal(row.releaseState,'released');
   assert.equal(row.label,'PUBLISHED');
   assert.equal(row.verificationStatus,'verified-primary');
-  assert.match(row.publicationEvidenceUrl,/^https:\/\/esmis\\.nal\\.usda\\.gov\//);
+  assert.match(row.publicationEvidenceUrl,/^https:\/\/esmis\.nal\.usda\.gov\//);
   assert.equal(row.actual,'—','multi-metric report must not be reduced to a fabricated single Actual');
  }
  assert.equal(rows.some(x=>x.event==='Peanut Prices'||x.event==='Slaughter Weekly'),false,'Dec 24 reports must not be backdated to Dec 23');
