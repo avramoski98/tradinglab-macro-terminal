@@ -4394,3 +4394,35 @@ test('terminal never labels unverified or archived market data as updated live',
  assert.ok(html.includes('Archived fallback · 28 Aug 2026 · reconnecting'));
  assert.ok(html.includes('LIVE RATE ODDS UNAVAILABLE · historical thesis only'));
 });
+
+
+test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with secondary provenance',()=>{
+ const now=new Date('2026-12-24T23:42:00Z');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-25T00:30:00+01:00',currency:'JPY',event:'Tokyo Core CPI y/y · Dec 2026',actual:'—',releaseState:'overdue',importance:'HIGH'},
+  {date:'2026-12-25T00:30:00+01:00',currency:'JPY',event:'Japan Unemployment Rate · Nov 2026',actual:'—',releaseState:'overdue',importance:'HIGH'}
+ ]},{now,includeFullSchedule:true});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{now,includeFullSchedule:true});
+ for(const out of [live,fallback]){
+  const cpi=out.events.filter(e=>e.currency==='JPY'&&e.event==='Tokyo Core CPI y/y · Dec 2026');
+  const labor=out.events.filter(e=>e.currency==='JPY'&&e.event==='Japan Unemployment Rate · Nov 2026');
+  assert.equal(cpi.length,1,'one Tokyo core CPI row in '+out.mode);
+  assert.equal(labor.length,1,'one Japan unemployment row in '+out.mode);
+  assert.equal(cpi[0].actual,'3.1%');
+  assert.equal(cpi[0].previous,'2.9%');
+  assert.equal(cpi[0].releaseState,'released');
+  assert.equal(cpi[0].verificationStatus,'verified-secondary');
+  assert.equal(cpi[0].releaseTimeVerified,true);
+  assert.equal(cpi[0].forecast,'—','conflicting pre-release consensus is not promoted');
+  assert.equal(labor[0].actual,'2.5%');
+  assert.equal(labor[0].previous,'2.4%');
+  assert.equal(labor[0].forecast,'2.4%');
+  assert.equal(labor[0].releaseState,'released');
+  assert.equal(labor[0].verificationStatus,'verified-secondary');
+  assert.equal(labor[0].forecastVerificationStatus,'verified-secondary');
+  assert.equal(labor[0].releaseTimeVerified,true);
+  assert.equal(out.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-25')&&e.releaseState==='overdue').length,0);
+  assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
+  assert.equal(awaitingConfirmationG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
+ }
+});
