@@ -38,6 +38,22 @@ const VERIFIED=[
  verifiedAt:'2026-12-24T23:42:00Z',force:true
 },
 {
+ day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
+ match:/^Japan Jobs\/Applicants Ratio(?: ·.*)?$/i,
+ event:'Japan Jobs/Applicants Ratio · Nov 2026',
+ actual:'1.20',previous:'1.19',forecast:'1.19',importance:'MED',
+ label:'BEAT · RELEASED · SECONDARY VERIFIED · JOBS/APPLICANTS RATIO 1.20 VS 1.19',
+ source:'FinancialJuice RSS item 9907741 reports Japan November Jobs/Applicants Ratio at 1.20, versus 1.19 forecast and 1.19 previous. The official e-Stat release calendar confirms MHLW General Employment Referrals (November 2026) at 08:30 JST on 25 Dec. The MHLW dataset page still showed October as its latest published period at the verification timestamp, so this Actual remains secondary-verified, not primary-verified.',
+ url:'https://www.financialjuice.com/News/9907741/Japanese-JobsApplicants-Ratio-Actual-12-Forecast-119-Previous-119.aspx?xy=rss',
+ timeSourceUrl:'https://www.e-stat.go.jp/release-calendar',
+ status:'verified-secondary',numericActualVerified:true,
+ forecastVerificationStatus:'verified-secondary',
+ forecastSourceUrl:'https://www.financialjuice.com/News/9907741/Japanese-JobsApplicants-Ratio-Actual-12-Forecast-119-Previous-119.aspx?xy=rss',
+ sourcePublishedAt:'2026-12-24T23:30:00Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
+ verifiedAt:'2026-12-24T23:55:00Z',force:true
+},
+
+{
  day:'2026-12-24',time:'00:00',dateOverride:'2026-12-24T00:00:00+01:00',ccy:'JPY',
  match:/^Speech by Governor UEDA at the Meeting of Councillors of Keidanren(?: ·.*)?$/i,
  event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren',

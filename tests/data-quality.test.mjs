@@ -4429,3 +4429,21 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with s
   assert.equal(awaitingConfirmationG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
  }
 });
+
+
+test('25 Dec Japan jobs-to-applicants ratio enters Calendar and verified Weekly Focus feed',()=>{
+ const now=new Date('2026-12-24T23:55:00Z');
+ const out=applyVerifiedReleaseOverlay({mode:'live',events:[]},{now,includeFullSchedule:true});
+ const rows=out.events.filter(e=>e.currency==='JPY'&&e.event==='Japan Jobs/Applicants Ratio · Nov 2026');
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].actual,'1.20');
+ assert.equal(rows[0].previous,'1.19');
+ assert.equal(rows[0].forecast,'1.19');
+ assert.equal(rows[0].releaseState,'released');
+ assert.equal(rows[0].verificationStatus,'verified-secondary');
+ assert.equal(rows[0].forecastVerificationStatus,'verified-secondary');
+ assert.ok(rows[0].sourceUrl);
+ assert.ok(rows[0].timeSourceUrl);
+ assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
+ assert.equal(out.events.filter(e=>e.currency==='JPY'&&e.event==='Japan Jobs/Applicants Ratio · Nov 2026').length,1);
+});
