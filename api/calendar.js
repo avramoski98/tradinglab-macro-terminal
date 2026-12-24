@@ -2,6 +2,56 @@
 // Source-confirmed releases, added without inventing market consensus.
 const VERIFIED_AT='2026-12-24T00:36:16Z';
 const VERIFIED=[
+// 23 Dec 2026: primary BEA/EIA releases and secondary UBS-CFA survey evidence.
+// These reconcile provider rows that otherwise remain overdue/awaiting after publication.
+{
+ day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
+ match:/^Final GDP Price Index q\\/q(?: ·.*)?$/i,
+ event:'Final GDP Price Index q/q · Q3 2026 (third estimate)',
+ actual:'+2.1%',previous:'+1.9%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · BEA PRIMARY · GDP PRICE INDEX +2.1%',
+ source:'U.S. BEA GDP Price Index page, current release 23 Dec 2026: Q3 2026 third estimate +2.1% q/q; the second estimate was +1.9%. Q2 2026 was +6.1%. No consensus asserted.',
+ url:'https://www.bea.gov/data/prices-inflation/gdp-price-index',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',
+ verifiedAt:'2026-12-24T02:43:00Z',force:true
+},
+{
+ day:'2026-12-23',time:'16:30',dateOverride:'2026-12-23T16:30:00+01:00',ccy:'USD',
+ match:/^(?:EIA )?Crude Oil Inventories(?: ·.*)?$/i,
+ event:'Crude Oil Inventories · EIA week ending 18 Dec 2026',
+ actual:'+0.827M',forecast:'—',importance:'HIGH',
+ label:'RELEASED · EIA PRIMARY · CRUDE INVENTORIES +827K',
+ source:'U.S. EIA Weekly Petroleum Status Report for the week ending 18 Dec 2026, released 23 Dec 2026 at 10:30 ET: commercial crude oil stock change +827 thousand barrels; stocks 423,309 thousand barrels versus 422,481 thousand prior week. The official change field is authoritative; no consensus asserted.',
+ url:'https://ir.eia.gov/wpsr/psw00.csv',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T15:30:00Z',releaseTimeVerified:true,timeLabel:'16:30',
+ verifiedAt:'2026-12-24T02:43:00Z',force:true
+},
+{
+ day:'2026-12-23',time:'18:00',dateOverride:'2026-12-23T18:00:00+01:00',ccy:'USD',
+ match:/^(?:EIA )?Natural Gas Storage(?: ·.*)?$/i,
+ event:'Natural Gas Storage · EIA week ending 18 Dec 2026',
+ actual:'-101B',previous:'-55B',forecast:'—',importance:'HIGH',
+ label:'RELEASED · EIA PRIMARY · NATURAL GAS WITHDRAWAL -101 BCF',
+ source:'U.S. EIA Weekly Natural Gas Storage Report for the week ending 18 Dec 2026, released 23 Dec 2026 at 12:00 ET after holiday rescheduling: working gas 3,655 Bcf versus 3,756 Bcf the prior week, a 101 Bcf withdrawal; 227 Bcf above the five-year average of 3,428 Bcf. No consensus asserted.',
+ url:'https://ir.eia.gov/ngs/wngsr.json',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T17:00:00Z',releaseTimeVerified:true,timeLabel:'18:00',
+ verifiedAt:'2026-12-24T02:43:00Z',force:true
+},
+{
+ day:'2026-12-23',time:'10:00',dateOverride:'2026-12-23T10:00:00+01:00',ccy:'CHF',
+ match:/^UBS Economic Expectations(?: ·.*)?$/i,
+ event:'UBS Economic Expectations · Dec 2026 (UBS-CFA survey)',
+ actual:'9.8',previous:'2.3',forecast:'—',importance:'MED',
+ label:'RELEASED · UBS-CFA SURVEY · 9.8 · SECONDARY VERIFIED',
+ source:'UBS-CFA Society Switzerland December 2026 survey: index 9.8 versus 2.3 in November. AWP/Cash.ch reported the result on 23 Dec and Keystone-SDA independently corroborated it. The issuer release time is not independently verified; no consensus asserted.',
+ url:'https://www.cash.ch/news/konjunkturerwartungen-hellen-sich-auf-994673',
+ status:'verified-secondary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T09:30:00Z',releaseTimeVerified:false,timeLabel:'10:00 · provider time',
+ verifiedAt:'2026-12-24T02:43:00Z',force:true
+},
 {
  day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'CAD',
  match:/^(?:GDP by Industry m\/m|GDP m\/m)(?: ·.*)?$/i,event:'GDP by Industry m/m · Oct 2026',actual:'+0.2%',previous:'—',forecast:'—',importance:'HIGH',
