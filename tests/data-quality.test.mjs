@@ -4218,11 +4218,30 @@ test('all seven NASS holiday-week reports are published on 23 Dec after the offi
  }
 });
  
-test('static calendar fallback marks BoJ SPPI released and keeps Japan leading indicators scheduled',()=>{
+test('static calendar fallback marks BoJ SPPI and ESRI October revision released and includes the ESRI catalyst in Weekly Focus',()=>{
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes('["2026-12-24","00:50","JPY","Services Producer Price Index y/y · Nov 2026","4.2%","—","+3.7%","MED"'));
  assert.ok(html.includes('"RELEASED · BOJ OFFICIAL · PRIMARY VERIFIED","released"'));
- assert.ok(html.includes('["2026-12-24","06:00","JPY","Indexes of Business Conditions · Oct 2026 revision"'));
+ assert.ok(html.includes('Leading 117.1 · Coincident 118.8 · Lagging 113.1'));
+ assert.ok(html.includes('RELEASED · ESRI PRIMARY · OCTOBER CI REVISION'));
+ assert.ok(html.includes("sourceUrl:'https://www.esri.cao.go.jp/jp/stat/di/202610rsummary.pdf'"));
+});
+
+test('24 Dec ESRI October CI revision reconciles the overdue G10 schedule row from the official PDF',()=>{
+ const sourceUrl='https://www.esri.cao.go.jp/jp/stat/di/202610rsummary.pdf';
+ const event={date:'2026-12-24T06:00:00+01:00',currency:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',actual:'—',releaseState:'overdue',importance:'LOW',verificationStatus:'official-schedule'};
+ for(const mode of ['live','schedule-fallback']){
+  const out=applyVerifiedReleaseOverlay({mode,events:[{...event}]},{includeFullSchedule:true,now:new Date('2026-12-24T05:10:00Z')});
+  const rows=out.events.filter(e=>e.currency==='JPY'&&e.event==='Indexes of Business Conditions · Oct 2026 revision');
+  assert.equal(rows.length,1,'one ESRI revision row for '+mode);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].actual,'Leading 117.1 · Coincident 118.8 · Lagging 113.1');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+  assert.equal(rows[0].sourceUrl,sourceUrl);
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(out.events.filter(e=>e.currency==='JPY'&&e.releaseState==='overdue').length,0);
+  assert.equal(pastScheduledG10Events(out.events,'2026-12-24T05:10:00Z').length,0);
+ }
 });
 
 test('23 Dec BEA November Personal Income and Outlays adds primary-verified income and spending catalysts',()=>{
