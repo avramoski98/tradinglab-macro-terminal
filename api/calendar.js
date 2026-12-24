@@ -1,7 +1,38 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-24T00:36:16Z';
+const VERIFIED_AT='2026-12-24T23:42:00Z';
 const VERIFIED=[
+
+// 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
+// The official e-Stat release calendar confirms both 08:30 JST publication slots.
+// The Statistics Bureau result pages had not refreshed at verification time, so
+// the reported Actuals remain explicitly secondary-verified, not primary-verified.
+{
+ day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
+ match:/^Tokyo Core CPI y\/y(?: ·.*)?$/i,
+ event:'Tokyo Core CPI y/y · Dec 2026',
+ actual:'3.1%',previous:'2.9%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · FINANCIALJUICE SECONDARY · TOKYO CORE CPI 3.1%',
+ source:'FinancialJuice RSS item 9907742 reports December 2026 Tokyo core CPI (excluding fresh food) at 3.1% y/y, versus 2.9% in November. The same feed reports headline CPI +3.1% and core-core CPI +2.6%. The official e-Stat release calendar confirms the Tokyo-area December CPI publication at 08:30 JST on 25 Dec. The Statistics Bureau result page had not refreshed at the verification timestamp; this is therefore secondary-verified, not primary-verified. Pre-release consensus differed (FinancialJuice poll 3.2%; Mace News median 3.1%), so no single forecast is asserted.',
+ url:'https://www.financialjuice.com/News/9907742/Tokyo-Core-CPI-YoY-Actual-31-Forecast-32-Previous-29.aspx?xy=rss',
+ status:'verified-secondary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-24T23:30:02Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
+ verifiedAt:'2026-12-24T23:42:00Z',force:true
+},
+{
+ day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
+ match:/^Japan Unemployment Rate(?: ·.*)?$/i,
+ event:'Japan Unemployment Rate · Nov 2026',
+ actual:'2.5%',previous:'2.4%',forecast:'2.4%',importance:'HIGH',
+ label:'RELEASED · FINANCIALJUICE SECONDARY · UNEMPLOYMENT 2.5%',
+ source:'FinancialJuice RSS item 9907749 reports Japan November seasonally adjusted unemployment at 2.5%, versus 2.4% in October and a 2.4% poll forecast. Mace News pre-release survey also reported a 2.4% median. The official e-Stat release calendar confirms the November Labour Force Survey publication at 08:30 JST on 25 Dec. The Statistics Bureau result page had not refreshed at the verification timestamp; this is therefore secondary-verified, not primary-verified.',
+ url:'https://www.financialjuice.com/News/9907749/Japanese-Unemployment-Rate-Actual-25-Forecast-24-Previous-24.aspx?xy=rss',
+ status:'verified-secondary',numericActualVerified:true,
+ forecastVerificationStatus:'verified-secondary',
+ forecastSourceUrl:'https://macenews.com/japan-data-preview-forecasters-see-another-steady-employment-reading/',
+ sourcePublishedAt:'2026-12-24T23:30:06Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
+ verifiedAt:'2026-12-24T23:42:00Z',force:true
+},
 {
  day:'2026-12-24',time:'00:00',dateOverride:'2026-12-24T00:00:00+01:00',ccy:'JPY',
  match:/^Speech by Governor UEDA at the Meeting of Councillors of Keidanren(?: ·.*)?$/i,
@@ -2841,7 +2872,7 @@ dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
   overdue:dedupedRows.filter(e=>e.releaseState==='overdue').length,
   checking:dedupedRows.filter(e=>e.releaseState==='checking').length,
-  provider:(payload.provider||'Calendar')+' + official release overlays verified through 24 Dec 2026',
+  provider:(payload.provider||'Calendar')+' + official release overlays verified through 25 Dec 2026',
   releaseOverlayVerifiedAt};
 }
 export default async function handler(req,res){
