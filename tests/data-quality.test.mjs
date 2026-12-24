@@ -45,7 +45,7 @@ test('30 Oct Germany preliminary national CPI clears overdue in LIVE and FALLBAC
   {mode:'schedule-fallback',events:[]}
  ]){
   const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true});
-  const rows=out.events.filter(e=>e.currency==='EUR'&&/^German Prelim CPI m\\/m/.test(e.event));
+  const rows=out.events.filter(e=>e.currency==='EUR'&&String(e.event||'').startsWith('German Prelim CPI m/m'));
   assert.equal(rows.length,1,'one German CPI row for '+payload.mode);
   assert.equal(rows[0].actual,'-0.2%');
   assert.equal(rows[0].previous,'+0.6%');
@@ -53,7 +53,7 @@ test('30 Oct Germany preliminary national CPI clears overdue in LIVE and FALLBAC
   assert.equal(rows[0].releaseState,'released');
   assert.equal(rows[0].verificationStatus,'verified-primary');
   assert.equal(rows[0].releaseTimeVerified,false);
-  assert.match(rows[0].sourceUrl,/destatis\\.de\\/EN\\/Press\\/2026\\/11\\/PE26_392_611/);
+  assert.ok(String(rows[0].sourceUrl||'').includes('destatis.de/EN/Press/2026/11/PE26_392_611.html'));
   assert.equal(out.events.filter(e=>e.currency==='EUR'&&/German Prelim CPI/.test(e.event)&&e.releaseState==='overdue').length,0);
  }
 });
