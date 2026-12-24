@@ -72,6 +72,10 @@ export function awaitingConfirmationG10Events(events,checkedAt){
   return timeUnverified?day<today||(providerClockUnverified&&Number.isFinite(scheduledTime)&&scheduledTime<=now):(Number.isFinite(scheduledTime)&&scheduledTime<now);
  }).map(e=>({date:e.date,currency:e.currency||e.ccy,event:e.event,releaseState:e.releaseState||e.status||null,label:e.label||null,source:e.source||null,verificationStatus:e.verificationStatus||null}));
 }
+export function awaitingConfirmationCommodityEvents(events){
+ return (events||[]).filter(e=>String(e.releaseState||e.status||'').toLowerCase()==='awaiting-confirmation')
+  .map(e=>({date:e.date,currency:e.currency,event:e.event,releaseState:e.releaseState||e.status||null,label:e.label||null,source:e.source||null,verificationStatus:e.verificationStatus||null}));
+}
 function periodKey(row){
  const ref=String(row.reference||'');
  if(/^\d{4}-Q[1-4]$/.test(ref))return ref;
@@ -207,7 +211,11 @@ export default async function handler(req,res){
    if(name==='commodity-calendar'){
     overdueEvents=(d.events||[]).filter(e=>e.releaseState==='overdue').map(e=>({date:e.date,currency:e.currency,event:e.event,source:e.source||null,verificationStatus:e.verificationStatus||null}));
     overdue=overdueEvents.length;
-    if(overdue){ready=false;reason=overdue+' overdue or unverified commodity reports';}
+    awaitingConfirmationEvents=awaitingConfirmationCommodityEvents(d.events);
+    if(overdue||awaitingConfirmationEvents.length){
+     ready=false;
+     reason=[overdue?overdue+' overdue commodity reports':null,awaitingConfirmationEvents.length?awaitingConfirmationEvents.length+' commodity reports awaiting publication confirmation':null].filter(Boolean).join('; ');
+    }
    }
    if(name==='rates'&&d.liveCount<d.totalCount){ready=false;reason=(d.liveCount||0)+'/'+d.totalCount+' banks available';}
    if(name==='markets'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available prices without a verifiable quote timestamp';}

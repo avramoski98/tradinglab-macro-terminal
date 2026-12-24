@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
 import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
-import {pastScheduledG10Events,awaitingConfirmationG10Events} from '../api/health.js';
+import {pastScheduledG10Events,awaitingConfirmationG10Events,awaitingConfirmationCommodityEvents} from '../api/health.js';
 
 test('calendar overlay LAST UPDATE is at least as recent as its newest verified record',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
@@ -4316,4 +4316,16 @@ test('23 Dec 2026 BEA GDP price index, EIA inventory actuals and UBS-CFA survey 
  const page=fs.readFileSync('index.html','utf8');
  assert.ok(page.includes('CBI Growth Indicator · Dec 2026'));
  assert.ok(page.includes('https://www.cbi.org.uk/media-centre/articles/private-sector-activity-ends-2026-on-a-subdued-note-cbi-growth-indicator/'));
+});
+
+test('commodity health surfaces past publication-unverified reports as awaiting confirmation',()=>{
+ const rows=awaitingConfirmationCommodityEvents([
+  {date:'2026-12-23T15:00:00+01:00',currency:'USD',event:'Slaughter Weekly',releaseState:'awaiting-confirmation',label:'NASS schedule conflict',source:'NASS schedule'},
+  {date:'2026-12-24T21:00:00+01:00',currency:'USD',event:'Future Slaughter Weekly',releaseState:'scheduled'},
+  {date:'2026-12-23T15:00:00+01:00',currency:'USD',event:'Livestock Slaughter',releaseState:'released'}
+ ]);
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].event,'Slaughter Weekly');
+ assert.equal(rows[0].releaseState,'awaiting-confirmation');
+ assert.equal(rows[0].source,'NASS schedule');
 });

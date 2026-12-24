@@ -572,7 +572,7 @@ const VERIFIED=[
 // seasonally adjusted q/q. Contemporaneous FinancialJuice timestamped wire;
 // BLS official October numeric release was not independently retrievable at check.
 {day:'2026-10-30',time:'13:30',dateOverride:'2026-10-30T13:30:00+01:00',ccy:'USD',
- match:/^Employment Cost Index(?: q\/q| ·.*)?$/i,
+ match:/^Employment Cost Index(?: q\/q)?(?: ·.*)?$/i,
  event:'Employment Cost Index q/q · Q3 2026 (civilian compensation, SA)',
  actual:'+0.8%',previous:'+0.9%',forecast:'—',importance:'HIGH',
  label:'RELEASED · US ECI Q3 +0.8% · SECONDARY VERIFIED',
