@@ -21,6 +21,9 @@ jobs:
         run: |
           set -euo pipefail
           base="https://tradinglab-macro-terminal.vercel.app"
+          echo "Waiting 30 seconds for the Vercel Production deployment to settle after a main push."
+          sleep 30
+
           endpoints=(
             "/"
             "/api/health"
