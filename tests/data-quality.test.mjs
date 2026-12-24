@@ -4414,7 +4414,9 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with s
   assert.equal(cpi[0].releaseState,'released');
   assert.equal(cpi[0].verificationStatus,'verified-secondary');
   assert.equal(cpi[0].releaseTimeVerified,true);
-  assert.equal(cpi[0].forecast,'—','conflicting pre-release consensus is not promoted');
+  assert.equal(cpi[0].forecast,'3.2%');
+  assert.equal(cpi[0].forecastVerificationStatus,'verified-secondary');
+  assert.equal(cpi[0].forecastSourceUrl,'https://www.reuters.com/markets/asia/core-inflation-japans-capital-accelerates-cements-case-more-boj-hikes-2026-12-24/');
   assert.equal(labor[0].actual,'2.5%');
   assert.equal(labor[0].previous,'2.4%');
   assert.equal(labor[0].forecast,'2.4%');

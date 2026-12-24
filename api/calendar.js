@@ -11,14 +11,16 @@ const VERIFIED=[
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
  match:/^Tokyo Core CPI y\/y(?: ·.*)?$/i,
  event:'Tokyo Core CPI y/y · Dec 2026',
- actual:'3.1%',previous:'2.9%',forecast:'—',importance:'HIGH',
- label:'RELEASED · FINANCIALJUICE SECONDARY · TOKYO CORE CPI 3.1%',
- source:'FinancialJuice RSS item 9907742 reports December 2026 Tokyo core CPI (excluding fresh food) at 3.1% y/y, versus 2.9% in November. The same feed reports headline CPI +3.1% and core-core CPI +2.6%. The official e-Stat release calendar confirms the Tokyo-area December CPI publication at 08:30 JST on 25 Dec. The Statistics Bureau result page had not refreshed at the verification timestamp; this is therefore secondary-verified, not primary-verified. Pre-release consensus differed (FinancialJuice poll 3.2%; Mace News median 3.1%), so no single forecast is asserted.',
+ actual:'3.1%',previous:'2.9%',forecast:'3.2%',importance:'HIGH',
+ label:'MISS · RELEASED · SECONDARY VERIFIED · TOKYO CORE CPI 3.1% VS 3.2% CONSENSUS',
+ source:'Reuters 25 Dec report independently confirms Tokyo December core CPI at 3.1% y/y versus a 3.2% market median, up from 2.9% in November; the FinancialJuice contemporaneous RSS item 9907742 also reports 3.1%, headline CPI +3.1% and core-core CPI +2.6%. The official e-Stat release calendar confirms the Tokyo-area December CPI publication at 08:30 JST on 25 Dec. The Statistics Bureau result page had not refreshed at the verification timestamp, so the Actual remains secondary-verified, not primary-verified. Mace News published a separate 3.1% median, so the 3.2% forecast is explicitly tied to Reuters/FinancialJuice rather than treated as universal consensus.',
  url:'https://www.financialjuice.com/News/9907742/Tokyo-Core-CPI-YoY-Actual-31-Forecast-32-Previous-29.aspx?xy=rss',
  timeSourceUrl:'https://www.stat.go.jp/english/data/cpi/1582.html',
  status:'verified-secondary',numericActualVerified:true,
+ forecastVerificationStatus:'verified-secondary',
+ forecastSourceUrl:'https://www.reuters.com/markets/asia/core-inflation-japans-capital-accelerates-cements-case-more-boj-hikes-2026-12-24/',
  sourcePublishedAt:'2026-12-24T23:30:02Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
- verifiedAt:'2026-12-24T23:42:00Z',force:true
+ verifiedAt:'2026-12-24T23:50:00Z',force:true
 },
 {
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
