@@ -1049,7 +1049,7 @@ test('CHF procure.ch / UBS PMI is included in G10 Growth Trends verified history
  const end=html.indexOf('function coverageInfo',start);
  const block=html.slice(start,end);
  assert.ok(block.includes('/manufacturing|proxy|procure\\.ch/i.test(ev)'),'CHF procure.ch / UBS PMI must be included in the G10 primary Growth Trends filter');
- assert.ok(/manufacturing|proxy|procure\\.ch/i.test('procure.ch / UBS PMI'));
+ assert.ok(/manufacturing|proxy|procure\.ch/i.test('procure.ch / UBS PMI'));
  const d=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const rows=d.currencies.CHF.filter(x=>x.category==='growth'&&x.event==='procure.ch / UBS PMI').sort((a,b)=>a.reference.localeCompare(b.reference));
  const periods=[...new Set(rows.map(x=>x.reference))];
