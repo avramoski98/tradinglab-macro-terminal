@@ -127,8 +127,8 @@ const USDA_EVENTS=[
   ['2026-12-23','21:00','Cold Storage','MEAT','HIGH','USDA NASS','Beef · Pork · Poultry','Cold storage report'],
   ['2026-12-23','21:00','Hogs and Pigs','LIVESTOCK','HIGH','USDA NASS','Lean Hogs','Inventory report'],
   ['2026-12-23','21:00','Poultry Slaughter','LIVESTOCK','MED','USDA NASS','Poultry','Slaughter report'],
-  // ESMIS confirms early publication of Livestock Slaughter and Peanut Prices on 23 Dec; NASS Reports by Date still lists 24 Dec. Slaughter Weekly remains scheduled for 24 Dec.
-  ['2026-12-23','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
+  // Five reports have publication evidence on 23 Dec. Livestock Slaughter and Slaughter Weekly remain on the official 24 Dec schedule; Peanut Prices has a separate 23 Dec ESMIS publication record.
+  ['2026-12-24','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
   ['2026-12-23','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
   ['2026-12-24','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
   ['2026-12-28','21:00','Peanut Stocks and Processing','SOFTS','MED','USDA NASS','Peanuts','Monthly report'],
@@ -143,12 +143,11 @@ const USDA_EVENTS=[
 /* Official USDA publication links. A report being published does not mean
  * there is one numeric Actual for its multi-metric statistics. */
 const OFFICIAL_REPORTS={
- // 23 DEC 2026 · Six NASS reports are verified as published. ESMIS confirms early Livestock Slaughter and Peanut Prices releases; Slaughter Weekly remains scheduled for 24 Dec.
+ // 23 DEC 2026 · Five reports have publication evidence: Broiler Hatchery, Cold Storage, Hogs and Pigs, Poultry Slaughter and Peanut Prices. Livestock Slaughter and Slaughter Weekly remain scheduled for 24 Dec.
  // Publication-only confirmations; these multi-metric reports do not have one numeric Actual.
  '2026-12-23|Broiler Hatchery':'https://esmis.nal.usda.gov/publication/broiler-hatchery/2026-12-23',
  '2026-12-23|Cold Storage':'https://esmis.nal.usda.gov/publication/cold-storage/2026-12-23',
  '2026-12-23|Hogs and Pigs':'https://esmis.nal.usda.gov/publication/hogs-and-pigs/2026-12-23',
- '2026-12-23|Livestock Slaughter':'https://esmis.nal.usda.gov/publication/livestock-slaughter',
  '2026-12-23|Poultry Slaughter':'https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23',
  '2026-12-23|Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices',
  '2026-12-21|Chickens and Eggs':'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt',
@@ -277,6 +276,7 @@ const USDA_SCHEDULE_REPORTS={
  '2026-12-23|Cold Storage':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6686',
  '2026-12-23|Hogs and Pigs':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6687',
  '2026-12-23|Poultry Slaughter':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6688',
+ '2026-12-24|Livestock Slaughter':'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=l&year=2026',
  '2026-12-28|Peanut Stocks and Processing':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6693',
  '2026-12-30|Agricultural Prices':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6694',
  '2026-12-30|Broiler Hatchery':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6695',
@@ -289,9 +289,8 @@ const USDA_SCHEDULE_REPORTS={
  '2026-12-23|Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices',
  '2026-12-24|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
 };
-// ESMIS confirms Livestock Slaughter and Peanut Prices on 23 Dec even though the NASS Reports-by-Date calendar still lists 24 Dec. Keep that conflict visible. Slaughter Weekly remains scheduled for 24 Dec; release record 6691 is not publication evidence.
+// ESMIS confirms the Peanut Prices publication on 23 Dec while the NASS Reports-by-Date schedule still lists 24 Dec. Livestock Slaughter and Slaughter Weekly remain scheduled for 24 Dec.
 const USDA_CONFLICTING_SCHEDULES={
- '2026-12-23|Livestock Slaughter':USDA_SCHEDULE_URL,
  '2026-12-23|Peanut Prices':USDA_SCHEDULE_URL
 };
 
@@ -308,7 +307,7 @@ function usdaRows(){
    lastUpdate:published?date:null,previous:'—',forecast:format,actual:'—',
    label:published?'PUBLISHED':past?'AWAITING CONFIRMATION':'PENDING',
    releaseState:published?'released':past?'awaiting-confirmation':'scheduled',releaseTimeVerified:time!=='TBA',impact:'Report-driven',
-    note:event==='Slaughter Weekly'&&date==='2026-12-24'?'Schedule conflict: a 16 Dec syndicated notice attributed to NASS says Slaughter Weekly would move to 23 Dec at 3:00 p.m. ET, while current NASS Reports-by-Date and USDA Agency Reports calendars list 24 Dec at 3:00 p.m. ET. No 23 Dec publication artifact is visible in ESMIS; retain the 24 Dec scheduled state pending authoritative reconciliation. Release record 6691 is a schedule record, not proof of publication.':source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):published?(event==='Livestock Slaughter'&&date==='2026-12-23'?'Official ESMIS Latest Release lists the November Livestock Slaughter report on 23 Dec 2026; the NASS Reports-by-Date calendar still lists 24 Dec, so the conflicting schedule is retained. Publication verified; no single numeric Actual is asserted.':event==='Peanut Prices'&&date==='2026-12-23'?'Official ESMIS Latest Release lists Peanut Prices on 23 Dec 2026; the NASS Reports-by-Date calendar still lists 24 Dec, so the conflicting schedule is retained. Publication verified; no single numeric Actual is asserted.':event==='Slaughter Weekly'&&date==='2026-12-24'?'Schedule conflict: a 16 Dec syndicated notice attributed to NASS says Slaughter Weekly would move to 23 Dec at 3:00 p.m. ET, while the current NASS Reports-by-Date and USDA Agency Reports calendars list 24 Dec at 3:00 p.m. ET. No 23 Dec publication artifact is visible in ESMIS; retain the 24 Dec scheduled state pending authoritative reconciliation. Release record 6691 is a schedule record, not proof of publication.':event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
+    note:event==='Livestock Slaughter'&&date==='2026-12-24'?'Current NASS Reports-by-Date and ESMIS Upcoming releases both list Livestock Slaughter for 24 Dec 2026 at 3:00 p.m. ET. ESMIS release history still shows 19 Nov as the latest report; no 23 Dec publication artifact exists. Keep scheduled until the official report appears.':event==='Slaughter Weekly'&&date==='2026-12-24'?'Current NASS Reports-by-Date and USDA Agency Reports list Slaughter Weekly for 24 Dec 2026 at 3:00 p.m. ET. A third-party syndicated notice mentioned 23 Dec, but no official ESMIS publication artifact confirms an early release. Release record 6691 is a schedule record, not proof of publication.':source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):published?(event==='Livestock Slaughter'&&date==='2026-12-23'?'Official ESMIS Latest Release lists the November Livestock Slaughter report on 23 Dec 2026; the NASS Reports-by-Date calendar still lists 24 Dec, so the conflicting schedule is retained. Publication verified; no single numeric Actual is asserted.':event==='Peanut Prices'&&date==='2026-12-23'?'Official ESMIS Latest Release lists Peanut Prices on 23 Dec 2026; the NASS Reports-by-Date calendar still lists 24 Dec, so the conflicting schedule is retained. Publication verified; no single numeric Actual is asserted.':event==='Slaughter Weekly'&&date==='2026-12-24'?'Schedule conflict: a 16 Dec syndicated notice attributed to NASS says Slaughter Weekly would move to 23 Dec at 3:00 p.m. ET, while the current NASS Reports-by-Date and USDA Agency Reports calendars list 24 Dec at 3:00 p.m. ET. No 23 Dec publication artifact is visible in ESMIS; retain the 24 Dec scheduled state pending authoritative reconciliation. Release record 6691 is a schedule record, not proof of publication.':event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
 async function ff(url){try{const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'TradingLabMacroTerminal/5.1'},cache:'no-store'});if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}
