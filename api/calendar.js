@@ -28,6 +28,21 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-24T05:00:00Z',releaseTimeVerified:true,timeLabel:'14:00 JST',
  verifiedAt:'2026-12-24T05:07:27Z',force:true
 },
+// 24 Dec 2026 · CBS second estimate for Q3 GDP, published at 06:30 CET.
+{
+ day:'2026-12-24',time:'06:30',dateOverride:'2026-12-24T06:30:00+01:00',ccy:'EUR',
+ match:/^(?:Dutch GDP QoQ Final SA|Dutch GDP q\/q Final SA|Netherlands GDP Second Estimate q\/q · Q3 2026)$/i,
+ event:'Dutch GDP Second Estimate q/q · Q3 2026',
+ actual:'+0.7% q/q · +2.2% y/y · Jobs +21K',
+ previous:'+0.6% q/q · +2.1% y/y · Jobs +14K (first estimate)',
+ forecast:'—',importance:'MED',
+ label:'RELEASED · CBS PRIMARY · Q3 GDP REVISED TO +0.7%',
+ source:'Statistics Netherlands (CBS) second estimate, published 24 Dec 2026 at 06:30 CET: Q3 real GDP +0.7% q/q (up from first estimate +0.6%), +2.2% y/y (up from +2.1%); total jobs +21K q/q versus first estimate +14K. No consensus asserted.',
+ url:'https://www.cbs.nl/en-gb/news/2026/52/the-netherlands-economy-grew-by-0-7-percent-in-q3-2026',
+ status:'verified-primary',sourcePublishedAt:'2026-12-24T05:30:00Z',
+ releaseTimeVerified:true,timeLabel:'06:30 CET',numericActualVerified:true,
+ verifiedAt:'2026-12-24T05:34:00Z',force:true
+},
 // 23 Dec 2026: primary BEA/EIA releases and secondary UBS-CFA survey evidence.
 // These reconcile provider rows that otherwise remain overdue/awaiting after publication.
 {

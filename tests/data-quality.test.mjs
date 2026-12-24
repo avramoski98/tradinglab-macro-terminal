@@ -4249,6 +4249,27 @@ test('24 Dec ESRI October CI revision reconciles the overdue G10 schedule row fr
  }
 });
 
+test('24 Dec CBS Q3 second estimate is released in live and fallback Calendar and Weekly Focus',()=>{
+ const sourceUrl='https://www.cbs.nl/en-gb/news/2026/52/the-netherlands-economy-grew-by-0-7-percent-in-q3-2026';
+ const event={date:'2026-12-24T06:30:00+01:00',currency:'EUR',event:'Dutch GDP QoQ Final SA',actual:'—',releaseState:'overdue',importance:'MED',verificationStatus:'official-schedule'};
+ for(const mode of ['live','schedule-fallback']){
+  const out=applyVerifiedReleaseOverlay({mode,events:[{...event}]},{now:new Date('2026-12-24T05:40:00Z')});
+  const rows=out.events.filter(e=>e.currency==='EUR'&&e.event==='Dutch GDP Second Estimate q/q · Q3 2026');
+  assert.equal(rows.length,1,'one CBS second-estimate row for '+mode);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].actual,'+0.7% q/q · +2.2% y/y · Jobs +21K');
+  assert.equal(rows[0].previous,'+0.6% q/q · +2.1% y/y · Jobs +14K (first estimate)');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+  assert.equal(rows[0].sourceUrl,sourceUrl);
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(pastScheduledG10Events(out.events,'2026-12-24T05:40:00Z').length,0);
+ }
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('["2026-12-24","06:30","EUR","Dutch GDP Second Estimate q/q · Q3 2026"'));
+ assert.ok(html.includes("event:'Dutch GDP Second Estimate q/q · Q3 2026'"));
+ assert.ok(html.includes('RELEASED · CBS PRIMARY · Q3 GDP REVISED TO +0.7%'));
+});
+
 test('23 Dec BEA November Personal Income and Outlays adds primary-verified income and spending catalysts',()=>{
  const context={Date,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
