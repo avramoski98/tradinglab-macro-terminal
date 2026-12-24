@@ -3463,7 +3463,7 @@ test('21 Dec CFNAI November release is primary-verified from FRED',()=>{
 
 test('25 Dec Tokyo CPI and Japan unemployment use official 08:30 JST time',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
- const cpi=out.events.find(e=>e.currency==='JPY'&&e.event==='Tokyo Core CPI y/y');
+ const cpi=out.events.find(e=>e.currency==='JPY'&&e.event==='Tokyo Core CPI y/y · Nov 2026');
  const labor=out.events.find(e=>e.currency==='JPY'&&e.event==='Japan Unemployment Rate · Nov 2026');
  assert.ok(cpi);assert.ok(labor);
  assert.equal(cpi.date,'2026-12-25T00:30:00+01:00');
@@ -3829,7 +3829,12 @@ test('24 Dec Ueda Keidanren speech is primary-released on the official PDF and e
  assert.equal(row.actualVerifiedAt,null,'publication-only catalyst has no numeric Actual timestamp');
  assert.equal(row.time,'TBA · publication date verified');
  assert.equal(row.verifiedAt,'2026-12-24T04:48:00Z');
- assert.equal(Date.parse(out.releaseOverlayVerifiedAt),Date.parse('2026-12-24T04:48:00Z'),'LAST UPDATE must use the newest individual verification timestamp');
+ const calendarSource=fs.readFileSync('api/calendar.js','utf8');
+ const verifiedStart=calendarSource.indexOf('const VERIFIED=['),verifiedEnd=calendarSource.indexOf('\n];',verifiedStart);
+ const verifiedBlock=calendarSource.slice(verifiedStart,verifiedEnd);
+ const stamps=[...verifiedBlock.matchAll(/verifiedAt:'([^']+)'/g)].map(match=>Date.parse(match[1])).filter(Number.isFinite);
+ assert.ok(stamps.length>0,'individual verifiedAt timestamps are present');
+ assert.equal(Date.parse(out.releaseOverlayVerifiedAt),Math.max(...stamps),'LAST UPDATE must use the newest individual verification timestamp');
 });
 
 test('25 Dec Tokyo Core CPI calendar correctly references November 2026',()=>{
