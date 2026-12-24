@@ -2799,7 +2799,7 @@ dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   overdue:dedupedRows.filter(e=>e.releaseState==='overdue').length,
   checking:dedupedRows.filter(e=>e.releaseState==='checking').length,
   provider:(payload.provider||'Calendar')+' + official release overlays verified through 24 Dec 2026',
-  releaseOverlayVerifiedAt:VERIFIED_AT};
+  releaseOverlayVerifiedAt:VERIFIED.reduce((latest,entry)=>{const candidate=entry.verifiedAt||VERIFIED_AT;return Date.parse(candidate)>Date.parse(latest)?candidate:latest;},VERIFIED_AT)};
 }
 export default async function handler(req,res){
  const {default:legacyHandler}=await import('../lib/calendar-legacy.mjs');
