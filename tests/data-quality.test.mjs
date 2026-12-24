@@ -3813,10 +3813,11 @@ test('24 Dec Ueda Keidanren speech is primary-released on the official PDF and e
  assert.match(uedaRow,/"Published".*"released"/,'static fallback must mark the published speech as released');
  assert.ok(html.includes("event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren · 24 Dec 2026'"),'Weekly Focus manual catalyst exists');
  assert.ok(html.includes("sourceUrl:'https://www.boj.or.jp/about/press/koen_2026/data/ko261224a1.pdf'"),'official Japanese speech PDF is linked');
- assert.match(html,/function weeklyPolicyEventName\(name\).*Speech by Governor UEDA/,'policy-event filter recognizes the Ueda speech');
+ assert.match(html,/function weeklyPolicyEventName\(name\).*Speech by Governor UEDA\.\*/,'policy-event filter recognizes the full Ueda speech event');
  const out=applyVerifiedReleaseOverlay({mode:'live',events:[{date:'2026-12-24T00:00:00+01:00',currency:'JPY',event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren',releaseState:'scheduled',importance:'HIGH'}]},{now:new Date('2026-12-24T05:00:00Z')});
  const row=out.events.find(e=>e.currency==='JPY'&&e.event.startsWith('Speech by Governor UEDA'));
  assert.ok(row,'live Ueda calendar row is reconciled');
+ assert.equal(out.events.filter(e=>e.currency==='JPY'&&/Speech by Governor UEDA/.test(e.event)).length,1,'verified speech must not be re-added by the official upcoming schedule');
  assert.equal(row.releaseState,'released');
  assert.equal(row.actual,'Published');
  assert.equal(row.verificationStatus,'verified-primary');
@@ -3824,6 +3825,7 @@ test('24 Dec Ueda Keidanren speech is primary-released on the official PDF and e
  assert.equal(row.releaseTimeVerified,false,'the official source confirms the date, not the exact speech time');
  assert.equal(row.actualVerifiedAt,null,'publication-only catalyst has no numeric Actual timestamp');
  assert.equal(row.time,'TBA · publication date verified');
+ assert.equal(row.verifiedAt,'2026-12-24T04:48:00Z');
  assert.equal(out.releaseOverlayVerifiedAt,'2026-12-24T04:48:00Z','LAST UPDATE must use the newest individual verification timestamp');
 });
 

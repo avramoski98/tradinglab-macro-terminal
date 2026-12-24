@@ -5,7 +5,7 @@ const VERIFIED=[
 {
  day:'2026-12-24',time:'00:00',dateOverride:'2026-12-24T00:00:00+01:00',ccy:'JPY',
  match:/^Speech by Governor UEDA at the Meeting of Councillors of Keidanren(?: ·.*)?$/i,
- event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren · 24 Dec 2026',
+ event:'Speech by Governor UEDA at the Meeting of Councillors of Keidanren',
  actual:'Published',previous:'—',forecast:'—',importance:'HIGH',
  label:'PUBLISHED · BANK OF JAPAN PRIMARY · UEDA SPEECH',
  source:'Bank of Japan official Japanese speech PDF, “AI and the Japanese Economy,” dated 24 Dec 2026, corresponding to the scheduled Keidanren address. The official PDF confirms publication on 24 Dec; the exact speech/publication time is not independently verified.',
@@ -2590,7 +2590,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    importance:rank[base?.importance]>rank[o.importance]?base.importance:o.importance,
    label:o.label||'Verified actual',impact:'Neutral',releaseState:'released',
    source:o.source,sourceUrl:o.url,verificationStatus:o.status,
-   actualVerifiedAt:o.numericActualVerified===false?null:(o.verifiedAt||base?.actualVerifiedAt||o.day),lastUpdate:o.sourcePublishedAt||o.verifiedAt||base?.lastUpdate||base?.sourceUpdatedAt||o.day,time:o.timeLabel||base?.time,
+   actualVerifiedAt:o.numericActualVerified===false?null:(o.verifiedAt||base?.actualVerifiedAt||o.day),verifiedAt:o.verifiedAt||base?.verifiedAt||null,lastUpdate:o.sourcePublishedAt||o.verifiedAt||base?.lastUpdate||base?.sourceUpdatedAt||o.day,time:o.timeLabel||base?.time,
    ...(o.numericActualVerified===undefined?{}:{numericActualVerified:o.numericActualVerified}),
    releaseTimeVerified:o.releaseTimeVerified??base?.releaseTimeVerified??null,
    forecastVerificationStatus:o.forecastVerificationStatus||'provider-unverified',forecastSourceUrl:o.forecastSourceUrl||null
@@ -2807,11 +2807,13 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const verificationStamps=[...VERIFIED.map(entry=>entry.verifiedAt||VERIFIED_AT),...dedupedRows.map(entry=>entry.verifiedAt).filter(Boolean)].map(value=>Date.parse(value)).filter(Number.isFinite);
+ const releaseOverlayVerifiedAt=verificationStamps.length?new Date(Math.max(...verificationStamps)).toISOString():VERIFIED_AT;
  return {...payload,events:dedupedRows,
   overdue:dedupedRows.filter(e=>e.releaseState==='overdue').length,
   checking:dedupedRows.filter(e=>e.releaseState==='checking').length,
   provider:(payload.provider||'Calendar')+' + official release overlays verified through 24 Dec 2026',
-  releaseOverlayVerifiedAt:VERIFIED.reduce((latest,entry)=>{const candidate=entry.verifiedAt||VERIFIED_AT;return Date.parse(candidate)>Date.parse(latest)?candidate:latest;},VERIFIED_AT)};
+  releaseOverlayVerifiedAt};
 }
 export default async function handler(req,res){
  const {default:legacyHandler}=await import('../lib/calendar-legacy.mjs');
