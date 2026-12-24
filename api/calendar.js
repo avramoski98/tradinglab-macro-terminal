@@ -14,6 +14,20 @@ const VERIFIED=[
  timeLabel:'TBA · publication date verified',numericActualVerified:false,
  verifiedAt:'2026-12-24T04:48:00Z',force:true
 },
+// 24 Dec 2026 · ESRI October CI revision published at the official 14:00 JST slot.
+{
+ day:'2026-12-24',time:'06:00',dateOverride:'2026-12-24T06:00:00+01:00',ccy:'JPY',
+ match:/^(?:Leading Indicators|Indexes of Business Conditions · Oct 2026 revision)$/i,
+ event:'Indexes of Business Conditions · Oct 2026 revision',
+ actual:'Leading 117.1 · Coincident 118.8 · Lagging 113.1',
+ previous:'—',forecast:'—',importance:'LOW',
+ label:'RELEASED · ESRI PRIMARY · OCTOBER CI REVISION',
+ source:'Cabinet Office Economic and Social Research Institute, October 2026 Indexes of Business Conditions revision, published 24 Dec 2026 at 14:00 JST. Leading index 117.1 (preliminary 117.3), coincident 118.8 (119.2), lagging 113.1 (112.0); the official coincident-index trend assessment remains improving. Multi-metric publication; no single consensus is asserted.',
+ url:'https://www.esri.cao.go.jp/jp/stat/di/202610rsummary.pdf',
+ status:'verified-primary',numericActualVerified:false,
+ sourcePublishedAt:'2026-12-24T05:00:00Z',releaseTimeVerified:true,timeLabel:'14:00 JST',
+ verifiedAt:'2026-12-24T05:07:27Z',force:true
+},
 // 23 Dec 2026: primary BEA/EIA releases and secondary UBS-CFA survey evidence.
 // These reconcile provider rows that otherwise remain overdue/awaiting after publication.
 {
@@ -2513,7 +2527,7 @@ const OFFICIAL_UPCOMING=[
 {date:'2027-01-07T14:30:00+01:00',ccy:'USD',event:'Initial Jobless Claims · week ending 02 Jan 2027',match:/^Unemployment Claims$/i,matchDays:['2027-01-07'],importance:'MED',source:'U.S. Department of Labor official schedule: standard Thursday UI Weekly Claims release at 08:30 EST.',url:'https://oui.doleta.gov/unemploy/archive.asp',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',match:/^(?:Canada )?Payroll Employment(?:, Earnings and Hours)?(?: ·.*)?$|^Employment Change(?: ·.*)?$/i,importance:'MED',source:'Statistics Canada · Release schedule, 23 Dec 2026 08:30 ET',url:'https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T00:50:00+01:00',ccy:'JPY',event:'Services Producer Price Index y/y · Nov 2026',match:/^(?:SPPI y\/y|Services Producer Price Index y\/y)(?: ·.*)?$/i,importance:'MED',source:'Bank of Japan · Release Schedule, 24 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-24T06:00:00+01:00',ccy:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',match:/^Leading Indicators$/i,importance:'LOW',source:'Cabinet Office ESRI · Release Schedule, 24 Dec 2026 14:00 JST',url:'https://www.esri.cao.go.jp/en/stat/stat-schedule-e.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-24T06:00:00+01:00',ccy:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',match:/^(?:Leading Indicators|Indexes of Business Conditions · Oct 2026 revision)$/i,importance:'LOW',source:'Cabinet Office ESRI · Release Schedule, 24 Dec 2026 14:00 JST',url:'https://www.esri.cao.go.jp/en/stat/stat-schedule-e.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Japan Unemployment Rate · Nov 2026',match:/^Unemployment Rate$/i,importance:'MED',source:'Statistics Bureau release schedule lists the November 2026 basic tabulation for 25 Dec; e-Stat release calendar confirms 08:30 JST.',url:'https://www.stat.go.jp/english/data/roudou/1543.html',timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:30 JST',scheduleVerificationStatus:'official-schedule'},
 // BoJ confirms the Summary of Opinions for the 17–18 Dec MPM on 28 Dec at 08:50 JST.
 {date:'2026-12-28T00:50:00+01:00',ccy:'JPY',event:'Summary of Opinions at the Monetary Policy Meeting · Dec 17–18 2026',match:/^Summary of Opinions at the Monetary Policy Meeting(?: ·.*)?$/i,importance:'HIGH',source:'Bank of Japan · Release Schedule, 28 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:50 JST',scheduleVerificationStatus:'official-schedule'},
