@@ -2750,12 +2750,13 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-23|Livestock Slaughter'"),'ESMIS primary publication confirms Livestock Slaughter on Dec 23');
  assert.ok(!source.includes("'2026-12-24|Livestock Slaughter'"),'no duplicate Dec 24 Livestock Slaughter event remains');
  assert.ok(source.includes("'2026-12-23|Peanut Prices'"),'ESMIS publication date moves Peanut Prices to Dec 23');
- assert.ok(source.includes("'2026-12-24|Slaughter Weekly'"),'NASS Reports by Date keeps Slaughter Weekly on Dec 24');
- assert.ok(source.includes("'2026-12-24|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'"),'release record 6691 is retained as a scheduled report link, not publication proof');
- assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-24'"),'Slaughter Weekly remains scheduled until publication evidence exists');
+ assert.ok(source.includes("'2026-12-23|Slaughter Weekly'"),'NASS rescheduling notice moves Slaughter Weekly to Dec 23');
+ assert.ok(source.includes("'2026-12-23|Slaughter Weekly':USDA_RESCHEDULE_NOTICE_URL"),'NASS rescheduling notice is retained as the schedule source');
+ assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-23'"),'Slaughter Weekly is awaiting confirmation after the rescheduled publication slot');
  assert.ok(source.includes("'2026-12-23|Livestock Slaughter':USDA_SCHEDULE_URL"),'retain the NASS schedule discrepancy alongside the ESMIS publication date');
  assert.ok(source.includes("'2026-12-23|Peanut Prices':USDA_SCHEDULE_URL"),'keep NASS/ESMIS date conflict visible for Peanut Prices');
- assert.ok(!source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'do not elevate the third-party mirror over the current NASS calendar');
+ assert.ok(source.includes('USDA_RESCHEDULE_NOTICE_URL'),'retain the NASS-issued rescheduling notice as provenance');
+ assert.ok(source.includes("'2026-12-23|Slaughter Weekly':USDA_SCHEDULE_URL"),'retain the conflicting current NASS schedule URL');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
@@ -2763,7 +2764,7 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("['2026-12-23','21:00','Livestock Slaughter'"),'ESMIS confirms the actual Livestock Slaughter publication date is Dec 23');
  assert.ok(source.includes("event==='Livestock Slaughter'&&date==='2026-12-23'"),'the Dec 23 primary publication is explicitly verified');
  assert.ok(source.includes("['2026-12-23','21:00','Peanut Prices'"),'ESMIS confirms Peanut Prices was published on Dec 23 despite the NASS calendar still listing Dec 24');
- assert.ok(source.includes("['2026-12-24','21:00','Slaughter Weekly'"),'NASS keeps Slaughter Weekly scheduled on Dec 24 at 3:00 PM ET');
+ assert.ok(source.includes("['2026-12-23','21:00','Slaughter Weekly'"),'NASS reschedules Slaughter Weekly to Dec 23 at 3:00 PM ET');
 });
 test('normalized calendar events preserve verification provenance and render unverified midnight as TBA',()=>{
  const html=fs.readFileSync('index.html','utf8');
@@ -3018,7 +3019,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Poultry Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23'],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf'],
-  ['2026-12-24T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'],
+  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
@@ -3075,16 +3076,16 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event===event),false,event+' must not remain scheduled on Dec 24');
  }
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Livestock Slaughter'),false,'do not leave a Dec 24 duplicate after the Dec 23 ESMIS publication');
- const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly');
- assert.ok(weekly,'Slaughter Weekly remains on the official NASS Dec 24 schedule');
- assert.equal(weekly.releaseState,'scheduled','a scheduled report record is not proof of publication');
- assert.equal(weekly.label,'PENDING');
- assert.equal(weekly.verificationStatus,'official-schedule');
+ const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly');
+ assert.ok(weekly,'NASS rescheduling notice moves Slaughter Weekly to 23 Dec');
+ assert.equal(weekly.releaseState,'awaiting-confirmation','the scheduled 23 Dec slot has passed but no Quick Stats publication artifact is verified');
+ assert.equal(weekly.label,'AWAITING CONFIRMATION');
+ assert.equal(weekly.verificationStatus,'unverified');
  assert.equal(weekly.lastUpdate,null);
  assert.equal(weekly.publicationEvidenceUrl,null);
- assert.equal(weekly.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
- assert.equal(weekly.conflictingScheduleUrl,null);
- assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly'),false);
+ assert.equal(weekly.sourceUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
+ assert.equal(weekly.conflictingScheduleUrl,nassUrl,'the current NASS Reports-by-Date calendar still lists 24 Dec');
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
 });
 
 test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 standard Thursday release',()=>{
