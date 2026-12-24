@@ -4048,7 +4048,7 @@ test('23 Dec MHLW October final clears checking in live and fallback calendar wi
 });
 
 
-test('23 Dec German import prices is primary verified and UBS survey remains awaiting confirmation',()=>{
+test('23 Dec German import prices is primary verified and UBS survey is secondary verified',()=>{
  const checkedAt='2026-12-23T11:05:00Z';
  const out=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-23T08:00:00+01:00',currency:'EUR',event:'German Import Prices m/m',actual:'—',releaseState:'overdue',importance:'MED'},
@@ -4062,9 +4062,10 @@ test('23 Dec German import prices is primary verified and UBS survey remains awa
  assert.equal(imp[0].verificationStatus,'verified-primary');
  const ubs=out.events.filter(e=>e.currency==='CHF'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/UBS Economic Expectations/.test(e.event));
  assert.equal(ubs.length,1);
- assert.equal(ubs[0].releaseState,'awaiting-confirmation');
- assert.equal(ubs[0].verificationStatus,'provider-unverified');
- assert.equal(awaitingConfirmationG10Events(out.events,checkedAt).filter(e=>e.currency==='CHF'&&/UBS Economic Expectations/.test(e.event)).length,1);
+ assert.equal(ubs[0].actual,'9.8');
+ assert.equal(ubs[0].releaseState,'released');
+ assert.equal(ubs[0].verificationStatus,'verified-secondary');
+ assert.equal(awaitingConfirmationG10Events(out.events,checkedAt).filter(e=>e.currency==='CHF'&&/UBS Economic Expectations/.test(e.event)).length,0);
  assert.equal(pastScheduledG10Events(out.events,checkedAt).filter(e=>e.currency==='CHF'&&/UBS Economic Expectations/.test(e.event)).length,0);
  assert.equal(out.events.filter(e=>e.currency==='EUR'&&/German Import Prices/.test(e.event)&&e.releaseState==='overdue').length,0);
 });
@@ -4177,6 +4178,13 @@ test('24 Dec NASS Peanut Prices and Slaughter Weekly remain scheduled before 3 P
   assert.equal(row.actual,'—','do not invent a single Actual for a multi-metric/price report');
   assert.ok(row.sourceUrl.startsWith('https://'));
  }
+});
+
+test('static calendar fallback marks BoJ SPPI released and keeps Japan leading indicators scheduled',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('["2026-12-24","00:50","JPY","Services Producer Price Index y/y · Nov 2026","4.2%","—","+3.7%","MED"'));
+ assert.ok(html.includes('"RELEASED · BOJ OFFICIAL · PRIMARY VERIFIED","released"'));
+ assert.ok(html.includes('["2026-12-24","06:00","JPY","Indexes of Business Conditions · Oct 2026 revision"'));
 });
 
 test('23 Dec BEA November Personal Income and Outlays adds primary-verified income and spending catalysts',()=>{
