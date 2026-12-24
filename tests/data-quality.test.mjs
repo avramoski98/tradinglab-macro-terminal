@@ -3465,7 +3465,7 @@ test('21 Dec CFNAI November release is primary-verified from FRED',()=>{
 
 test('25 Dec Tokyo CPI and Japan unemployment use official 08:30 JST time',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
- const cpi=out.events.find(e=>e.currency==='JPY'&&e.event==='Tokyo Core CPI y/y · Nov 2026');
+ const cpi=out.events.find(e=>e.currency==='JPY'&&e.event==='Tokyo Core CPI y/y · Dec 2026');
  const labor=out.events.find(e=>e.currency==='JPY'&&e.event==='Japan Unemployment Rate · Nov 2026');
  assert.ok(cpi);assert.ok(labor);
  assert.equal(cpi.date,'2026-12-25T00:30:00+01:00');
@@ -3839,16 +3839,16 @@ test('24 Dec Ueda Keidanren speech is primary-released on the official PDF and e
  assert.equal(Date.parse(out.releaseOverlayVerifiedAt),Math.max(...stamps),'LAST UPDATE must use the newest individual verification timestamp');
 });
 
-test('25 Dec Tokyo Core CPI calendar correctly references November 2026',()=>{
+test('25 Dec Tokyo Core CPI calendar correctly references December 2026',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
  const block=html.slice(start,end);
- assert.ok(block.includes('Tokyo Core CPI y/y · Nov 2026'));
- assert.equal(block.includes('Tokyo Core CPI y/y · Dec 2026'),false);
+ assert.ok(block.includes('Tokyo Core CPI y/y · Dec 2026'));
+ assert.equal(block.includes('Tokyo Core CPI y/y · Nov 2026'),false);
  const api=fs.readFileSync('api/calendar.js','utf8');
- assert.ok(api.includes("event:'Tokyo Core CPI y/y · Nov 2026'"));
- assert.ok(api.includes('November 2026 Tokyo-area preliminary CPI on 25 Dec'));
- assert.equal(api.includes('December 2026 Tokyo-area preliminary CPI on 25 Dec'),false);
+ assert.ok(api.includes("event:'Tokyo Core CPI y/y · Dec 2026'"));
+ assert.ok(api.includes('December 2026 Tokyo-area preliminary CPI on 25 Dec'));
+ assert.equal(api.includes('November 2026 Tokyo-area preliminary CPI on 25 Dec'),false);
 });
 
 test('22 Dec USDA Cotton Ginnings is released after ESMIS confirms publication',()=>{
