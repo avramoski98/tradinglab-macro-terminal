@@ -58,9 +58,16 @@ jobs:
           python - <<'PY'
           import json
           report=json.load(open('/tmp/quality.json'))
-          failures=[x for x in report.get('checks',[]) if not x.get('ready')]
+          print("Health response keys:", sorted(report.keys()))
+          print("Health response:", json.dumps(report, sort_keys=True)[:16000])
+          checks=report.get('checks',[])
+          if isinstance(checks,dict):
+              checks=[{"service":name,**value} for name,value in checks.items() if isinstance(value,dict)]
+          failures=[item for item in checks if isinstance(item,dict) and not item.get('ready')]
           for item in failures:
-              print('::error::'+item['service']+': '+item['reason'])
+              print('::error::'+str(item.get('service','unknown'))+': '+str(item.get('reason','no reason provided')))
           if not report.get('dataReady'):
+              if not failures:
+                  print('::error::dataReady=false but no non-ready checks were returned; inspect the health response above.')
               raise SystemExit('Data readiness checks failed; HTTP 200 is not sufficient.')
           PY
