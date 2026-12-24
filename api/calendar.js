@@ -2686,7 +2686,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
  const germanCpiSource='Destatis · October 2026 preliminary CPI release (30 Oct) and official correction (17 Nov 2026).';
  const germanCpiUrl='https://www.destatis.de/EN/Press/2026/11/PE26_392_611.html';
  const germanCpiIndex=rows.findIndex(e=>e.currency==='EUR'&&String(e.date||'').slice(0,10)==='2026-10-30'&&
-  /^(?:German Prelim CPI|German Preliminary CPI|German Flash CPI)(?: ·.*)?$/i.test(String(e.event||'')));
+  /^(?:German Prelim(?:inary)? CPI|German Flash CPI)(?: m\/m)?(?: ·.*)?$/i.test(String(e.event||'')));
  const germanCpiRecord={
   ...(germanCpiIndex>=0?rows[germanCpiIndex]:{}),
   date:germanCpiDate,sourceDate:germanCpiDate,timeZone:'Europe/Skopje',time:'TBA',
