@@ -3080,7 +3080,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  assert.equal(livestock.verificationStatus,'official-schedule');
  assert.equal(livestock.lastUpdate,null);
  assert.equal(livestock.publicationEvidenceUrl,null);
- assert.equal(livestock.sourceUrl,nassUrl);
+ assert.equal(livestock.sourceUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=l&year=2026');
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Livestock Slaughter'),false);
  const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly');
  assert.ok(weekly,'Slaughter Weekly remains on the official NASS Dec 24 schedule');
