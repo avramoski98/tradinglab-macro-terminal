@@ -6,7 +6,7 @@ const VERIFIED=[
 // These reconcile provider rows that otherwise remain overdue/awaiting after publication.
 {
  day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'USD',
- match:/^Final GDP Price Index q\\/q(?: ·.*)?$/i,
+ match:/^Final GDP Price Index q.q(?: ·.*)?$/i,
  event:'Final GDP Price Index q/q · Q3 2026 (third estimate)',
  actual:'+2.1%',previous:'+1.9%',forecast:'—',importance:'HIGH',
  label:'RELEASED · BEA PRIMARY · GDP PRICE INDEX +2.1%',

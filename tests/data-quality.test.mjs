@@ -1323,7 +1323,7 @@ test('Weekly Focus explicitly includes BoC, all five rate decisions and the next
  assert.ok(html.includes('Federal Funds Rate|FOMC'));
  assert.ok(html.includes('Main Refinancing Rate|ECB Press Conference'));
  assert.ok(html.includes('BOJ Policy Rate|BOJ'));
- assert.ok(html.includes('Advance GDP q\\/q'));
+ assert.ok(html.includes('Advance GDP q.q'));
  assert.ok(html.includes('Employment Cost Index'));
  assert.ok(html.includes('.slice(0,16)'));
 });
@@ -4188,7 +4188,7 @@ test('23 Dec 2026 BEA GDP price index, EIA inventory actuals and UBS-CFA survey 
  ]};
  const live=applyVerifiedReleaseOverlay(input,{includeFullSchedule:true});
  const find=(rows,ccy,re)=>rows.filter(e=>e.currency===ccy&&re.test(e.event));
- const gdp=find(live.events,'USD',/^Final GDP Price Index q\\/q/);
+ const gdp=find(live.events,'USD',/^Final GDP Price Index q.q/);
  const crude=find(live.events,'USD',/^Crude Oil Inventories/);
  const gas=find(live.events,'USD',/^Natural Gas Storage/);
  const ubs=find(live.events,'CHF',/^UBS Economic Expectations/);
@@ -4199,7 +4199,7 @@ test('23 Dec 2026 BEA GDP price index, EIA inventory actuals and UBS-CFA survey 
  assert.equal(live.events.filter(e=>e.currency==='USD'&&e.releaseState==='overdue').length,0);
  assert.equal(live.events.filter(e=>e.currency==='CHF'&&/^UBS Economic Expectations/.test(e.event)&&e.releaseState==='awaiting-confirmation').length,0);
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
- for(const [ccy,re,actual] of [['USD',/^Final GDP Price Index q\\/q/,'+2.1%'],['USD',/^Crude Oil Inventories/,'+0.827M'],['USD',/^Natural Gas Storage/,'-101B'],['CHF',/^UBS Economic Expectations/,'9.8']]){
+ for(const [ccy,re,actual] of [['USD',/^Final GDP Price Index q.q/,'+2.1%'],['USD',/^Crude Oil Inventories/,'+0.827M'],['USD',/^Natural Gas Storage/,'-101B'],['CHF',/^UBS Economic Expectations/,'9.8']]){
   const rows=find(fallback.events,ccy,re);assert.equal(rows.length,1);assert.equal(rows[0].actual,actual);assert.equal(rows[0].releaseState,'released');
  }
  const page=fs.readFileSync('index.html','utf8');
