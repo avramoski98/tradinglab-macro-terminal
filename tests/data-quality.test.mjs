@@ -1,9 +1,27 @@
-import {regimeHighImpact,categories} from '../api/news.js';
+import {regimeHighImpact,categories,fetchRSS} from '../api/news.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
 import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
 import {pastScheduledG10Events,awaitingConfirmationG10Events,awaitingConfirmationCommodityEvents} from '../api/health.js';
+
+
+test('FinancialJuice RSS retries one transient 429 without weakening publication freshness',async()=>{
+ const originalFetch=globalThis.fetch;
+ let calls=0;
+ const xml='<rss><channel><item><title>United States CPI Actual: 3.2% Forecast: 3.1% Previous: 3.0%</title><link>https://example.test/story</link><pubDate>Thu, 24 Dec 2026 13:45:00 GMT</pubDate></item></channel></rss>';
+ globalThis.fetch=async()=>{
+  calls++;
+  if(calls===1)return new Response('',{status:429,headers:{'Retry-After':'0'}});
+  return new Response(xml,{status:200,headers:{'Content-Type':'application/rss+xml'}});
+ };
+ try{
+  const items=await fetchRSS('https://example.test/feed');
+  assert.equal(calls,2,'one retry is made after a transient 429');
+  assert.equal(items.length,1);
+  assert.equal(items[0].title,'United States CPI Actual: 3.2% Forecast: 3.1% Previous: 3.0%');
+ }finally{globalThis.fetch=originalFetch}
+});
 
 test('calendar overlay LAST UPDATE is at least as recent as its newest verified record',()=>{
  const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
