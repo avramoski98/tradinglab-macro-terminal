@@ -1043,6 +1043,25 @@ test('CHF procure.ch UBS September revised PMI history has six primary-verified 
  assert.equal(d.audit.provenanceComplete,d.audit.verified);
 });
 
+test('CHF procure.ch / UBS PMI is included in G10 Growth Trends verified history',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('function verifiedArchiveSeries');
+ const end=html.indexOf('function coverageInfo',start);
+ const block=html.slice(start,end);
+ assert.ok(block.includes('/manufacturing|proxy|procure\\.ch/i.test(ev)'),'CHF procure.ch / UBS PMI must be included in the G10 primary Growth Trends filter');
+ assert.ok(/manufacturing|proxy|procure\\.ch/i.test('procure.ch / UBS PMI'));
+ const d=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ const rows=d.currencies.CHF.filter(x=>x.category==='growth'&&x.event==='procure.ch / UBS PMI').sort((a,b)=>a.reference.localeCompare(b.reference));
+ const periods=[...new Set(rows.map(x=>x.reference))];
+ const monthIndex=s=>{const [y,m]=s.split('-').map(Number);return y*12+m};
+ assert.ok(periods.length>=6,'CHF PMI needs at least six verified months');
+ assert.ok(monthIndex(periods.at(-1))-monthIndex(periods[0])>=5,'CHF PMI must span roughly six months');
+ assert.ok(rows.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl&&x.sourceUpdatedAt&&Number.isFinite(Number(x.actual))),'CHF PMI observations must remain primary-verified and source-linked');
+ const latest=[...rows].sort((a,b)=>Date.parse(a.sourceUpdatedAt)-Date.parse(b.sourceUpdatedAt)).at(-1);
+ assert.equal(latest.sourceUpdatedAt,'2026-12-01');
+ assert.ok(Date.now()-Date.parse(latest.sourceUpdatedAt)<=45*86400000,'CHF PMI LAST UPDATE must remain FRESH in the G10 Trends UI');
+});
+
 test('NOK official manufacturing production has six source-verified monthly observations, no legacy PMI proxy',()=>{
  const d=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const rows=d.currencies.NOK.filter(x=>x.event==='Manufacturing Production m/m · SA');
