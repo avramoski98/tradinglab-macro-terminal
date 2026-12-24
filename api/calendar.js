@@ -527,20 +527,6 @@ const VERIFIED=[
  status:'verified-primary',sourcePublishedAt:'2026-10-30',releaseTimeVerified:true,
  verifiedAt:'2026-10-30T13:45:00Z',force:true},
 
-// 30 Oct 2026 Germany preliminary national CPI: FinancialJuice timestamped
-// 13:00 UTC wire, corroborated by contemporaneous German reporting.
-// National CPI m/m -0.2%, y/y +2.8%; do not conflate with HICP m/m -0.1%.
-// Original Destatis numeric press release not independently retrieved: SECONDARY.
-{day:'2026-10-30',time:'14:00',dateOverride:'2026-10-30T14:00:00+01:00',ccy:'EUR',
- match:/^German (?:Prelim(?:inary)? |Flash )?CPI m\/m(?: ·.*)?$/i,
- event:'German Prelim CPI m/m · Oct 2026 (national CPI, provisional)',
- actual:'-0.2%',previous:'+0.6%',forecast:'—',importance:'HIGH',
- label:'RELEASED · GERMANY OCT CPI -0.2% m/m · SECONDARY VERIFIED',
- source:'FinancialJuice 30 Oct 2026 13:00:03 UTC: Germany national preliminary CPI -0.2% m/m, +2.8% y/y (Sep +0.6% m/m, +3.3% y/y). Separate HICP -0.1% m/m / +2.8% y/y. Contemporaneous German reports corroborate the annual national CPI; Destatis original October numeric release not independently retrieved. Wire forecast is NOT official verified consensus.',
- url:'https://www.financialjuice.com/News/9829524/German-CPI-MoM-Prelim--Actual--02-Forecast-01-Previous-060.aspx?xy=rss',
- status:'verified-secondary',sourcePublishedAt:'2026-10-30',releaseTimeVerified:true,
- verifiedAt:'2026-10-30T13:00:03Z',force:true},
-
 // 30 Oct 2026 US Employment Cost Index, Q3 civilian compensation costs,
 // seasonally adjusted q/q. Contemporaneous FinancialJuice timestamped wire;
 // BLS official October numeric release was not independently retrievable at check.
