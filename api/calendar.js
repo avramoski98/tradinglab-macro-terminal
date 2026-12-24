@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-24T23:50:00Z';
+const VERIFIED_AT='2026-12-24T23:42:00Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -20,7 +20,7 @@ const VERIFIED=[
  forecastVerificationStatus:'verified-secondary',
  forecastSourceUrl:'https://www.reuters.com/markets/asia/core-inflation-japans-capital-accelerates-cements-case-more-boj-hikes-2026-12-24/',
  sourcePublishedAt:'2026-12-24T23:30:02Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
- verifiedAt:'2026-12-24T23:42:00Z',force:true
+ verifiedAt:'2026-12-24T23:50:00Z',force:true
 },
 {
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
