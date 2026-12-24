@@ -3006,7 +3006,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
  const rows=context.usdaRows();
  const scheduleUrl='https://usda.azureedge.us/about-usda/reports-and-data/agency-reports';
- const nassUrl='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026';
+ const nassUrl='https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=l&year=2026';
  const expected=[
    ['2026-12-22T20:00:00','Fruit and Tree Nuts Data','USDA ERS','https://www.ers.usda.gov/data-products/fruit-and-tree-nuts-data/trade-and-prices-by-category-and-commodity'],
    ['2026-12-22T20:00:00','Vegetables and Pulses Data','USDA ERS','https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity'],
