@@ -2749,19 +2749,19 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes('USDA_SCHEDULE_URL'));
  assert.ok(source.includes("'2026-12-23|Livestock Slaughter'"),'ESMIS publication date moves Livestock Slaughter to Dec 23');
  assert.ok(source.includes("'2026-12-23|Peanut Prices'"),'ESMIS publication date moves Peanut Prices to Dec 23');
- assert.ok(source.includes("'2026-12-23|Slaughter Weekly'"),'NASS Reports by Date keeps Slaughter Weekly on Dec 23');
- assert.ok(source.includes("'2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'"),'NASS release page confirms Slaughter Weekly is available through the report application');
- assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-23'"),'Slaughter Weekly publication note is explicit and does not invent a numeric Actual');
- assert.ok(source.includes('const USDA_CONFLICTING_SCHEDULES={};'),'current NASS schedule no longer has a date conflict');
+ assert.ok(source.includes("'2026-12-24|Slaughter Weekly'"),'NASS Reports by Date keeps Slaughter Weekly on Dec 24');
+ assert.ok(source.includes("'2026-12-24|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'"),'release record 6691 is retained as a scheduled report link, not publication proof');
+ assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-24'"),'Slaughter Weekly remains scheduled until publication evidence exists');
+ assert.ok(source.includes("'2026-12-23|Livestock Slaughter':USDA_SCHEDULE_URL"),'keep NASS/ESMIS date conflict visible for Livestock Slaughter');
+ assert.ok(source.includes("'2026-12-23|Peanut Prices':USDA_SCHEDULE_URL"),'keep NASS/ESMIS date conflict visible for Peanut Prices');
  assert.ok(!source.includes('ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'),'do not elevate the third-party mirror over the current NASS calendar');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-23','17:00','Food Price Outlook'"),'USDA Agency Reports confirms 11:00 AM ET (17:00 CET)');
- assert.ok(source.includes("['2026-12-23','21:00','Livestock Slaughter'"),'NASS confirms Livestock Slaughter on Dec 23 at 3:00 PM ET');
- assert.ok(source.includes("['2026-12-23','21:00','Peanut Prices'"),'NASS confirms Peanut Prices on Dec 23 at 3:00 PM ET');
- assert.ok(source.includes("['2026-12-23','21:00','Slaughter Weekly'"),'NASS confirms Slaughter Weekly on Dec 23 at 3:00 PM ET');
- assert.ok(!source.includes("['2026-12-24','21:00','"),'24 Dec is a NASS holiday');
+ assert.ok(source.includes("['2026-12-23','21:00','Livestock Slaughter'"),'ESMIS confirms Livestock Slaughter was published on Dec 23 despite the NASS calendar still listing Dec 24');
+ assert.ok(source.includes("['2026-12-23','21:00','Peanut Prices'"),'ESMIS confirms Peanut Prices was published on Dec 23 despite the NASS calendar still listing Dec 24');
+ assert.ok(source.includes("['2026-12-24','21:00','Slaughter Weekly'"),'NASS keeps Slaughter Weekly scheduled on Dec 24 at 3:00 PM ET');
 });
 test('normalized calendar events preserve verification provenance and render unverified midnight as TBA',()=>{
  const html=fs.readFileSync('index.html','utf8');
@@ -3016,7 +3016,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Poultry Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23'],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/livestock-slaughter'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/publication/peanut-prices'],
-  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'],
+  ['2026-12-24T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
@@ -3067,21 +3067,20 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(published.label,'PUBLISHED');
   assert.equal(published.verificationStatus,'verified-primary');
   assert.equal(published.sourceUrl,'https://esmis.nal.usda.gov/publication/'+slug);
-  assert.equal(published.conflictingScheduleUrl,null);
+  assert.equal(published.conflictingScheduleUrl,nassUrl,'ESMIS publication date is retained alongside the conflicting NASS calendar date');
   assert.equal(published.actual,'—','multi-metric report has no single Actual');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event===event),false,event+' must not remain scheduled on Dec 24');
  }
- const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly');
- assert.ok(weekly,'Slaughter Weekly is scheduled on the official NASS Dec 23 calendar');
- assert.equal(weekly.releaseState,'released','official NASS release page confirms availability through the report application');
- assert.equal(weekly.label,'PUBLISHED');
- assert.equal(weekly.verificationStatus,'verified-primary');
- assert.equal(weekly.lastUpdate,'2026-12-23');
- assert.equal(weekly.publicationEvidenceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
- assert.match(weekly.note,/available through the report application/);
+ const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly');
+ assert.ok(weekly,'Slaughter Weekly remains on the official NASS Dec 24 schedule');
+ assert.equal(weekly.releaseState,'scheduled','a scheduled report record is not proof of publication');
+ assert.equal(weekly.label,'PENDING');
+ assert.equal(weekly.verificationStatus,'official-schedule');
+ assert.equal(weekly.lastUpdate,null);
+ assert.equal(weekly.publicationEvidenceUrl,null);
  assert.equal(weekly.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
  assert.equal(weekly.conflictingScheduleUrl,null);
- assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly'),false);
 });
 
 test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 standard Thursday release',()=>{
@@ -4186,7 +4185,7 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('all seven NASS holiday-week reports are published on 23 Dec after the official reschedule',()=>{
+test('six NASS reports are verified on 23 Dec while Slaughter Weekly remains scheduled for 24 Dec',()=>{
  const fixedNow=Date.parse('2026-12-24T04:36:17+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
@@ -4199,12 +4198,11 @@ test('all seven NASS holiday-week reports are published on 23 Dec after the offi
   'Hogs and Pigs':'https://esmis.nal.usda.gov/publication/hogs-and-pigs/2026-12-23',
   'Poultry Slaughter':'https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23',
   'Livestock Slaughter':'https://esmis.nal.usda.gov/publication/livestock-slaughter',
-  'Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices',
-  'Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
+  'Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices'
  };
  for(const [event,url] of Object.entries(expected)){
   const row=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event===event);
-  assert.ok(row,event+' should be present on the rescheduled release date');
+  assert.ok(row,event+' should be present on the verified publication date');
   assert.equal(row.releaseState,'released');
   assert.equal(row.label,'PUBLISHED');
   assert.equal(row.verificationStatus,'verified-primary');
@@ -4214,11 +4212,17 @@ test('all seven NASS holiday-week reports are published on 23 Dec after the offi
   assert.equal(row.publicationEvidenceUrl,url);
   assert.equal(row.actual,'—','publication-only reports must not be reduced to a fabricated single Actual');
  }
- for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
-  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event===event),false,event+' was rescheduled from Dec 24 to Dec 23');
- }
+ const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly');
+ assert.ok(weekly,'Slaughter Weekly remains scheduled for 24 Dec');
+ assert.equal(weekly.releaseState,'scheduled');
+ assert.equal(weekly.label,'PENDING');
+ assert.equal(weekly.verificationStatus,'official-schedule');
+ assert.equal(weekly.lastUpdate,null);
+ assert.equal(weekly.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
+ assert.equal(weekly.publicationEvidenceUrl,null);
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly'),false);
 });
- 
+  
 test('static calendar fallback marks BoJ SPPI and ESRI October revision released and includes the ESRI catalyst in Weekly Focus',()=>{
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes('["2026-12-24","00:50","JPY","Services Producer Price Index y/y · Nov 2026","4.2%","—","+3.7%","MED"'));
