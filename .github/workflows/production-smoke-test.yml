@@ -58,16 +58,20 @@ jobs:
           python - <<'PY'
           import json
           report=json.load(open('/tmp/quality.json'))
-          print("Health response keys:", sorted(report.keys()))
-          print("Health response:", json.dumps(report, sort_keys=True)[:16000])
+          print("Health dataReady:", report.get('dataReady'))
           checks=report.get('checks',[])
           if isinstance(checks,dict):
               checks=[{"service":name,**value} for name,value in checks.items() if isinstance(value,dict)]
+          print("Health checks:", json.dumps(checks, sort_keys=True))
+          history=report.get('economicHistory',[])
+          print("Economic history:", json.dumps([{"currency":x.get("currency"),"ready":x.get("ready"),"mode":x.get("mode"),"seriesCount":len(x.get("series",[]))} for x in history], sort_keys=True))
+          archive=report.get('archiveHistory',{})
+          print("Archive summary:", json.dumps({k:archive.get(k) for k in ("checkedAt","archiveCheckedAt","complete","total","primaryVerified","secondaryVerified")}, sort_keys=True))
           failures=[item for item in checks if isinstance(item,dict) and not item.get('ready')]
           for item in failures:
               print('::error::'+str(item.get('service','unknown'))+': '+str(item.get('reason','no reason provided')))
           if not report.get('dataReady'):
               if not failures:
-                  print('::error::dataReady=false but no non-ready checks were returned; inspect the health response above.')
+                  print('::error::dataReady=false with no failing service check; inspect economicHistory and archive summary above.')
               raise SystemExit('Data readiness checks failed; HTTP 200 is not sufficient.')
           PY
