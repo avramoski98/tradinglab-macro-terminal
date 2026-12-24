@@ -4231,7 +4231,7 @@ test('24 Dec ESRI October CI revision reconciles the overdue G10 schedule row fr
  const sourceUrl='https://www.esri.cao.go.jp/jp/stat/di/202610rsummary.pdf';
  const event={date:'2026-12-24T06:00:00+01:00',currency:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',actual:'—',releaseState:'overdue',importance:'LOW',verificationStatus:'official-schedule'};
  for(const mode of ['live','schedule-fallback']){
-  const out=applyVerifiedReleaseOverlay({mode,events:[{...event}]},{includeFullSchedule:true,now:new Date('2026-12-24T05:10:00Z')});
+  const out=applyVerifiedReleaseOverlay({mode,events:[{...event}]},{includeFullSchedule:false,now:new Date('2026-12-24T05:10:00Z')});
   const rows=out.events.filter(e=>e.currency==='JPY'&&e.event==='Indexes of Business Conditions · Oct 2026 revision');
   assert.equal(rows.length,1,'one ESRI revision row for '+mode);
   assert.equal(rows[0].releaseState,'released');
