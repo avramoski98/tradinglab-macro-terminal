@@ -21,6 +21,7 @@ test('NZD and CAD official labour release dates remain in fallback and dedupe in
   assert.equal(rows[0].forecast,'—');
   assert.equal(rows[0].releaseState,'released');
   assert.equal(rows[0].verificationStatus,'verified-primary');
+ assert.equal(fallback.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-24')&&/SPPI|Services Producer Price Index/i.test(e.event)).length,1,'no scheduled SPPI alias remains beside the verified release');
   assert.ok(rows[0].sourceUrl.startsWith('https://'));
   assert.equal(rows[0].releaseTimeVerified,true);
  }
