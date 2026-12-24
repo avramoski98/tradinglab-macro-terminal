@@ -3471,7 +3471,7 @@ test('25 Dec Tokyo CPI and Japan unemployment use official 08:30 JST time',()=>{
  assert.equal(cpi.time,'08:30 JST');assert.equal(labor.time,'08:30 JST');
  assert.equal(cpi.releaseTimeVerified,true);assert.equal(labor.releaseTimeVerified,true);
  assert.equal(cpi.verificationStatus,'official-schedule');assert.equal(labor.verificationStatus,'official-schedule');
- assert.equal(cpi.sourceUrl,'https://www.stat.go.jp/english/data/cpi/1585.html');
+ assert.equal(cpi.sourceUrl,'https://www.stat.go.jp/english/data/cpi/1582.html');
  assert.equal(labor.sourceUrl,'https://www.stat.go.jp/english/data/roudou/1543.html');
  assert.equal(labor.timeSourceUrl,'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830');
  const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('["2026-12-25","00:30","JPY","Japan Unemployment Rate · Nov 2026"'),'static fallback must show 08:30 JST / 00:30 CET');
