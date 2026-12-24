@@ -1,7 +1,40 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-24T00:36:16Z';
+const VERIFIED_AT='2026-12-24T23:42:00Z';
 const VERIFIED=[
+
+// 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
+// The official e-Stat release calendar confirms both 08:30 JST publication slots.
+// The Statistics Bureau result pages had not refreshed at verification time, so
+// the reported Actuals remain explicitly secondary-verified, not primary-verified.
+{
+ day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
+ match:/^Tokyo Core CPI y\/y(?: ·.*)?$/i,
+ event:'Tokyo Core CPI y/y · Dec 2026',
+ actual:'3.1%',previous:'2.9%',forecast:'—',importance:'HIGH',
+ label:'RELEASED · FINANCIALJUICE SECONDARY · TOKYO CORE CPI 3.1%',
+ source:'FinancialJuice RSS item 9907742 reports December 2026 Tokyo core CPI (excluding fresh food) at 3.1% y/y, versus 2.9% in November. The same feed reports headline CPI +3.1% and core-core CPI +2.6%. The official e-Stat release calendar confirms the Tokyo-area December CPI publication at 08:30 JST on 25 Dec. The Statistics Bureau result page had not refreshed at the verification timestamp; this is therefore secondary-verified, not primary-verified. Pre-release consensus differed (FinancialJuice poll 3.2%; Mace News median 3.1%), so no single forecast is asserted.',
+ url:'https://www.financialjuice.com/News/9907742/Tokyo-Core-CPI-YoY-Actual-31-Forecast-32-Previous-29.aspx?xy=rss',
+ timeSourceUrl:'https://www.stat.go.jp/english/data/cpi/1582.html',
+ status:'verified-secondary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-24T23:30:02Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
+ verifiedAt:'2026-12-24T23:42:00Z',force:true
+},
+{
+ day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
+ match:/^Japan Unemployment Rate(?: ·.*)?$/i,
+ event:'Japan Unemployment Rate · Nov 2026',
+ actual:'2.5%',previous:'2.4%',forecast:'2.4%',importance:'HIGH',
+ label:'RELEASED · FINANCIALJUICE SECONDARY · UNEMPLOYMENT 2.5%',
+ source:'FinancialJuice RSS item 9907749 reports Japan November seasonally adjusted unemployment at 2.5%, versus 2.4% in October and a 2.4% poll forecast. Mace News pre-release survey also reported a 2.4% median. The official e-Stat release calendar confirms the November Labour Force Survey publication at 08:30 JST on 25 Dec. The Statistics Bureau result page had not refreshed at the verification timestamp; this is therefore secondary-verified, not primary-verified.',
+ url:'https://www.financialjuice.com/News/9907749/Japanese-Unemployment-Rate-Actual-25-Forecast-24-Previous-24.aspx?xy=rss',
+ timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830',
+ status:'verified-secondary',numericActualVerified:true,
+ forecastVerificationStatus:'verified-secondary',
+ forecastSourceUrl:'https://macenews.com/japan-data-preview-forecasters-see-another-steady-employment-reading/',
+ sourcePublishedAt:'2026-12-24T23:30:06Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
+ verifiedAt:'2026-12-24T23:42:00Z',force:true
+},
 {
  day:'2026-12-24',time:'00:00',dateOverride:'2026-12-24T00:00:00+01:00',ccy:'JPY',
  match:/^Speech by Governor UEDA at the Meeting of Councillors of Keidanren(?: ·.*)?$/i,
@@ -2543,7 +2576,7 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-23T14:30:00+01:00',ccy:'CAD',event:'Canada Payroll Employment, Earnings and Hours · Oct 2026',match:/^(?:Canada )?Payroll Employment(?:, Earnings and Hours)?(?: ·.*)?$|^Employment Change(?: ·.*)?$/i,importance:'MED',source:'Statistics Canada · Release schedule, 23 Dec 2026 08:30 ET',url:'https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T00:50:00+01:00',ccy:'JPY',event:'Services Producer Price Index y/y · Nov 2026',match:/^(?:SPPI y\/y|Services Producer Price Index y\/y)(?: ·.*)?$/i,importance:'MED',source:'Bank of Japan · Release Schedule, 24 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T06:00:00+01:00',ccy:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',match:/^(?:Leading Indicators|Indexes of Business Conditions · Oct 2026 revision)$/i,importance:'LOW',source:'Cabinet Office ESRI · Release Schedule, 24 Dec 2026 14:00 JST',url:'https://www.esri.cao.go.jp/en/stat/stat-schedule-e.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
-{date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Japan Unemployment Rate · Nov 2026',match:/^Unemployment Rate$/i,importance:'MED',source:'Statistics Bureau release schedule lists the November 2026 basic tabulation for 25 Dec; e-Stat release calendar confirms 08:30 JST.',url:'https://www.stat.go.jp/english/data/roudou/1543.html',timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:30 JST',scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Japan Unemployment Rate · Nov 2026',match:/^(?:Japan )?Unemployment Rate(?: ·.*)?$/i,importance:'MED',source:'Statistics Bureau release schedule lists the November 2026 basic tabulation for 25 Dec; e-Stat release calendar confirms 08:30 JST.',url:'https://www.stat.go.jp/english/data/roudou/1543.html',timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:30 JST',scheduleVerificationStatus:'official-schedule'},
 // BoJ confirms the Summary of Opinions for the 17–18 Dec MPM on 28 Dec at 08:50 JST.
 {date:'2026-12-28T00:50:00+01:00',ccy:'JPY',event:'Summary of Opinions at the Monetary Policy Meeting · Dec 17–18 2026',match:/^Summary of Opinions at the Monetary Policy Meeting(?: ·.*)?$/i,importance:'HIGH',source:'Bank of Japan · Release Schedule, 28 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:50 JST',scheduleVerificationStatus:'official-schedule'},
 // Census confirms the November Advance Economic Indicators Report for 28 Dec at 08:30 ET.
@@ -2618,7 +2651,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    forecast:o.forecast??base?.forecast??'—',
    importance:rank[base?.importance]>rank[o.importance]?base.importance:o.importance,
    label:o.label||'Verified actual',impact:'Neutral',releaseState:'released',
-   source:o.source,sourceUrl:o.url,verificationStatus:o.status,
+   source:o.source,sourceUrl:o.url,timeSourceUrl:o.timeSourceUrl||base?.timeSourceUrl||null,verificationStatus:o.status,
    actualVerifiedAt:o.numericActualVerified===false?null:(o.verifiedAt||base?.actualVerifiedAt||o.day),verifiedAt:o.verifiedAt||base?.verifiedAt||null,lastUpdate:o.sourcePublishedAt||o.verifiedAt||base?.lastUpdate||base?.sourceUpdatedAt||o.day,time:o.timeLabel||base?.time,
    ...(o.numericActualVerified===undefined?{}:{numericActualVerified:o.numericActualVerified}),
    releaseTimeVerified:o.releaseTimeVerified??base?.releaseTimeVerified??null,
@@ -2841,7 +2874,7 @@ dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
   overdue:dedupedRows.filter(e=>e.releaseState==='overdue').length,
   checking:dedupedRows.filter(e=>e.releaseState==='checking').length,
-  provider:(payload.provider||'Calendar')+' + official release overlays verified through 24 Dec 2026',
+  provider:(payload.provider||'Calendar')+' + official release overlays verified through 25 Dec 2026',
   releaseOverlayVerifiedAt};
 }
 export default async function handler(req,res){
