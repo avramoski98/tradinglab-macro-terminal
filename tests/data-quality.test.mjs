@@ -3826,7 +3826,7 @@ test('24 Dec Ueda Keidanren speech is primary-released on the official PDF and e
  assert.equal(row.actualVerifiedAt,null,'publication-only catalyst has no numeric Actual timestamp');
  assert.equal(row.time,'TBA · publication date verified');
  assert.equal(row.verifiedAt,'2026-12-24T04:48:00Z');
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-24T04:48:00Z','LAST UPDATE must use the newest individual verification timestamp');
+ assert.equal(Date.parse(out.releaseOverlayVerifiedAt),Date.parse('2026-12-24T04:48:00Z'),'LAST UPDATE must use the newest individual verification timestamp');
 });
 
 test('25 Dec Tokyo Core CPI calendar correctly references November 2026',()=>{
