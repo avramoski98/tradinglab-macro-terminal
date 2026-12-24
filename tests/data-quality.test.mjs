@@ -3352,7 +3352,7 @@ test('G10 monthly history backfills official missing observations without fabric
  assert.equal(archive.audit.primaryVerified,513);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
- assert.match(archive.audit.lastBackfill.notes,/October 2025 CPI indexes were unavailable/);
+ assert.match(archive.audit.lastBackfill.notes,/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026 from the latest official November PDF/);
 });
 
 
