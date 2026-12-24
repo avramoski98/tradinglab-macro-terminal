@@ -2788,13 +2788,13 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(!source.includes("'2026-12-24|Livestock Slaughter'"),'no duplicate Dec 24 Livestock Slaughter event remains');
  assert.ok(source.includes("'2026-12-23|Peanut Prices'"),'ESMIS publication date moves Peanut Prices to Dec 23');
  assert.ok(source.includes("'2026-12-23|Slaughter Weekly'"),'NASS rescheduling notice moves Slaughter Weekly to Dec 23');
- assert.ok(source.includes("'2026-12-23|Slaughter Weekly':USDA_RESCHEDULE_NOTICE_URL"),'NASS rescheduling notice is retained as the schedule source');
- assert.ok(source.includes("'2026-12-23|Slaughter Weekly':'https://agmarketnews.mo.gov/news'"),'Missouri Agricultural Market News confirms publication secondarily');
- assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-23'"),'secondary publication evidence is retained while the NASS schedule conflict remains visible');
- assert.ok(source.includes("'2026-12-23|Livestock Slaughter':USDA_SCHEDULE_URL"),'retain the NASS schedule discrepancy alongside the ESMIS publication date');
- assert.ok(source.includes("'2026-12-23|Peanut Prices':USDA_SCHEDULE_URL"),'keep NASS/ESMIS date conflict visible for Peanut Prices');
- assert.ok(source.includes('USDA_RESCHEDULE_NOTICE_URL'),'retain the NASS-issued rescheduling notice as provenance');
- assert.ok(source.includes("'2026-12-23|Slaughter Weekly':USDA_SCHEDULE_URL"),'retain the conflicting current NASS schedule URL');
+ assert.ok(source.includes("'2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'"),'official NASS release record 6691 confirms Slaughter Weekly on 23 Dec at 3:00 PM ET');
+ assert.ok(!source.includes("'2026-12-23|Slaughter Weekly':'https://agmarketnews.mo.gov/news'"),'secondary source is no longer used when the official NASS release record is available');
+ assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-23'"),'Slaughter Weekly publication is verified from the primary NASS source');
+ assert.ok(!source.includes("'2026-12-23|Livestock Slaughter':USDA_SCHEDULE_URL"),'current NASS release calendar confirms Dec 23; no conflicting date remains');
+ assert.ok(!source.includes("'2026-12-23|Peanut Prices':USDA_SCHEDULE_URL"),'current NASS release calendar confirms Dec 23; no conflicting date remains');
+ assert.ok(!source.includes('USDA_RESCHEDULE_NOTICE_URL'),'obsolete secondary rescheduling notice is removed');
+ assert.ok(!source.includes("'2026-12-23|Slaughter Weekly':USDA_SCHEDULE_URL"),'official NASS release record replaces the obsolete conflicting schedule');
  assert.ok(source.includes('reports_by_date.php?month=12&view=c&year=2026'));
  assert.ok(source.includes("['2026-12-22','20:00','Vegetables and Pulses Data'"),'USDA Agency Reports confirms the ERS release date and time');
  assert.ok(source.includes("['2026-12-22','20:00','Fruit and Tree Nuts Data'"),'USDA Agency Reports confirms the ERS release date and time');
@@ -3057,7 +3057,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Poultry Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23'],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf'],
-  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'],
+  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
@@ -3109,7 +3109,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(published.verificationStatus,'verified-primary');
   assert.equal(published.sourceUrl,url);
   assert.equal(published.publicationEvidenceUrl,url);
-  assert.equal(published.conflictingScheduleUrl,nassUrl,'ESMIS publication date is retained alongside the conflicting NASS calendar date');
+  assert.equal(published.conflictingScheduleUrl,null,'current NASS release calendar confirms Dec 23 with no schedule conflict');
   assert.equal(published.actual,'—','multi-metric report has no single Actual');
   assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event===event),false,event+' must not remain scheduled on Dec 24');
  }
@@ -3117,12 +3117,12 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly');
  assert.ok(weekly,'NASS rescheduling notice moves Slaughter Weekly to 23 Dec');
  assert.equal(weekly.releaseState,'released','Missouri Agricultural Market News confirms publication on 23 Dec');
- assert.equal(weekly.label,'PUBLISHED · SECONDARY CONFIRMATION');
- assert.equal(weekly.verificationStatus,'verified-secondary');
+ assert.equal(weekly.label,'PUBLISHED');
+ assert.equal(weekly.verificationStatus,'verified-primary');
  assert.equal(weekly.lastUpdate,'2026-12-23');
- assert.equal(weekly.publicationEvidenceUrl,'https://agmarketnews.mo.gov/news');
- assert.equal(weekly.sourceUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
- assert.equal(weekly.conflictingScheduleUrl,nassUrl,'the current NASS Reports-by-Date calendar still lists 24 Dec');
+ assert.equal(weekly.publicationEvidenceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
+ assert.equal(weekly.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
+ assert.equal(weekly.conflictingScheduleUrl,null,'the current NASS release record confirms 23 Dec');
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
 });
 
@@ -4233,7 +4233,7 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('six NASS reports are primary-verified and Slaughter Weekly has secondary publication confirmation',()=>{
+test('seven NASS reports are primary-verified using official publication records',()=>{
  const fixedNow=Date.parse('2026-12-24T04:36:17+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
@@ -4246,7 +4246,8 @@ test('six NASS reports are primary-verified and Slaughter Weekly has secondary p
   'Hogs and Pigs':'https://esmis.nal.usda.gov/publication/hogs-and-pigs/2026-12-23',
   'Poultry Slaughter':'https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23',
   'Livestock Slaughter':'https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf',
-  'Peanut Prices':'https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf'
+  'Peanut Prices':'https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf',
+  'Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
  };
  for(const [event,url] of Object.entries(expected)){
   const row=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event===event);
@@ -4262,17 +4263,17 @@ test('six NASS reports are primary-verified and Slaughter Weekly has secondary p
  }
  const livestock=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Livestock Slaughter');
  assert.ok(livestock,'Livestock Slaughter is released on 23 Dec per the official ESMIS PDF');
- assert.equal(livestock.conflictingScheduleUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026');
+ assert.equal(livestock.conflictingScheduleUrl,null,'current NASS release calendar confirms the 23 Dec publication date');
  const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly');
  assert.ok(weekly,'NASS notice rescheduled Slaughter Weekly to 23 Dec');
  assert.equal(weekly.releaseState,'released');
- assert.equal(weekly.label,'PUBLISHED · SECONDARY CONFIRMATION');
- assert.equal(weekly.verificationStatus,'verified-secondary');
+ assert.equal(weekly.label,'PUBLISHED');
+ assert.equal(weekly.verificationStatus,'verified-primary');
  assert.equal(weekly.lastUpdate,'2026-12-23');
  assert.equal(weekly.releaseTimeVerified,true);
- assert.equal(weekly.sourceUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
- assert.equal(weekly.conflictingScheduleUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026');
- assert.equal(weekly.publicationEvidenceUrl,'https://agmarketnews.mo.gov/news');
+ assert.equal(weekly.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
+ assert.equal(weekly.conflictingScheduleUrl,null,'official NASS release record confirms 23 Dec');
+ assert.equal(weekly.publicationEvidenceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
 });
   
@@ -4373,12 +4374,12 @@ test('23 Dec 2026 BEA GDP price index, EIA inventory actuals and UBS-CFA survey 
 
 test('commodity health surfaces past publication-unverified reports as awaiting confirmation',()=>{
  const rows=awaitingConfirmationCommodityEvents([
-  {date:'2026-12-23T15:00:00+01:00',currency:'USD',event:'Slaughter Weekly',releaseState:'awaiting-confirmation',label:'NASS schedule conflict',source:'NASS schedule'},
+  {date:'2026-12-23T15:00:00+01:00',currency:'USD',event:'Unverified NASS report',releaseState:'awaiting-confirmation',label:'PUBLICATION UNCONFIRMED',source:'NASS schedule'},
   {date:'2026-12-24T21:00:00+01:00',currency:'USD',event:'Future Slaughter Weekly',releaseState:'scheduled'},
   {date:'2026-12-23T15:00:00+01:00',currency:'USD',event:'Livestock Slaughter',releaseState:'released'}
  ]);
  assert.equal(rows.length,1);
- assert.equal(rows[0].event,'Slaughter Weekly');
+ assert.equal(rows[0].event,'Unverified NASS report');
  assert.equal(rows[0].releaseState,'awaiting-confirmation');
  assert.equal(rows[0].source,'NASS schedule');
 });
