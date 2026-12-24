@@ -4185,7 +4185,7 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('six NASS reports are verified on 23 Dec while Slaughter Weekly remains scheduled for 24 Dec',()=>{
+test('five NASS reports are verified on 23 Dec while Livestock Slaughter and Slaughter Weekly remain scheduled for 24 Dec',()=>{
  const fixedNow=Date.parse('2026-12-24T04:36:17+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
@@ -4197,7 +4197,6 @@ test('six NASS reports are verified on 23 Dec while Slaughter Weekly remains sch
   'Cold Storage':'https://esmis.nal.usda.gov/publication/cold-storage/2026-12-23',
   'Hogs and Pigs':'https://esmis.nal.usda.gov/publication/hogs-and-pigs/2026-12-23',
   'Poultry Slaughter':'https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23',
-  'Livestock Slaughter':'https://esmis.nal.usda.gov/publication/livestock-slaughter',
   'Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices'
  };
  for(const [event,url] of Object.entries(expected)){
@@ -4212,6 +4211,15 @@ test('six NASS reports are verified on 23 Dec while Slaughter Weekly remains sch
   assert.equal(row.publicationEvidenceUrl,url);
   assert.equal(row.actual,'—','publication-only reports must not be reduced to a fabricated single Actual');
  }
+ const livestock=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Livestock Slaughter');
+ assert.ok(livestock,'Livestock Slaughter remains scheduled for 24 Dec');
+ assert.equal(livestock.releaseState,'scheduled');
+ assert.equal(livestock.label,'PENDING');
+ assert.equal(livestock.verificationStatus,'official-schedule');
+ assert.equal(livestock.lastUpdate,null);
+ assert.equal(livestock.publicationEvidenceUrl,null);
+ assert.equal(livestock.sourceUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=l&year=2026');
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Livestock Slaughter'),false);
  const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly');
  assert.ok(weekly,'Slaughter Weekly remains scheduled for 24 Dec');
  assert.equal(weekly.releaseState,'scheduled');
