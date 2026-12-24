@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-23T14:36:16Z';
+const VERIFIED_AT='2026-12-24T00:36:16Z';
 const VERIFIED=[
 {
  day:'2026-12-23',time:'14:30',dateOverride:'2026-12-23T14:30:00+01:00',ccy:'CAD',
@@ -2242,6 +2242,15 @@ const VERIFIED=[
  match:/^(?:US )?Core Durable Goods Orders m\/m(?: ·.*)?$/i,event:'US Core Durable Goods Orders m/m · Nov 2026',actual:'-0.2%',previous:'—',forecast:'—',importance:'MED',
  label:'RELEASED · CENSUS PRIMARY · EX-TRANSPORT ORDERS -0.2% M/M',source:'U.S. Census Bureau Advance Report on Durable Goods, released 23 Dec 2026 at 08:30 ET: November new orders excluding transportation decreased 0.2%. No consensus asserted.',url:'https://www.census.gov/manufacturing/m3/adv/current/index.html',status:'verified-primary',numericActualVerified:true,
  sourcePublishedAt:'2026-12-23T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30',verifiedAt:'2026-12-23T13:41:30Z',force:true
+},
+{
+ day:'2026-12-24',time:'00:50',dateOverride:'2026-12-24T00:50:00+01:00',ccy:'JPY',
+ match:/^(?:SPPI y\\/y|Services Producer Price Index y\\/y|Services Producer Price Index)(?: ·.*)?$/i,
+ event:'Services Producer Price Index y/y · Nov 2026',actual:'+3.7%',previous:'+4.2%',forecast:'—',importance:'MED',
+ label:'RELEASED · BANK OF JAPAN PRIMARY · SPPI +3.7% Y/Y',
+ source:'Bank of Japan Monthly Report on the Services Producer Price Index (Preliminary Figures for November 2026), released 24 Dec 2026 at 08:50 JST: all-items services producer prices rose 3.7% y/y; excluding international transportation +3.2% y/y; index 116.8 and monthly change -0.1%. October y/y was 4.2%.',
+ url:'https://www.boj.or.jp/en/statistics/pi/cspi_release/sppi2611.pdf',status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-23T23:50:00Z',releaseTimeVerified:true,timeLabel:'08:50 JST',verifiedAt:'2026-12-24T00:36:16Z',force:true
 }
 ];
 
@@ -2753,7 +2762,7 @@ dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
   overdue:dedupedRows.filter(e=>e.releaseState==='overdue').length,
   checking:dedupedRows.filter(e=>e.releaseState==='checking').length,
-  provider:(payload.provider||'Calendar')+' + official release overlays verified through 23 Dec 2026',
+  provider:(payload.provider||'Calendar')+' + official release overlays verified through 24 Dec 2026',
   releaseOverlayVerifiedAt:VERIFIED_AT};
 }
 export default async function handler(req,res){
