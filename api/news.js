@@ -21,7 +21,7 @@ export function newsFreshness(items,now=Date.now(),maxAgeMs=48*60*60*1000){
  const latest=freshItems.reduce((max,item)=>Math.max(max,Date.parse(item.pubDate||item.time||'')),0);
  return {freshItems,freshItemCount:freshItems.length,latestPublishedAt:latest?new Date(latest).toISOString():null};
 }
-async function fetchRSS(url,headers={}){let r=await fetch(url,{headers:{Accept:'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5','User-Agent':'TradingLabMacroTerminal/2.0',...headers}});if(!r.ok)throw new Error(String(r.status)+' '+String(r.statusText));return parseRSS(await r.text())}
+export async function fetchRSS(url,headers={}){const request=()=>fetch(url,{headers:{Accept:'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5','User-Agent':'TradingLabMacroTerminal/2.0',...headers}});let r=await request();if(r.status===429){const retryAfter=Number(r.headers?.get?.('retry-after'));const delayMs=Number.isFinite(retryAfter)?Math.max(0,Math.min(2500,retryAfter*1000)):1200;if(!Number.isFinite(retryAfter)||retryAfter<=2.5){await new Promise(resolve=>setTimeout(resolve,delayMs));r=await request()}}if(!r.ok)throw new Error(String(r.status)+' '+String(r.statusText));return parseRSS(await r.text())}
 export default async function handler(req,res){
   res.setHeader('Cache-Control','s-maxage=30, stale-while-revalidate=180');
   let items=[],reuters=[],errors=[];
