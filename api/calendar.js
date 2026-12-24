@@ -2245,7 +2245,7 @@ const VERIFIED=[
 },
 {
  day:'2026-12-24',time:'00:50',dateOverride:'2026-12-24T00:50:00+01:00',ccy:'JPY',
- match:/^(?:SPPI y\\/y|Services Producer Price Index y\\/y|Services Producer Price Index)(?: ·.*)?$/i,
+ match:/^(?:SPPI.*|Services Producer Price Index.*)$/i,
  event:'Services Producer Price Index y/y · Nov 2026',actual:'+3.7%',previous:'+4.2%',forecast:'—',importance:'MED',
  label:'RELEASED · BANK OF JAPAN PRIMARY · SPPI +3.7% Y/Y',
  source:'Bank of Japan Monthly Report on the Services Producer Price Index (Preliminary Figures for November 2026), released 24 Dec 2026 at 08:50 JST: all-items services producer prices rose 3.7% y/y; excluding international transportation +3.2% y/y; index 116.8 and monthly change -0.1%. October y/y was 4.2%.',
