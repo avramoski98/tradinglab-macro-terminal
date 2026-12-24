@@ -2549,7 +2549,7 @@ const OFFICIAL_UPCOMING=[
   timeLabel:'~16:30 ET / 22:30 CET',
   source:'American Petroleum Institute · 2026 WSB release schedule; subscriber-only report',
   url:'https://www.api.org/energy-insights/statistics/wsb'},
-{date:'2026-12-23T10:00:00+01:00',ccy:'CHF',event:'UBS Economic Expectations · Dec 2026 (survey)',match:/^UBS Economic Expectations$/i,importance:'LOW',source:'The public calendar lists the UBS-CFA survey at 10:00 CET; AWP/Cash.ch and Keystone-SDA reported the December result at 10:30 CET. The verified secondary overlay supplies Actual 9.8; exact issuer release time remains unverified.',url:'https://nfs.faireconomy.media/ff_calendar_thisweek.json',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'10:00 · provider time',scheduleVerificationStatus:'provider-unverified'},
+{date:'2026-12-23T10:00:00+01:00',ccy:'CHF',event:'UBS Economic Expectations · Dec 2026 (survey)',match:/^UBS Economic Expectations(?: ·.*)?$/i,importance:'LOW',source:'The public calendar lists the UBS-CFA survey at 10:00 CET; AWP/Cash.ch and Keystone-SDA reported the December result at 10:30 CET. The verified secondary overlay supplies Actual 9.8; exact issuer release time remains unverified.',url:'https://nfs.faireconomy.media/ff_calendar_thisweek.json',fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'10:00 · provider time',scheduleVerificationStatus:'provider-unverified'},
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){

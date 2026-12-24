@@ -4187,7 +4187,7 @@ test('23 Dec 2026 BEA GDP price index, EIA inventory actuals and UBS-CFA survey 
   {date:'2026-12-23T10:00:00+01:00',currency:'CHF',event:'UBS Economic Expectations · Dec 2026 (survey)',actual:'—',releaseState:'awaiting-confirmation',importance:'MED'}
  ]};
  const live=applyVerifiedReleaseOverlay(input,{includeFullSchedule:true});
- const find=(rows,ccy,re)=>rows.filter(e=>e.currency===ccy&&re.test(e.event));
+ const find=(rows,ccy,re)=>rows.filter(e=>e.currency===ccy&&String(e.date||'').slice(0,10)==='2026-12-23'&&re.test(e.event));
  const gdp=find(live.events,'USD',/^Final GDP Price Index q.q/);
  const crude=find(live.events,'USD',/^Crude Oil Inventories/);
  const gas=find(live.events,'USD',/^Natural Gas Storage/);
