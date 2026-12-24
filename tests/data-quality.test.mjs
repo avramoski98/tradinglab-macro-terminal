@@ -4139,45 +4139,39 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('23 Dec NASS releases are verified only with dated official publication evidence',()=>{
- const fixedNow=Date.parse('2026-12-23T21:36:16+01:00');
+test('all seven NASS holiday-week reports are published on 23 Dec after the official reschedule',()=>{
+ const fixedNow=Date.parse('2026-12-24T04:36:17+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
- const rows=context.usdaRows().filter(x=>String(x.date||'').startsWith('2026-12-23'));
- for(const event of ['Broiler Hatchery','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter']){
-  const row=rows.find(x=>x.event===event);
-  assert.ok(row,event+' exists');
+ const rows=context.usdaRows();
+ const expected={
+  'Broiler Hatchery':'https://esmis.nal.usda.gov/publication/broiler-hatchery/2026-12-23',
+  'Cold Storage':'https://esmis.nal.usda.gov/publication/cold-storage/2026-12-23',
+  'Hogs and Pigs':'https://esmis.nal.usda.gov/publication/hogs-and-pigs/2026-12-23',
+  'Poultry Slaughter':'https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23',
+  'Livestock Slaughter':'https://esmis.nal.usda.gov/publication/livestock-slaughter',
+  'Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices',
+  'Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
+ };
+ for(const [event,url] of Object.entries(expected)){
+  const row=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event===event);
+  assert.ok(row,event+' should be present on the rescheduled release date');
   assert.equal(row.releaseState,'released');
   assert.equal(row.label,'PUBLISHED');
   assert.equal(row.verificationStatus,'verified-primary');
-  assert.match(row.publicationEvidenceUrl,/^https:\/\/esmis\.nal\.usda\.gov\//);
-  assert.equal(row.actual,'—','multi-metric report must not be reduced to a fabricated single Actual');
+  assert.equal(row.lastUpdate,'2026-12-23');
+  assert.equal(row.releaseTimeVerified,true);
+  assert.equal(row.sourceUrl,url);
+  assert.equal(row.publicationEvidenceUrl,url);
+  assert.equal(row.actual,'—','publication-only reports must not be reduced to a fabricated single Actual');
  }
- assert.equal(rows.some(x=>x.event==='Peanut Prices'||x.event==='Slaughter Weekly'),false,'Dec 24 reports must not be backdated to Dec 23');
-});
-
-test('24 Dec NASS Peanut Prices and Slaughter Weekly remain scheduled before 3 PM ET',()=>{
- const fixedNow=Date.parse('2026-12-24T04:03:51+01:00');
- class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
- const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
- vm.createContext(context);
- vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
- const rows=context.usdaRows().filter(x=>String(x.date||'').startsWith('2026-12-24'));
- for(const event of ['Peanut Prices','Slaughter Weekly']){
-  const row=rows.find(x=>x.event===event);
-  assert.ok(row,event+' exists');
-  assert.equal(row.date,'2026-12-24T21:00:00+01:00');
-  assert.equal(row.releaseState,'scheduled');
-  assert.equal(row.label,'PENDING');
-  assert.equal(row.verificationStatus,'official-schedule');
-  assert.equal(row.publicationEvidenceUrl,null);
-  assert.equal(row.actual,'—','do not invent a single Actual for a multi-metric/price report');
-  assert.ok(row.sourceUrl.startsWith('https://'));
+ for(const event of ['Livestock Slaughter','Peanut Prices','Slaughter Weekly']){
+  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event===event),false,event+' was rescheduled from Dec 24 to Dec 23');
  }
 });
-
+ 
 test('static calendar fallback marks BoJ SPPI released and keeps Japan leading indicators scheduled',()=>{
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes('["2026-12-24","00:50","JPY","Services Producer Price Index y/y · Nov 2026","4.2%","—","+3.7%","MED"'));
