@@ -4342,3 +4342,13 @@ test('commodity health surfaces past publication-unverified reports as awaiting 
  assert.equal(rows[0].releaseState,'awaiting-confirmation');
  assert.equal(rows[0].source,'NASS schedule');
 });
+
+test('terminal never labels unverified or archived market data as updated live',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('<span id="dataFreshness">Checking feed status…</span>'));
+ assert.ok(!html.includes('<span id="dataFreshness">Updated live</span>'));
+ assert.ok(html.includes('Terminal online · feed status shown per module'));
+ assert.ok(html.includes('Archived snapshot · 28 Aug 2026'));
+ assert.ok(html.includes('Archived fallback · 28 Aug 2026 · reconnecting'));
+ assert.ok(html.includes('LIVE RATE ODDS UNAVAILABLE · historical thesis only'));
+});
