@@ -2752,7 +2752,8 @@ test('holiday-week USDA commodity calendar includes verified ERS and NASS releas
  assert.ok(source.includes("'2026-12-23|Peanut Prices'"),'ESMIS publication date moves Peanut Prices to Dec 23');
  assert.ok(source.includes("'2026-12-23|Slaughter Weekly'"),'NASS rescheduling notice moves Slaughter Weekly to Dec 23');
  assert.ok(source.includes("'2026-12-23|Slaughter Weekly':USDA_RESCHEDULE_NOTICE_URL"),'NASS rescheduling notice is retained as the schedule source');
- assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-23'"),'Slaughter Weekly is awaiting confirmation after the rescheduled publication slot');
+ assert.ok(source.includes("'2026-12-23|Slaughter Weekly':'https://agmarketnews.mo.gov/news'"),'Missouri Agricultural Market News confirms publication secondarily');
+ assert.ok(source.includes("event==='Slaughter Weekly'&&date==='2026-12-23'"),'secondary publication evidence is retained while the NASS schedule conflict remains visible');
  assert.ok(source.includes("'2026-12-23|Livestock Slaughter':USDA_SCHEDULE_URL"),'retain the NASS schedule discrepancy alongside the ESMIS publication date');
  assert.ok(source.includes("'2026-12-23|Peanut Prices':USDA_SCHEDULE_URL"),'keep NASS/ESMIS date conflict visible for Peanut Prices');
  assert.ok(source.includes('USDA_RESCHEDULE_NOTICE_URL'),'retain the NASS-issued rescheduling notice as provenance');
@@ -3078,11 +3079,11 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Livestock Slaughter'),false,'do not leave a Dec 24 duplicate after the Dec 23 ESMIS publication');
  const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly');
  assert.ok(weekly,'NASS rescheduling notice moves Slaughter Weekly to 23 Dec');
- assert.equal(weekly.releaseState,'awaiting-confirmation','the scheduled 23 Dec slot has passed but no Quick Stats publication artifact is verified');
- assert.equal(weekly.label,'AWAITING CONFIRMATION');
- assert.equal(weekly.verificationStatus,'unverified');
- assert.equal(weekly.lastUpdate,null);
- assert.equal(weekly.publicationEvidenceUrl,null);
+ assert.equal(weekly.releaseState,'released','Missouri Agricultural Market News confirms publication on 23 Dec');
+ assert.equal(weekly.label,'PUBLISHED · SECONDARY CONFIRMATION');
+ assert.equal(weekly.verificationStatus,'verified-secondary');
+ assert.equal(weekly.lastUpdate,'2026-12-23');
+ assert.equal(weekly.publicationEvidenceUrl,'https://agmarketnews.mo.gov/news');
  assert.equal(weekly.sourceUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
  assert.equal(weekly.conflictingScheduleUrl,nassUrl,'the current NASS Reports-by-Date calendar still lists 24 Dec');
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
@@ -4195,7 +4196,7 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('six NASS reports are verified on 23 Dec while Slaughter Weekly is rescheduled to 23 Dec and awaits publication confirmation',()=>{
+test('six NASS reports are primary-verified and Slaughter Weekly has secondary publication confirmation',()=>{
  const fixedNow=Date.parse('2026-12-24T04:36:17+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
@@ -4227,14 +4228,14 @@ test('six NASS reports are verified on 23 Dec while Slaughter Weekly is reschedu
  assert.equal(livestock.conflictingScheduleUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026');
  const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly');
  assert.ok(weekly,'NASS notice rescheduled Slaughter Weekly to 23 Dec');
- assert.equal(weekly.releaseState,'awaiting-confirmation');
- assert.equal(weekly.label,'AWAITING CONFIRMATION');
- assert.equal(weekly.verificationStatus,'unverified');
- assert.equal(weekly.lastUpdate,null);
+ assert.equal(weekly.releaseState,'released');
+ assert.equal(weekly.label,'PUBLISHED · SECONDARY CONFIRMATION');
+ assert.equal(weekly.verificationStatus,'verified-secondary');
+ assert.equal(weekly.lastUpdate,'2026-12-23');
  assert.equal(weekly.releaseTimeVerified,true);
  assert.equal(weekly.sourceUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
  assert.equal(weekly.conflictingScheduleUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026');
- assert.equal(weekly.publicationEvidenceUrl,null);
+ assert.equal(weekly.publicationEvidenceUrl,'https://agmarketnews.mo.gov/news');
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
 });
   
