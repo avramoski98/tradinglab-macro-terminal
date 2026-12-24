@@ -32,31 +32,42 @@ jobs:
             "/api/commodity-calendar"
           )
 
+          failures=()
           for path in "${endpoints[@]}"; do
             echo "Checking ${base}${path}"
-            code="$(curl --silent --show-error --location               --connect-timeout 8 --max-time 20               --output /tmp/response.txt               --write-out "%{http_code}"               "${base}${path}")"
+            if ! code="$(curl --silent --show-error --location               --connect-timeout 8 --max-time 20               --output /tmp/response.txt               --write-out "%{http_code}"               "${base}${path}")"; then
+              echo "::error::${path} request failed"
+              failures+=("${path}: request failed")
+              continue
+            fi
 
             if [[ "$code" -lt 200 || "$code" -ge 400 ]]; then
               echo "::error::${path} returned HTTP ${code}"
               cat /tmp/response.txt || true
-              exit 1
+              failures+=("${path}: HTTP ${code}")
+              continue
             fi
 
-            if [[ "$path" == "/" ]]; then
-              grep -q "TradingLab Macro Terminal" /tmp/response.txt || {
-                echo "::error::Terminal HTML did not contain expected application title"
-                exit 1
-              }
+            if [[ "$path" == "/" ]] && ! grep -q "TradingLab Macro Terminal" /tmp/response.txt; then
+              echo "::error::Terminal HTML did not contain expected application title"
+              failures+=("/: application title missing")
             fi
           done
 
-          echo "All TradingLab production smoke checks passed."
+          if [[ "${#failures[@]}" -gt 0 ]]; then
+            echo "SMOKE_HTTP_FAILURES=1" >> "$GITHUB_ENV"
+            printf 'HTTP endpoint failures: %s\n' "${failures[*]}"
+          else
+            echo "SMOKE_HTTP_FAILURES=0" >> "$GITHUB_ENV"
+            echo "All TradingLab production HTTP checks passed."
+          fi
 
       - name: Check data readiness, not just HTTP status
         run: |
           curl --fail --silent --show-error --max-time 30 "https://tradinglab-macro-terminal.vercel.app/api/health?deep=1" > /tmp/quality.json
           python - <<'PY'
           import json
+          import os
           report=json.load(open('/tmp/quality.json'))
           print("Health dataReady:", report.get('dataReady'))
           checks=report.get('checks',[])
@@ -70,8 +81,10 @@ jobs:
           failures=[item for item in checks if isinstance(item,dict) and not item.get('ready')]
           for item in failures:
               print('::error::'+str(item.get('service','unknown'))+': '+str(item.get('reason','no reason provided')))
-          if not report.get('dataReady'):
+          if not report.get('dataReady') or os.getenv('SMOKE_HTTP_FAILURES') == '1':
               if not failures:
                   print('::error::dataReady=false with no failing service check; inspect economicHistory and archive summary above.')
-              raise SystemExit('Data readiness checks failed; HTTP 200 is not sufficient.')
+              if os.getenv('SMOKE_HTTP_FAILURES') == '1':
+                  print('::error::One or more production HTTP endpoints failed; see the endpoint checks above.')
+              raise SystemExit('Production smoke or data-readiness checks failed.')
           PY
