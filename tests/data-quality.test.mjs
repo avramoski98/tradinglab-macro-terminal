@@ -4194,7 +4194,7 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('six NASS reports are verified on 23 Dec while Slaughter Weekly remains scheduled for 24 Dec',()=>{
+test('six NASS reports are verified on 23 Dec while Slaughter Weekly is rescheduled to 23 Dec and awaits publication confirmation',()=>{
  const fixedNow=Date.parse('2026-12-24T04:36:17+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
@@ -4224,16 +4224,17 @@ test('six NASS reports are verified on 23 Dec while Slaughter Weekly remains sch
  const livestock=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Livestock Slaughter');
  assert.ok(livestock,'Livestock Slaughter is released on 23 Dec per the official ESMIS PDF');
  assert.equal(livestock.conflictingScheduleUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026');
- assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Livestock Slaughter'),false);
- const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly');
- assert.ok(weekly,'Slaughter Weekly remains scheduled for 24 Dec');
- assert.equal(weekly.releaseState,'scheduled');
- assert.equal(weekly.label,'PENDING');
- assert.equal(weekly.verificationStatus,'official-schedule');
+ const weekly=rows.find(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly');
+ assert.ok(weekly,'NASS notice rescheduled Slaughter Weekly to 23 Dec');
+ assert.equal(weekly.releaseState,'awaiting-confirmation');
+ assert.equal(weekly.label,'AWAITING CONFIRMATION');
+ assert.equal(weekly.verificationStatus,'unverified');
  assert.equal(weekly.lastUpdate,null);
- assert.equal(weekly.sourceUrl,'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691');
+ assert.equal(weekly.releaseTimeVerified,true);
+ assert.equal(weekly.sourceUrl,'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE');
+ assert.equal(weekly.conflictingScheduleUrl,'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=c&year=2026');
  assert.equal(weekly.publicationEvidenceUrl,null);
- assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly'),false);
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
 });
   
 test('static calendar fallback marks BoJ SPPI and ESRI October revision released and includes the ESRI catalyst in Weekly Focus',()=>{
