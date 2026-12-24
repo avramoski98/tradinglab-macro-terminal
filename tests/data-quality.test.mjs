@@ -4140,24 +4140,44 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('23 Dec NASS ESMIS publications are released only when official files exist',()=>{
+test('23 Dec NASS releases are verified only with dated official publication evidence',()=>{
  const fixedNow=Date.parse('2026-12-23T21:36:16+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
  vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
  const rows=context.usdaRows().filter(x=>String(x.date||'').startsWith('2026-12-23'));
- for(const event of ['Broiler Hatchery','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter','Peanut Prices']){
+ for(const event of ['Broiler Hatchery','Cold Storage','Hogs and Pigs','Poultry Slaughter','Livestock Slaughter']){
   const row=rows.find(x=>x.event===event);
   assert.ok(row,event+' exists');
   assert.equal(row.releaseState,'released');
   assert.equal(row.label,'PUBLISHED');
   assert.equal(row.verificationStatus,'verified-primary');
-  assert.match(row.publicationEvidenceUrl,/esmis\.nal\.usda\.gov\/publication/);
+  assert.match(row.publicationEvidenceUrl,/^https:\/\/esmis\\.nal\\.usda\\.gov\//);
   assert.equal(row.actual,'—','multi-metric report must not be reduced to a fabricated single Actual');
  }
+ assert.equal(rows.some(x=>x.event==='Peanut Prices'||x.event==='Slaughter Weekly'),false,'Dec 24 reports must not be backdated to Dec 23');
 });
 
+test('24 Dec NASS Peanut Prices and Slaughter Weekly remain scheduled before 3 PM ET',()=>{
+ const fixedNow=Date.parse('2026-12-24T04:03:51+01:00');
+ class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
+ const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),context);
+ const rows=context.usdaRows().filter(x=>String(x.date||'').startsWith('2026-12-24'));
+ for(const event of ['Peanut Prices','Slaughter Weekly']){
+  const row=rows.find(x=>x.event===event);
+  assert.ok(row,event+' exists');
+  assert.equal(row.date,'2026-12-24T21:00:00+01:00');
+  assert.equal(row.releaseState,'scheduled');
+  assert.equal(row.label,'PENDING');
+  assert.equal(row.verificationStatus,'official-schedule');
+  assert.equal(row.publicationEvidenceUrl,null);
+  assert.equal(row.actual,'—','do not invent a single Actual for a multi-metric/price report');
+  assert.ok(row.sourceUrl.startsWith('https://'));
+ }
+});
 
 test('23 Dec BEA November Personal Income and Outlays adds primary-verified income and spending catalysts',()=>{
  const context={Date,fetch:async()=>({ok:false}),console};
