@@ -4534,3 +4534,33 @@ test('five verified G10 archive series are selectable with coverage and LAST UPD
  const crude=archive.currencies.USD.find(x=>x.event==='Crude Oil Inventories · weekly change');
  assert.equal(crude?.category,'commodity','weekly EIA crude inventories must not be classified as G10 Growth');
 });
+
+
+test('25 Dec MLIT November vintage upgrades September Housing Starts to primary in live and fallback',()=>{
+ const now=new Date('2026-12-25T07:42:00Z');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-10-30T06:00:00+01:00',currency:'JPY',event:'Housing Starts y/y · Sep 2026',actual:'-2.743%',previous:'6.1%',time:'14:00 JST',releaseState:'released',importance:'MED',verificationStatus:'verified-secondary',sourceUrl:'https://www.financialjuice.com/News/9828725/Japanese-Housing-Starts-YoY-Actual--2743-Forecast-285-Previous-61.aspx?xy=rss'}
+ ]},{now,includeFullSchedule:true});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{now,includeFullSchedule:true});
+ for(const out of [live,fallback]){
+  const rows=out.events.filter(e=>e.currency==='JPY'&&e.event==='Housing Starts y/y · Sep 2026');
+  assert.equal(rows.length,1,'one September housing-starts row in '+out.mode);
+  assert.equal(rows[0].actual,'-2.7%');
+  assert.equal(rows[0].previous,'6.1%');
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+  assert.equal(rows[0].sourceUrl,'https://www.mlit.go.jp/report/press/content/kencha811.pdf');
+  assert.equal(rows[0].lastUpdate,'2026-12-25T05:00:00Z');
+  assert.equal(rows[0].actualVerifiedAt,'2026-12-25T07:42:00Z');
+  assert.equal(rows[0].time,'14:00 JST');
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].forecastVerificationStatus,'provider-unverified');
+  assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY'&&/Housing Starts/.test(e.event||'')).length,0);
+ }
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ const september=archive.currencies.JPY.find(x=>x.category==='growth'&&x.event==='Housing Starts y/y'&&x.reference==='2026-09');
+ assert.ok(september);
+ assert.equal(september.actual,-2.7);
+ assert.equal(september.verificationStatus,'verified-primary');
+ assert.equal(september.sourceUrl,'https://www.mlit.go.jp/report/press/content/kencha811.pdf');
+});
