@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-25T00:36:16Z';
+const VERIFIED_AT='2026-12-25T06:36:15Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -64,6 +64,21 @@ const VERIFIED=[
  forecastSourceUrl:'https://www.financialjuice.com/News/9907741/Japanese-JobsApplicants-Ratio-Actual-12-Forecast-119-Previous-119.aspx?xy=rss',
  sourcePublishedAt:'2026-12-24T23:30:00Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
  verifiedAt:'2026-12-25T00:36:16Z',force:true
+},
+
+
+{
+ day:'2026-12-25',time:'06:00',dateOverride:'2026-12-25T06:00:00+01:00',ccy:'JPY',
+ match:/^Housing Starts y\\/y(?: ·.*)?$/i,
+ event:'Housing Starts y/y · Nov 2026',
+ actual:'4.9%',previous:'-10.0%',forecast:'—',importance:'LOW',
+ label:'RELEASED · MLIT PRIMARY · JAPAN HOUSING STARTS +4.9% Y/Y',
+ source:'Japan Ministry of Land, Infrastructure, Transport and Tourism (MLIT), Building Starts Statistics Report for November 2026, published 25 Dec 2026: new housing starts were 62,434 units, up 4.9% y/y; the seasonally adjusted annualized rate was 751K, up 5.1% m/m. October y/y was -10.0%. The numeric Actual is primary-verified from the official report; no market-consensus forecast is asserted.',
+ url:'https://www.mlit.go.jp/report/press/content/kencha811.pdf',
+ timeSourceUrl:'https://www.e-stat.go.jp/release-calendar',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-25T05:00:00Z',releaseTimeVerified:true,timeLabel:'14:00 JST',
+ verifiedAt:'2026-12-25T06:36:15Z',force:true
 },
 
 {
