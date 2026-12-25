@@ -217,7 +217,7 @@ export default async function handler(req,res){
      reason=[overdue?overdue+' overdue commodity reports':null,awaitingConfirmationEvents.length?awaitingConfirmationEvents.length+' commodity reports awaiting publication confirmation':null].filter(Boolean).join('; ');
     }
    }
-   if(name==='rates'&&d.liveCount<d.totalCount){ready=false;reason=(d.liveCount||0)+'/'+d.totalCount+' banks available';}
+   if(name==='rates'&&d.liveCount<d.totalCount){ready=false;reason=(d.liveCount||0)+'/'+d.totalCount+' live; '+(d.snapshotCount||0)+'/'+d.totalCount+' last-market-close snapshots';}
    if(name==='markets'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available prices without a verifiable quote timestamp';}
    if(name==='sectors'&&(!d.quoteTimestamp||!Number.isFinite(Date.parse(d.quoteTimestamp))||Date.now()-Date.parse(d.quoteTimestamp)>15*60000)){ready=false;reason='Provider returned last-available sector data without a verifiable quote timestamp';}
    if(name==='news'){
