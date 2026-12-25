@@ -4473,3 +4473,31 @@ test('25 Dec Japan jobs-to-applicants ratio is primary-verified from MHLW and en
  assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
  assert.equal(out.events.filter(e=>e.currency==='JPY'&&e.event==='Japan Jobs/Applicants Ratio · Nov 2026').length,1);
 });
+
+test('25 Dec MLIT November Housing Starts is primary-verified in live and fallback and backfills JPY Growth history',()=>{
+ const now=new Date('2026-12-25T06:36:15Z');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-25T06:00:00+01:00',currency:'JPY',event:'Housing Starts y/y',actual:'—',releaseState:'overdue',importance:'LOW'}
+ ]},{now,includeFullSchedule:true});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{now,includeFullSchedule:true});
+ for(const out of [live,fallback]){
+  const housing=out.events.filter(e=>e.currency==='JPY'&&e.event==='Housing Starts y/y · Nov 2026');
+  assert.equal(housing.length,1);
+  assert.equal(housing[0].actual,'4.9%');
+  assert.equal(housing[0].previous,'-10.0%');
+  assert.equal(housing[0].releaseState,'released');
+  assert.equal(housing[0].verificationStatus,'verified-primary');
+  assert.equal(housing[0].sourceUrl,'https://www.mlit.go.jp/report/press/content/kencha811.pdf');
+  assert.equal(housing[0].releaseTimeVerified,true);
+  assert.equal(housing[0].time,'14:00 JST');
+  assert.equal(out.events.filter(e=>e.currency==='JPY'&&e.event==='Housing Starts y/y · Nov 2026'&&e.releaseState==='overdue').length,0);
+  assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY'&&/Housing Starts/.test(e.event||'')).length,0);
+ }
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ const history=archive.currencies.JPY.filter(x=>x.category==='growth'&&x.event==='Housing Starts y/y');
+ assert.equal(history.length,8);
+ assert.deepEqual(history.map(x=>x.reference),['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11']);
+ assert.deepEqual(history.map(x=>x.actual),[11.4,33.9,18.6,8.2,6.1,-2.7,-10.0,4.9]);
+ assert.ok(history.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl==='https://www.mlit.go.jp/report/press/content/kencha811.pdf'&&x.releaseDate&&x.sourceUpdatedAt&&x.referenceDate));
+ assert.equal(archive.audit.lastBackfill.addedRows,8);
+});
