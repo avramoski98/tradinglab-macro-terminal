@@ -39,7 +39,7 @@ function parseProbabilities(text){
 
 function parseOutcomeProbabilities(text){
   const source=String(text||'');
-  const m=source.match(/\\bhigher\\s*([0-9]+(?:\\.[0-9]+)?)%\\s*same\\s*([0-9]+(?:\\.[0-9]+)?)%\\s*lower\\s*([0-9]+(?:\\.[0-9]+)?)%/i);
+  const m=source.match(/\bhigher\s*([0-9]+(?:\.[0-9]+)?)%\s*same\s*([0-9]+(?:\.[0-9]+)?)%\s*lower\s*([0-9]+(?:\.[0-9]+)?)%/i);
   if(m){
     const probabilities={hike:Number(m[1]),hold:Number(m[2]),cut:Number(m[3])};
     if(Object.values(probabilities).every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&Math.abs(probabilities.hike+probabilities.hold+probabilities.cut-100)<=0.6)return probabilities;
@@ -124,7 +124,7 @@ async function fetchBankSnapshot(bank){
   const checkedAt=new Date().toISOString();
   try{
     const supported=['FED','ECB','BOE','RBA'].includes(bank.id);
-    if(!supported){const reasons={BOJ:'Provider first-meeting date 19 Jan 2027 conflicts with the official BoJ meeting dates 21–22 Jan 2027.',BOC:'No explicit, date-stamped next-meeting probability distribution is published.',RBNZ:'Provider first-meeting date 17 Feb 2027 conflicts with the official RBNZ decision date 10 Feb 2027.',RIKSBANK:'No supported, date-stamped per-meeting probability source is available.',NORGES:'No supported, date-stamped per-meeting probability source is available.'};throw new Error(reasons[bank.id]||'No supported per-bank market-probability series for this currency');}
+    if(!supported){const reasons={BOJ:'Provider first-meeting date 19 Jan 2027 conflicts with the official BoJ meeting dates 21–22 Jan 2027.',BOC:'No explicit, date-stamped next-meeting probability distribution is published.',RBNZ:'Provider first-meeting date 17 Feb 2027 conflicts with the official RBNZ decision date 10 Feb 2027.',RIKSBANK:'No supported, date-stamped per-meeting probability source is available.',SNB:'Provider explicitly blends analyst consensus, macro indicators and thin SARON futures; not a pure market-implied probability.',NORGES:'No supported, date-stamped per-meeting probability source is available.'};throw new Error(reasons[bank.id]||'No supported per-bank market-probability series for this currency');}
     const sourceText=await fetchText(bank.url);
     const sourceUpdatedAt=parseSourceDate(sourceText,new Date(checkedAt));
     if(!sourceUpdatedAt)throw new Error('Per-bank source date is not explicitly verifiable');
@@ -197,16 +197,16 @@ export default async function handler(req,res){
 
 function parseSourceDate(text,now=new Date()){
   const source=String(text||'');
-  const explicit=source.match(/Data as of\\s+(\\d{4}-\\d{2}-\\d{2}|[A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})/i);
+  const explicit=source.match(/Data as of\s+(\d{4}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2},\s+\d{4})/i);
   if(explicit){
     const raw=explicit[1];
-    const date=/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)?new Date(raw+'T00:00:00Z'):new Date(raw+' 00:00:00 UTC');
+    const date=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(raw+'T00:00:00Z'):new Date(raw+' 00:00:00 UTC');
     return Number.isFinite(+date)?date.toISOString():null;
   }
   // Some per-bank pages place the market-data date immediately after the
   // probability table rather than using a "Data as of" label. Only accept a
   // recent, non-future full date; the probability parser must also succeed.
-  const dates=[...source.matchAll(/\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{1,2}),\\s+(\\d{4})\\b/gi)]
+  const dates=[...source.matchAll(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})\b/gi)]
     .map(m=>new Date(m[1]+' '+m[2]+', '+m[3]+' 00:00:00 UTC'))
     .filter(d=>Number.isFinite(+d)&&+d<=now.getTime()&&+d>=now.getTime()-10*86400000)
     .sort((a,b)=>+a-+b);
