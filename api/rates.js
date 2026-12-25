@@ -37,6 +37,16 @@ function parseProbabilities(text){
   return null;
 }
 
+function parseOutcomeProbabilities(text){
+  const source=String(text||'');
+  const m=source.match(/\\bhigher\\s*([0-9]+(?:\\.[0-9]+)?)%\\s*same\\s*([0-9]+(?:\\.[0-9]+)?)%\\s*lower\\s*([0-9]+(?:\\.[0-9]+)?)%/i);
+  if(m){
+    const probabilities={hike:Number(m[1]),hold:Number(m[2]),cut:Number(m[3])};
+    if(Object.values(probabilities).every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&Math.abs(probabilities.hike+probabilities.hold+probabilities.cut-100)<=0.6)return probabilities;
+  }
+  return parseProbabilities(source);
+}
+
 function rowsFor(bank,probs,previous){
   const p=probs||{hike:NaN,hold:NaN,cut:NaN};
   const prev=previous||{hike:NaN,hold:NaN,cut:NaN};
@@ -110,35 +120,41 @@ function currentRateForProvider(bank,section,now=new Date()){
   return bank.id==='ECB'?resolved.current:parseCurrent(section,resolved.current);
 }
 
-async function fetchBankFromRoot(bank,index,rootText,rootError){
+async function fetchBankSnapshot(bank){
   const checkedAt=new Date().toISOString();
   try{
-    if(!rootText)throw rootError||new Error('Central dashboard unavailable');
-    const section=bankSection(rootText,bank,index);
-    const sourceDate=parseSourceDate(rootText);
-    if(!sourceDate||sourceDate.slice(0,10)!==checkedAt.slice(0,10))throw new Error('Source date is not current UTC day (source provides date only)');
-    const probabilities=parseProbabilities(section);
-    if(!probabilities)throw new Error('Probability block not published for this bank');
+    const supported=['FED','ECB','BOJ','BOE','RBA','RBNZ','SNB'].includes(bank.id);
+    if(!supported)throw new Error('No supported per-bank market-probability series for this currency');
+    const sourceText=await fetchText(bank.url);
+    const sourceUpdatedAt=parseSourceDate(sourceText,new Date(checkedAt));
+    if(!sourceUpdatedAt)throw new Error('Per-bank source date is not explicitly verifiable');
+    const probabilities=parseOutcomeProbabilities(sourceText);
+    if(!probabilities)throw new Error('Per-bank higher/same/lower probability distribution is unavailable or invalid');
+    const checkedDay=Date.parse(checkedAt.slice(0,10)+'T00:00:00Z');
+    const sourceDay=Date.parse(sourceUpdatedAt.slice(0,10)+'T00:00:00Z');
+    const sourceAgeDays=(checkedDay-sourceDay)/86400000;
+    if(!Number.isFinite(sourceAgeDays)||sourceAgeDays<0||sourceAgeDays>3)throw new Error('Per-bank market snapshot is older than three calendar days');
     return {
-      ...bank,
-      nextMeeting:parseMeeting(section,bank.nextMeeting),
-      current:currentRateForProvider(bank,section),
+      ...policyRateBands(bank),
       probabilities,
-      live:true,
+      live:false,
       stale:false,
+      marketStatus:'last-market-close',
       checkedAt,
-      sourceUpdatedAt:parseSourceDate(rootText),
-      source:'CentralBank.Watch · source-derived probabilities'
+      sourceUpdatedAt,
+      sourceAgeDays,
+      source:'CentralBank.Watch · per-bank source-derived probabilities · last market close'
     };
   }catch(e){
     return {
-       ...policyRateBands(bank),
-       probabilities:null,
+      ...policyRateBands(bank),
+      probabilities:null,
       live:false,
       stale:true,
+      marketStatus:'unavailable',
       checkedAt,
       sourceUpdatedAt:null,
-      source:'Live market probability unavailable · no stale probability displayed',
+      source:'Market probability unavailable · no stale probability displayed',
       error:String(e?.message||e)
     };
   }
@@ -147,34 +163,52 @@ async function fetchBankFromRoot(bank,index,rootText,rootError){
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store, max-age=0');
   const checkedAt=new Date().toISOString();
-  let rootText='',rootError=null;
-  try{rootText=await fetchText('https://centralbank.watch/')}
-  catch(e){rootError=e}
-  const banks=await Promise.all(BANKS.map((bank,index)=>fetchBankFromRoot(bank,index,rootText,rootError)));
+  const banks=await Promise.all(BANKS.map(bank=>fetchBankSnapshot(bank)));
   const cards=banks.map(bank=>({
     id:bank.id,ccy:bank.ccy,name:bank.name,nextMeeting:bank.nextMeeting,current:bank.current,
-     policyRateUpdatedAt:bank.policyRateUpdatedAt||null,policyRateSource:bank.policyRateSource||null,policyNote:bank.policyNote||null,
-    source:bank.source,live:bank.live,stale:bank.stale,checkedAt:bank.checkedAt,
-    sourceUpdatedAt:bank.sourceUpdatedAt,error:bank.error||null,
+    policyRateUpdatedAt:bank.policyRateUpdatedAt||null,policyRateSource:bank.policyRateSource||null,policyNote:bank.policyNote||null,
+    source:bank.source,live:bank.live,stale:bank.stale,marketStatus:bank.marketStatus||'unavailable',checkedAt:bank.checkedAt,
+    sourceUpdatedAt:bank.sourceUpdatedAt||null,sourceAgeDays:bank.sourceAgeDays??null,error:bank.error||null,
     probabilities:bank.probabilities||{hike:NaN,hold:NaN,cut:NaN},
     previousProbabilities:null,
     rows:rowsFor(bank,bank.probabilities,null)
   }));
-  const liveCount=cards.filter(x=>x.live).length;
-  const sourceUpdatedAt=parseSourceDate(rootText);
+  const liveCount=cards.filter(x=>x.live===true).length;
+  const snapshotCount=cards.filter(x=>x.marketStatus==='last-market-close'&&x.stale!==true).length;
+  const sourceDates=cards.map(x=>x.sourceUpdatedAt).filter(Boolean).map(x=>Date.parse(x)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const sourceUpdatedAt=sourceDates.length?new Date(sourceDates[sourceDates.length-1]).toISOString():null;
+  const freshnessDays=sourceUpdatedAt?Math.floor((Date.parse(checkedAt.slice(0,10)+'T00:00:00Z')-Date.parse(sourceUpdatedAt.slice(0,10)+'T00:00:00Z'))/86400000):null;
+  const mode=liveCount===cards.length?'live':liveCount?'partial-live':snapshotCount===cards.length?'last-market-close':snapshotCount?'partial-last-market-close':'unavailable';
   return res.status(200).json({
-    mode:liveCount===cards.length?'live':liveCount?'partial-live':'unavailable',
+    mode,
     snapshot:sourceUpdatedAt?sourceUpdatedAt.slice(0,10):null,
     updatedAt:checkedAt,
-    sourceUpdatedAt:parseSourceDate(rootText),
-    sourceTimestampPrecision:'date',
+    sourceUpdatedAt,
+    sourceTimestampPrecision:'date-only',
     freshnessSeconds:null,
-    freshnessDays:sourceUpdatedAt?Math.floor((Date.parse(checkedAt.slice(0,10)+'T00:00:00Z')-Date.parse(sourceUpdatedAt))/86400000):null,
+    freshnessDays,
     liveCount,
+    snapshotCount,
     totalCount:cards.length,
     previousReference:'Previous verified/reference market snapshot',
     cards
   });
 }
 
-function parseSourceDate(text){const m=text.match(/Data as of\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})/i);if(!m)return null;const d=new Date(m[1]+" 00:00:00 UTC");return Number.isFinite(+d)?d.toISOString():null;}
+function parseSourceDate(text,now=new Date()){
+  const source=String(text||'');
+  const explicit=source.match(/Data as of\\s+(\\d{4}-\\d{2}-\\d{2}|[A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})/i);
+  if(explicit){
+    const raw=explicit[1];
+    const date=/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)?new Date(raw+'T00:00:00Z'):new Date(raw+' 00:00:00 UTC');
+    return Number.isFinite(+date)?date.toISOString():null;
+  }
+  // Some per-bank pages place the market-data date immediately after the
+  // probability table rather than using a "Data as of" label. Only accept a
+  // recent, non-future full date; the probability parser must also succeed.
+  const dates=[...source.matchAll(/\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{1,2}),\\s+(\\d{4})\\b/gi)]
+    .map(m=>new Date(m[1]+' '+m[2]+', '+m[3]+' 00:00:00 UTC'))
+    .filter(d=>Number.isFinite(+d)&&+d<=now.getTime()&&+d>=now.getTime()-10*86400000)
+    .sort((a,b)=>+a-+b);
+  return dates.length?dates[dates.length-1].toISOString():null;
+}
