@@ -1,9 +1,9 @@
 const BANKS = [
   {id:'FED',ccy:'USD',name:'Federal Reserve',nextMeeting:'27 Jan 2027',current:'4.00–4.25%',holdRate:'4.00–4.25%',hikeRate:'4.25–4.50%',cutRate:'3.75–4.00%',url:'https://centralbank.watch/federal-reserve/',policyRateSource:'https://www.federalreserve.gov/economy-at-a-glance-policy-rate.htm',policyRateUpdatedAt:'2026-12-10',previous:{hike:66.0,hold:34.0,cut:0.0}},
   {id:'ECB',ccy:'EUR',name:'European Central Bank',nextMeeting:'4 Feb 2027',current:'2.75%',holdRate:'2.75%',hikeRate:'3.00%',cutRate:'2.50%',url:'https://centralbank.watch/european-central-bank/',policyRateSource:'https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html',policyRateUpdatedAt:'2026-12-17',policyNote:'Deposit facility increased to 2.75% effective 23 Dec 2026 following the 17 Dec decision.',previous:{hike:38.6,hold:61.4,cut:0.0}},
-  {id:'BOJ',ccy:'JPY',name:'Bank of Japan',nextMeeting:'21–22 Jan 2027',current:'1.50%',holdRate:'1.50%',hikeRate:'1.75%',cutRate:'1.25%',url:'https://centralbank.watch/bank-of-japan/',policyRateSource:'https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf',policyRateUpdatedAt:'2026-12-18',previous:{hike:0.0,hold:98.8,cut:1.2}},
+  {id:'BOJ',ccy:'JPY',name:'Bank of Japan',nextMeeting:'21–22 Jan 2027',current:'1.50%',holdRate:'1.50%',hikeRate:'1.75%',cutRate:'1.25%',url:'https://centralbank.watch/bank-of-japan/',policyRateSource:'https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf',policyRateUpdatedAt:'2026-12-18',policyNote:'Provider probability date conflicts with the official BoJ meeting schedule; odds withheld until the meeting date is reconciled.',previous:{hike:0.0,hold:98.8,cut:1.2}},
   {id:'BOE',ccy:'GBP',name:'Bank of England',nextMeeting:'4 Feb 2027',current:'4.00%',holdRate:'4.00%',hikeRate:'4.25%',cutRate:'3.75%',url:'https://centralbank.watch/bank-of-england/',policyRateSource:'https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026',policyRateUpdatedAt:'2026-12-17',previous:{hike:85.7,hold:14.3,cut:0.0}},
-  {id:'BOC',ccy:'CAD',name:'Bank of Canada',nextMeeting:'27 Jan 2027',current:'2.75%',holdRate:'2.75%',hikeRate:'3.00%',cutRate:'2.50%',url:'https://centralbank.watch/bank-of-canada/',policyRateSource:'https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/',policyRateUpdatedAt:'2026-12-09',policyNote:'Directional only; derived from ASX 90-day bank bill futures using a constant +31 bp BKBM–OCR spread assumption.',previous:{hike:NaN,hold:NaN,cut:NaN}},
+  {id:'BOC',ccy:'CAD',name:'Bank of Canada',nextMeeting:'27 Jan 2027',current:'2.75%',holdRate:'2.75%',hikeRate:'3.00%',cutRate:'2.50%',url:'https://centralbank.watch/bank-of-canada/',policyRateSource:'https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/',policyRateUpdatedAt:'2026-12-09',policyNote:'Provider first-meeting date 17 Feb 2027 conflicts with the official RBNZ decision date 10 Feb 2027; odds withheld until reconciled.',previous:{hike:NaN,hold:NaN,cut:NaN}},
   {id:'RBA',ccy:'AUD',name:'Reserve Bank of Australia',nextMeeting:'9 Feb 2027',current:'4.85%',holdRate:'4.85%',hikeRate:'5.10%',cutRate:'4.60%',url:'https://centralbank.watch/reserve-bank-of-australia/',policyRateSource:'https://www.rba.gov.au/cash-rate-target-overview.html',policyRateUpdatedAt:'2026-12-08',previous:{hike:90.0,hold:10.0,cut:0.0}},
   {id:'RBNZ',ccy:'NZD',name:'Reserve Bank of New Zealand',nextMeeting:'10 Feb 2027',current:'3.00%',holdRate:'3.00%',hikeRate:'3.25%',cutRate:'2.75%',url:'https://centralbank.watch/reserve-bank-of-new-zealand/',policyRateSource:'https://www.rbnz.govt.nz/monetary-policy/about-monetary-policy/the-official-cash-rate-',policyRateUpdatedAt:'2026-12-09',previous:{hike:NaN,hold:NaN,cut:NaN}},
   {id:'SNB',ccy:'CHF',name:'Swiss National Bank',nextMeeting:'18 Mar 2027',current:'0.00%',holdRate:'0.00%',hikeRate:'0.25%',cutRate:'-0.25%',url:'https://centralbank.watch/swiss-national-bank/',policyRateSource:'https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261210',policyRateUpdatedAt:'2026-12-10',policyNote:'Lower confidence: blended analyst consensus and limited-liquidity SARON futures; not a pure futures-implied probability.',previous:{hike:39.9,hold:60.1,cut:0.0}},
@@ -123,8 +123,8 @@ function currentRateForProvider(bank,section,now=new Date()){
 async function fetchBankSnapshot(bank){
   const checkedAt=new Date().toISOString();
   try{
-    const supported=['FED','ECB','BOJ','BOE','RBA','RBNZ','SNB'].includes(bank.id);
-    if(!supported)throw new Error('No supported per-bank market-probability series for this currency');
+    const supported=['FED','ECB','BOE','RBA','SNB'].includes(bank.id);
+    if(!supported){const reasons={BOJ:'Provider first-meeting date 19 Jan 2027 conflicts with the official BoJ meeting dates 21–22 Jan 2027.',BOC:'No explicit, date-stamped next-meeting probability distribution is published.',RBNZ:'Provider first-meeting date 17 Feb 2027 conflicts with the official RBNZ decision date 10 Feb 2027.',RIKSBANK:'No supported, date-stamped per-meeting probability source is available.',NORGES:'No supported, date-stamped per-meeting probability source is available.'};throw new Error(reasons[bank.id]||'No supported per-bank market-probability series for this currency');}
     const sourceText=await fetchText(bank.url);
     const sourceUpdatedAt=parseSourceDate(sourceText,new Date(checkedAt));
     if(!sourceUpdatedAt)throw new Error('Per-bank source date is not explicitly verifiable');
@@ -154,7 +154,7 @@ async function fetchBankSnapshot(bank){
       marketStatus:'unavailable',
       checkedAt,
       sourceUpdatedAt:null,
-      source:'Market probability unavailable · no stale probability displayed',
+      source:'Market probability unavailable · '+String(e?.message||e),
       error:String(e?.message||e)
     };
   }
