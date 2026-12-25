@@ -2969,6 +2969,32 @@ test('calendar and degraded news provider responses use bounded CDN caching',()=
  assert.ok(news.includes("Retry-After','60'"));
 });
 
+test('CBI January 2027 official survey schedule is present in live and fallback calendars',()=>{
+ const now=new Date('2026-12-25T20:36:00Z');
+ const expected=[
+  {date:'2027-01-21T12:00:00+01:00',event:'CBI Quarterly Industrial Trends Survey · Jan 2027',time:'12:00'},
+  {date:'2027-01-25T12:00:00+01:00',event:'CBI Monthly Distributive Trades Survey · Jan 2027',time:'12:00'},
+  {date:'2027-01-27T01:01:00+01:00',event:'CBI Monthly Service Sector Survey · Jan 2027',time:'01:01'},
+  {date:'2027-01-27T01:01:00+01:00',event:'CBI January Growth Indicator',time:'01:01'}
+ ];
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:expected.map(x=>({date:x.date,currency:'GBP',event:x.event,importance:'MED',actual:'—',previous:'—',forecast:'—',releaseState:'scheduled'}))},{includeFullSchedule:true,now});
+ for(const item of expected){
+  for(const payload of [fallback,live]){
+   const rows=payload.events.filter(e=>e.currency==='GBP'&&String(e.date).slice(0,10)===item.date.slice(0,10)&&e.event===item.event);
+   assert.equal(rows.length,1,item.event+' appears once in '+payload.mode);
+   assert.equal(rows[0].releaseState,'scheduled');
+   assert.equal(rows[0].verificationStatus,'official-schedule');
+   assert.equal(rows[0].releaseTimeVerified,true);
+   assert.equal(rows[0].time,item.time);
+   assert.equal(rows[0].actual,'—');
+   assert.ok(rows[0].sourceUrl.includes('cbi.org.uk/economics/surveys/'));
+  }
+ }
+ const index=fs.readFileSync('index.html','utf8');
+ for(const item of expected)assert.ok(index.includes(item.event),'static calendar contains '+item.event);
+});
+
 test('CBI December releases use official actuals and verified schedule times',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  assert.ok(calendar.includes("event:'CBI Total Order Books · Dec 2026'"));
