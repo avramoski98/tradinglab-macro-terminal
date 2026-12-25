@@ -4415,7 +4415,8 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with p
   assert.equal(labor.length,1,'one Japan unemployment row in '+out.mode);
   assert.equal(employment.length,1,'one Japan employment-change row in '+out.mode);
   assert.equal(cpi[0].actual,'3.1%');
-  assert.equal(cpi[0].previous,'2.9%');
+  assert.equal(cpi[0].previous,'2.8%');
+  assert.match(cpi[0].source,/versus 2\.8% in November/);
   assert.equal(cpi[0].releaseState,'released');
   assert.equal(cpi[0].verificationStatus,'verified-primary');
   assert.equal(cpi[0].releaseTimeVerified,true);
