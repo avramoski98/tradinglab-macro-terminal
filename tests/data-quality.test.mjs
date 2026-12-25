@@ -4626,6 +4626,9 @@ test('rate snapshots exclude provider rows whose next-meeting dates or methodolo
  assert.match(rates,/Provider first-meeting date 17 Feb 2027 conflicts with the official RBNZ decision date 10 Feb 2027/);
  assert.match(rates,/not a pure market-implied probability/);
  assert.match(rates,/marketStatus:'last-market-close'/);
+ const bocLine=rates.split('\n').find(line=>line.includes("id:'BOC'"));
+ assert.match(bocLine,/No explicit, date-stamped next-meeting probability distribution is published/);
+ assert.doesNotMatch(bocLine,/RBNZ/);
 });
 
 test('rate snapshot adapter accepts a fresh dated market close but withholds meeting-date mismatches',async()=>{
