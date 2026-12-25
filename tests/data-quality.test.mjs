@@ -3347,8 +3347,8 @@ test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from o
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,568);
- assert.equal(archive.audit.verified,548);
+ assert.equal(archive.audit.total,569);
+ assert.equal(archive.audit.verified,549);
 });
 
 
@@ -3390,12 +3390,15 @@ test('G10 monthly history backfills official missing observations without fabric
  assert.ok(spii.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl==='https://www.boj.or.jp/en/statistics/pi/cspi_release/sppi2611.pdf'&&x.sourceUpdatedAt==='2026-12-23T23:50:00Z'&&x.releaseDate&&x.referenceDate));
  assert.equal(spii[4].revisionVintage,'2026-12-24');
  assert.equal(spii[5].revisionVintage,'2026-12-24');
- assert.equal(archive.audit.lastBackfill.addedRows,8);
- assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,8);
- assert.equal(archive.audit.primaryVerified,513);
+ assert.equal(archive.audit.lastBackfill.addedRows,1);
+ assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,1);
+ assert.match(archive.audit.lastBackfill.notes,/Added one primary-verified JPY monthly unemployment observation/);
+ assert.equal(archive.audit.previousBackfill.addedRows,8);
+ assert.equal(archive.audit.previousBackfill.verifiedPrimaryRows,8);
+ assert.equal(archive.audit.primaryVerified,514);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
- assert.match(archive.audit.lastBackfill.notes,/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026 from the latest official November PDF/);
+ assert.match(archive.audit.previousBackfill.notes,/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026 from the latest official November PDF/);
 });
 
 
@@ -3510,10 +3513,10 @@ test('25 Dec Tokyo CPI and Japan unemployment use official 08:30 JST time',()=>{
  assert.equal(labor.date,'2026-12-25T00:30:00+01:00');
  assert.equal(cpi.time,'08:30 JST');assert.equal(labor.time,'08:30 JST');
  assert.equal(cpi.releaseTimeVerified,true);assert.equal(labor.releaseTimeVerified,true);
- assert.equal(cpi.verificationStatus,'verified-secondary');assert.equal(labor.verificationStatus,'verified-secondary');
- assert.equal(cpi.sourceUrl,'https://www.financialjuice.com/News/9907742/Tokyo-Core-CPI-YoY-Actual-31-Forecast-32-Previous-29.aspx?xy=rss');
- assert.equal(labor.sourceUrl,'https://www.financialjuice.com/News/9907749/Japanese-Unemployment-Rate-Actual-25-Forecast-24-Previous-24.aspx?xy=rss');
- assert.equal(cpi.timeSourceUrl,'https://www.stat.go.jp/english/data/cpi/1582.html');
+ assert.equal(cpi.verificationStatus,'verified-primary');assert.equal(labor.verificationStatus,'verified-primary');
+ assert.equal(cpi.sourceUrl,'https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/kubu.pdf');
+ assert.equal(labor.sourceUrl,'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/index.html');
+ assert.equal(cpi.timeSourceUrl,'https://www.stat.go.jp/data/cpi/sokuhou/tsuki/index-t.html');
  assert.equal(labor.timeSourceUrl,'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830');
  const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('["2026-12-25","00:30","JPY","Japan Unemployment Rate · Nov 2026"'),'static fallback must show 08:30 JST / 00:30 CET');
 });
@@ -4397,7 +4400,7 @@ test('terminal never labels unverified or archived market data as updated live',
 });
 
 
-test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with secondary provenance',()=>{
+test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with primary provenance',()=>{
  const now=new Date('2026-12-24T23:42:00Z');
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-25T00:30:00+01:00',currency:'JPY',event:'Tokyo Core CPI y/y · Dec 2026',actual:'—',releaseState:'overdue',importance:'HIGH'},
@@ -4407,12 +4410,14 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with s
  for(const out of [live,fallback]){
   const cpi=out.events.filter(e=>e.currency==='JPY'&&e.event==='Tokyo Core CPI y/y · Dec 2026');
   const labor=out.events.filter(e=>e.currency==='JPY'&&e.event==='Japan Unemployment Rate · Nov 2026');
+  const employment=out.events.filter(e=>e.currency==='JPY'&&e.event==='Japan Employment Change y/y · Nov 2026');
   assert.equal(cpi.length,1,'one Tokyo core CPI row in '+out.mode);
   assert.equal(labor.length,1,'one Japan unemployment row in '+out.mode);
+  assert.equal(employment.length,1,'one Japan employment-change row in '+out.mode);
   assert.equal(cpi[0].actual,'3.1%');
   assert.equal(cpi[0].previous,'2.9%');
   assert.equal(cpi[0].releaseState,'released');
-  assert.equal(cpi[0].verificationStatus,'verified-secondary');
+  assert.equal(cpi[0].verificationStatus,'verified-primary');
   assert.equal(cpi[0].releaseTimeVerified,true);
   assert.equal(cpi[0].forecast,'3.2%');
   assert.equal(cpi[0].forecastVerificationStatus,'verified-secondary');
@@ -4421,9 +4426,13 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with s
   assert.equal(labor[0].previous,'2.4%');
   assert.equal(labor[0].forecast,'2.4%');
   assert.equal(labor[0].releaseState,'released');
-  assert.equal(labor[0].verificationStatus,'verified-secondary');
+  assert.equal(labor[0].verificationStatus,'verified-primary');
   assert.equal(labor[0].forecastVerificationStatus,'verified-secondary');
   assert.equal(labor[0].releaseTimeVerified,true);
+  assert.equal(employment[0].actual,'+160K y/y');
+  assert.equal(employment[0].releaseState,'released');
+  assert.equal(employment[0].verificationStatus,'verified-primary');
+  assert.equal(employment[0].sourceUrl,'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/pdf/gaiyou.pdf');
   assert.equal(out.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-25')&&e.releaseState==='overdue').length,0);
   assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
   assert.equal(awaitingConfirmationG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
