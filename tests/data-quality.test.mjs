@@ -4448,8 +4448,8 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with p
 });
 
 
-test('25 Dec Japan jobs-to-applicants ratio enters Calendar and verified Weekly Focus feed',()=>{
- const now=new Date('2026-12-24T23:55:00Z');
+test('25 Dec Japan jobs-to-applicants ratio is primary-verified from MHLW and enters Weekly Focus',()=>{
+ const now=new Date('2026-12-25T00:36:16Z');
  const out=applyVerifiedReleaseOverlay({mode:'live',events:[]},{now,includeFullSchedule:true});
  const rows=out.events.filter(e=>e.currency==='JPY'&&e.event==='Japan Jobs/Applicants Ratio · Nov 2026');
  assert.equal(rows.length,1);
@@ -4457,10 +4457,11 @@ test('25 Dec Japan jobs-to-applicants ratio enters Calendar and verified Weekly 
  assert.equal(rows[0].previous,'1.19');
  assert.equal(rows[0].forecast,'1.19');
  assert.equal(rows[0].releaseState,'released');
- assert.equal(rows[0].verificationStatus,'verified-secondary');
+ assert.equal(rows[0].verificationStatus,'verified-primary');
+ assert.equal(rows[0].sourceUrl,'https://www.mhlw.go.jp/stf/newpage_78177.html');
+ assert.equal(rows[0].timeSourceUrl,'https://www.e-stat.go.jp/release-calendar/detail/00450222/202612250830');
  assert.equal(rows[0].forecastVerificationStatus,'verified-secondary');
- assert.ok(rows[0].sourceUrl);
- assert.ok(rows[0].timeSourceUrl);
+ assert.ok(rows[0].forecastSourceUrl);
  assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
  assert.equal(out.events.filter(e=>e.currency==='JPY'&&e.event==='Japan Jobs/Applicants Ratio · Nov 2026').length,1);
 });

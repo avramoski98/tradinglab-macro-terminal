@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-25T00:05:47Z';
+const VERIFIED_AT='2026-12-25T00:36:16Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -55,15 +55,15 @@ const VERIFIED=[
  match:/^Japan Jobs\/Applicants Ratio(?: ·.*)?$/i,
  event:'Japan Jobs/Applicants Ratio · Nov 2026',
  actual:'1.20',previous:'1.19',forecast:'1.19',importance:'MED',
- label:'BEAT · RELEASED · SECONDARY VERIFIED · JOBS/APPLICANTS RATIO 1.20 VS 1.19',
- source:'FinancialJuice RSS item 9907741 reports Japan November Jobs/Applicants Ratio at 1.20, versus 1.19 forecast and 1.19 previous. The official e-Stat release calendar confirms MHLW General Employment Referrals (November 2026) at 08:30 JST on 25 Dec. The MHLW dataset page still showed October as its latest published period at the verification timestamp, so this Actual remains secondary-verified, not primary-verified.',
- url:'https://www.financialjuice.com/News/9907741/Japanese-JobsApplicants-Ratio-Actual-12-Forecast-119-Previous-119.aspx?xy=rss',
- timeSourceUrl:'https://www.e-stat.go.jp/release-calendar',
- status:'verified-secondary',numericActualVerified:true,
+ label:'BEAT · RELEASED · MHLW PRIMARY · EFFECTIVE JOBS/APPLICANTS RATIO 1.20 VS 1.19 SECONDARY FORECAST',
+ source:'Ministry of Health, Labour and Welfare official General Employment Referrals for November 2026, published 25 Dec 2026 at 08:30 JST. The seasonally adjusted active job openings-to-applicants ratio was 1.20, up 0.01 from October. The separate new job openings-to-applicants ratio was 2.16, up 0.07; it is not substituted for the active ratio. Actual is primary-verified from the official MHLW release. The 1.19 forecast remains secondary-verified from the FinancialJuice pre-release item.',
+ url:'https://www.mhlw.go.jp/stf/newpage_78177.html',
+ timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00450222/202612250830',
+ status:'verified-primary',numericActualVerified:true,
  forecastVerificationStatus:'verified-secondary',
  forecastSourceUrl:'https://www.financialjuice.com/News/9907741/Japanese-JobsApplicants-Ratio-Actual-12-Forecast-119-Previous-119.aspx?xy=rss',
  sourcePublishedAt:'2026-12-24T23:30:00Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
- verifiedAt:'2026-12-24T23:55:00Z',force:true
+ verifiedAt:'2026-12-25T00:36:16Z',force:true
 },
 
 {
