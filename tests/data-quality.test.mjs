@@ -3412,7 +3412,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,513);
+ assert.equal(archive.audit.primaryVerified,514);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
@@ -4433,6 +4433,14 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with p
   assert.equal(employment[0].releaseState,'released');
   assert.equal(employment[0].verificationStatus,'verified-primary');
   assert.equal(employment[0].sourceUrl,'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/pdf/gaiyou.pdf');
+  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+  const novUnemployment=archive.currencies.JPY.find(x=>x.category==='labor'&&x.event==='Unemployment rate · SA'&&x.reference==='2026-11');
+  assert.ok(novUnemployment);
+  assert.equal(novUnemployment.actual,2.5);
+  assert.equal(novUnemployment.verificationStatus,'verified-primary');
+  assert.equal(novUnemployment.sourceUrl,'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/pdf/gaiyou.pdf');
+  assert.equal(novUnemployment.sourceUpdatedAt,'2026-12-24T23:30:00Z');
+  assert.equal(archive.audit.lastBackfill.addedRows,1);
   assert.equal(out.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-25')&&e.releaseState==='overdue').length,0);
   assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
   assert.equal(awaitingConfirmationG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
