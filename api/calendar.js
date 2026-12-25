@@ -1,41 +1,54 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-24T23:42:00Z';
+const VERIFIED_AT='2026-12-25T00:05:47Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
-// The official e-Stat release calendar confirms both 08:30 JST publication slots.
-// The Statistics Bureau result pages had not refreshed at verification time, so
-// the reported Actuals remain explicitly secondary-verified, not primary-verified.
+// Official Statistics Bureau result pages are now published for Tokyo CPI and the
+// November Labour Force Survey. Actuals below are primary-verified; survey forecasts
+// remain separately secondary-verified where sourced from market polls.
 {
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
- match:/^Tokyo Core CPI y\/y(?: ·.*)?$/i,
+ match:/^Tokyo Core CPI y\\/y(?: ·.*)?$/i,
  event:'Tokyo Core CPI y/y · Dec 2026',
  actual:'3.1%',previous:'2.9%',forecast:'3.2%',importance:'HIGH',
- label:'MISS · RELEASED · SECONDARY VERIFIED · TOKYO CORE CPI 3.1% VS 3.2% CONSENSUS',
- source:'Reuters 25 Dec report independently confirms Tokyo December core CPI at 3.1% y/y versus a 3.2% market median, up from 2.9% in November; the FinancialJuice contemporaneous RSS item 9907742 also reports 3.1%, headline CPI +3.1% and core-core CPI +2.6%. The official e-Stat release calendar confirms the Tokyo-area December CPI publication at 08:30 JST on 25 Dec. The Statistics Bureau result page had not refreshed at the verification timestamp, so the Actual remains secondary-verified, not primary-verified. Mace News published a separate 3.1% median, so the 3.2% forecast is explicitly tied to Reuters/FinancialJuice rather than treated as universal consensus.',
- url:'https://www.financialjuice.com/News/9907742/Tokyo-Core-CPI-YoY-Actual-31-Forecast-32-Previous-29.aspx?xy=rss',
- timeSourceUrl:'https://www.stat.go.jp/english/data/cpi/1582.html',
- status:'verified-secondary',numericActualVerified:true,
+ label:'MISS · RELEASED · STATISTICS BUREAU PRIMARY · TOKYO CORE CPI 3.1% VS 3.2% REUTERS MEDIAN',
+ source:'Statistics Bureau of Japan official December 2026 Tokyo-ku mid-month preliminary CPI PDF, published 25 Dec 2026 at 08:30 JST: core CPI excluding fresh food rose 3.1% y/y versus 2.9% in November; headline CPI was 3.1% and CPI excluding fresh food and energy was 2.6%. Actual is primary-verified. Reuters/FinancialJuice market median of 3.2% is retained as secondary-verified forecast evidence; Mace News separately reported a 3.1% median, so 3.2% is not treated as universal consensus.',
+ url:'https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/kubu.pdf',
+ timeSourceUrl:'https://www.stat.go.jp/data/cpi/sokuhou/tsuki/index-t.html',
+ status:'verified-primary',numericActualVerified:true,
  forecastVerificationStatus:'verified-secondary',
  forecastSourceUrl:'https://www.reuters.com/markets/asia/core-inflation-japans-capital-accelerates-cements-case-more-boj-hikes-2026-12-24/',
- sourcePublishedAt:'2026-12-24T23:30:02Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
- verifiedAt:'2026-12-24T23:50:00Z',force:true
+ sourcePublishedAt:'2026-12-24T23:30:00Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
+ verifiedAt:'2026-12-25T00:05:47Z',force:true
 },
 {
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
  match:/^Japan Unemployment Rate(?: ·.*)?$/i,
  event:'Japan Unemployment Rate · Nov 2026',
  actual:'2.5%',previous:'2.4%',forecast:'2.4%',importance:'HIGH',
- label:'RELEASED · FINANCIALJUICE SECONDARY · UNEMPLOYMENT 2.5%',
- source:'FinancialJuice RSS item 9907749 reports Japan November seasonally adjusted unemployment at 2.5%, versus 2.4% in October and a 2.4% poll forecast. Mace News pre-release survey also reported a 2.4% median. The official e-Stat release calendar confirms the November Labour Force Survey publication at 08:30 JST on 25 Dec. The Statistics Bureau result page had not refreshed at the verification timestamp; this is therefore secondary-verified, not primary-verified.',
- url:'https://www.financialjuice.com/News/9907749/Japanese-Unemployment-Rate-Actual-25-Forecast-24-Previous-24.aspx?xy=rss',
+ label:'RELEASED · STATISTICS BUREAU PRIMARY · UNEMPLOYMENT 2.5%',
+ source:'Statistics Bureau of Japan official Labour Force Survey, November 2026, published 25 Dec 2026 at 08:30 JST. Seasonally adjusted unemployment was 2.5%, up 0.1 percentage point from October 2.4%; employment was 68.78 million (+160K y/y) and unemployed persons 1.68 million (-30K y/y). Actual is primary-verified from the official result page and PDF. The 2.4% forecast remains secondary-verified from the Mace News pre-release poll.',
+ url:'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/index.html',
  timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830',
- status:'verified-secondary',numericActualVerified:true,
+ status:'verified-primary',numericActualVerified:true,
  forecastVerificationStatus:'verified-secondary',
  forecastSourceUrl:'https://macenews.com/japan-data-preview-forecasters-see-another-steady-employment-reading/',
- sourcePublishedAt:'2026-12-24T23:30:06Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
- verifiedAt:'2026-12-24T23:42:00Z',force:true
+ sourcePublishedAt:'2026-12-24T23:30:00Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
+ verifiedAt:'2026-12-25T00:05:47Z',force:true
+},
+{
+ day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
+ match:/^(?:Japan )?Employment Change(?: y\\/y)?(?: ·.*)?$/i,
+ event:'Japan Employment Change y/y · Nov 2026',
+ actual:'+160K y/y',previous:'+350K y/y',forecast:'—',importance:'MED',
+ label:'RELEASED · STATISTICS BUREAU PRIMARY · EMPLOYMENT +160K Y/Y',
+ source:'Statistics Bureau of Japan official November 2026 Labour Force Survey, published 25 Dec 2026 at 08:30 JST: employed persons totaled 68.78 million, 160,000 more than a year earlier; October employment had been 69.00 million and +350,000 y/y. The November actual is primary-verified; no market consensus is asserted.',
+ url:'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/pdf/gaiyou.pdf',
+ timeSourceUrl:'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/index.html',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-24T23:30:00Z',releaseTimeVerified:true,timeLabel:'08:30 JST',
+ verifiedAt:'2026-12-25T00:05:47Z',force:true
 },
 {
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
