@@ -151,8 +151,7 @@ const OFFICIAL_REPORTS={
  '2026-12-23|Poultry Slaughter':'https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23',
  '2026-12-23|Livestock Slaughter':'https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf',
  '2026-12-23|Peanut Prices':'https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf',
- '2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691',
- '2026-12-21|Chickens and Eggs':'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt',
+  '2026-12-21|Chickens and Eggs':'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt',
  // 22 DEC 2026 · COTTON GINNINGS · OFFICIAL NASS PDF/TXT RELEASE VERIFIED IN ESMIS.
  '2026-12-22|Cotton Ginnings':'https://esmis.nal.usda.gov/sites/default/release-files/796201/ctgn5126.txt',
  // Both official ERS data pages and their downloadable files now show Updated/Last Updated 12/22/2026; next update 1/20/2027.
@@ -274,7 +273,9 @@ const OFFICIAL_REPORTS={
  // 21 DEC 2026 · CHICKENS AND EGGS official NASS TXT publication confirmed in ESMIS.
 };
 /* Missouri Agricultural Market News lists Slaughter Weekly as released at 3:00 p.m. ET on 23 Dec. This confirms publication secondarily; it is not a numeric NASS Actual. */
-const USDA_SECONDARY_REPORTS={};
+const USDA_SECONDARY_REPORTS={
+ '2026-12-23|Slaughter Weekly':'https://agmarketnews.mo.gov/news'
+};
 
 const USDA_SCHEDULE_REPORTS={
  '2026-12-23|Broiler Hatchery':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6685',
@@ -293,7 +294,7 @@ const USDA_SCHEDULE_REPORTS={
  '2026-12-23|Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices',
  '2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
 };
-// The current official NASS release calendar and individual release records confirm all three reports on 23 Dec 2026 at 3:00 p.m. ET.
+// NASS/ESMIS publication records confirm Livestock Slaughter and Peanut Prices on 23 Dec; Missouri Agricultural Market News independently confirms Slaughter Weekly.
 const USDA_CONFLICTING_SCHEDULES={};
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
@@ -309,7 +310,7 @@ function usdaRows(){
    lastUpdate:published?date:null,previous:'—',forecast:format,actual:'—',
    label:officialReportUrl?'PUBLISHED':secondaryReportUrl?'PUBLISHED · SECONDARY CONFIRMATION':past?'AWAITING CONFIRMATION':'PENDING',
    releaseState:published?'released':past?'awaiting-confirmation':'scheduled',releaseTimeVerified:time!=='TBA',impact:'Report-driven',
-    note:event==='Slaughter Weekly'&&date==='2026-12-23'?'Official USDA NASS release record 6691 confirms Slaughter Weekly was released 23 Dec 2026 at 3:00 p.m. ET. Publication is verified from the primary NASS source; no single numeric Actual is asserted.':source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):published?(event==='Livestock Slaughter'&&date==='2026-12-23'?'Official ESMIS PDF and the current NASS release calendar confirm publication on 23 Dec 2026. Publication verified; no single numeric Actual is asserted.':event==='Peanut Prices'&&date==='2026-12-23'?'Official ESMIS PDF and the current NASS release calendar confirm publication on 23 Dec 2026. Publication verified; no single numeric Actual is asserted.':event==='Slaughter Weekly'&&date==='2026-12-24'?'Current NASS Reports-by-Release-Day and USDA Agency Reports list 24 Dec 2026 at 3:00 p.m. ET. No official ESMIS publication artifact is visible yet; retain the 24 Dec scheduled state. Release record 6691 is a schedule record, not proof of publication.':event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
+    note:event==='Slaughter Weekly'&&date==='2026-12-23'?'Missouri Agricultural Market News confirms Slaughter Weekly was released 23 Dec 2026 at 3:00 p.m. ET. Publication is verified secondarily; no single numeric Actual is asserted.':source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):published?(event==='Livestock Slaughter'&&date==='2026-12-23'?'Official ESMIS PDF and the current NASS release calendar confirm publication on 23 Dec 2026. Publication verified; no single numeric Actual is asserted.':event==='Peanut Prices'&&date==='2026-12-23'?'Official ESMIS PDF and the current NASS release calendar confirm publication on 23 Dec 2026. Publication verified; no single numeric Actual is asserted.':event==='Slaughter Weekly'&&date==='2026-12-24'?'Current NASS Reports-by-Release-Day and USDA Agency Reports list 24 Dec 2026 at 3:00 p.m. ET. No official ESMIS publication artifact is visible yet; retain the 24 Dec scheduled state. Release record 6691 is a schedule record, not proof of publication.':event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
 async function ff(url){try{const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'TradingLabMacroTerminal/5.1'},cache:'no-store'});if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}
