@@ -875,18 +875,19 @@ const VERIFIED=[
  status:'verified-secondary',sourcePublishedAt:'2026-10-30',releaseTimeVerified:true,
  verifiedAt:'2026-10-30T06:31:39Z',force:true},
 // 30 Oct 2026 06:00 CET (14:00 JST): Japan September housing starts.
-// MLIT confirms the official release slot; the numeric Actual is currently
-// verified only from the contemporaneous FinancialJuice wire (05:00:12 UTC).
-// Do not classify the value or the wire survey forecast as primary verified.
+// The 25 Dec MLIT November report supplies the latest official historical vintage
+// and revises/confirms September at -2.7% y/y. Keep the original September release
+// date while recording the 25 Dec primary source publication as LAST UPDATE.
 {day:'2026-10-30',time:'06:00',dateOverride:'2026-10-30T06:00:00+01:00',ccy:'JPY',
  match:/^Housing Starts y\/y(?: ·.*)?$/i,
  event:'Housing Starts y/y · Sep 2026',
- actual:'-2.743%',previous:'6.1%',forecast:'—',importance:'MED',
- label:'RELEASED · JPY housing starts -2.743% · SECONDARY VERIFIED',
- source:'FinancialJuice 30 Oct 2026 05:00:12 UTC reports Japan September housing starts -2.743% y/y, previous +6.1%; the wire forecast +2.85% is not independently verified as official consensus. MLIT confirms the scheduled 30 Oct 14:00 JST release; original September numeric report has not been independently retrieved. Preserve reported precision pending primary verification.',
- url:'https://www.financialjuice.com/News/9828725/Japanese-Housing-Starts-YoY-Actual--2743-Forecast-285-Previous-61.aspx?xy=rss',
- status:'verified-secondary',sourcePublishedAt:'2026-10-30',releaseTimeVerified:true,
- verifiedAt:'2026-10-30T05:00:12Z',force:true},
+ actual:'-2.7%',previous:'6.1%',forecast:'—',importance:'MED',
+ label:'RELEASED · MLIT REVISED PRIMARY · SEPTEMBER HOUSING STARTS -2.7% Y/Y',
+ source:'Japan MLIT Building Starts Statistics Report for November 2026, published 25 Dec 2026: Table 2 reports September 2026 new housing starts at -2.7% y/y, following +6.1% in August. This is the latest official historical vintage; the original September release date remains 30 Oct 2026. The report was published 25 Dec at 14:00 JST. No market-consensus forecast is asserted.',
+ url:'https://www.mlit.go.jp/report/press/content/kencha811.pdf',
+ timeSourceUrl:'https://www.e-stat.go.jp/release-calendar',
+ status:'verified-primary',sourcePublishedAt:'2026-12-25T05:00:00Z',releaseTimeVerified:true,
+ verifiedAt:'2026-12-25T07:42:00Z',force:true},
 // 30 Oct 2026: official BoJ Statement on Monetary Policy and October Outlook.
 // The BOJ fixes the release DAY but not the decision's exact clock time.
 // ForexFactory's 03:30 CET feed slot is indicative, NOT a verified publication time.
