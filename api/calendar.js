@@ -9,7 +9,7 @@ const VERIFIED=[
 // remain separately secondary-verified where sourced from market polls.
 {
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
- match:/^Tokyo Core CPI y\\/y(?: ·.*)?$/i,
+ match:/^Tokyo Core CPI.*$/i,
  event:'Tokyo Core CPI y/y · Dec 2026',
  actual:'3.1%',previous:'2.9%',forecast:'3.2%',importance:'HIGH',
  label:'MISS · RELEASED · STATISTICS BUREAU PRIMARY · TOKYO CORE CPI 3.1% VS 3.2% REUTERS MEDIAN',
@@ -39,7 +39,7 @@ const VERIFIED=[
 },
 {
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
- match:/^(?:Japan )?Employment Change(?: y\\/y)?(?: ·.*)?$/i,
+ match:/^(?:Japan )?Employment Change.*$/i,
  event:'Japan Employment Change y/y · Nov 2026',
  actual:'+160K y/y',previous:'+350K y/y',forecast:'—',importance:'MED',
  label:'RELEASED · STATISTICS BUREAU PRIMARY · EMPLOYMENT +160K Y/Y',
