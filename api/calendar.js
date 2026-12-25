@@ -69,7 +69,7 @@ const VERIFIED=[
 
 {
  day:'2026-12-25',time:'06:00',dateOverride:'2026-12-25T06:00:00+01:00',ccy:'JPY',
- match:/^Housing Starts y\\/y(?: ·.*)?$/i,
+ match:/^Housing Starts y\/y(?: ·.*)?$/i,
  event:'Housing Starts y/y · Nov 2026',
  actual:'4.9%',previous:'-10.0%',forecast:'—',importance:'LOW',
  label:'RELEASED · MLIT PRIMARY · JAPAN HOUSING STARTS +4.9% Y/Y',
