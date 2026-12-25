@@ -4563,3 +4563,32 @@ test('25 Dec MLIT November vintage upgrades September Housing Starts to primary 
  assert.equal(september.verificationStatus,'verified-primary');
  assert.equal(september.sourceUrl,'https://www.mlit.go.jp/report/press/content/kencha811.pdf');
 });
+
+
+test('per-bank CentralBank Watch higher/same/lower probabilities and source dates parse without requiring a root-page timestamp',()=>{
+ const source=ctx.cleanText('January 27, 2027 85.5%+21.4 bp 4.34%higher 85.5%same 14.6%lower 0.0% December 24, 2026');
+ const p=ctx.parseOutcomeProbabilities(source);
+ assert.deepEqual(JSON.parse(JSON.stringify(p)),{hike:85.5,hold:14.6,cut:0});
+ assert.equal(ctx.parseSourceDate(source,new Date('2026-12-25T17:36:16Z')),'2026-12-24T00:00:00.000Z');
+ assert.equal(ctx.parseSourceDate('Data as of 2026-12-25',new Date('2026-12-25T17:36:16Z')),'2026-12-25T00:00:00.000Z');
+ assert.equal(ctx.parseOutcomeProbabilities('higher 95% same 95% lower 1%'),null);
+});
+
+test('last-market-close rate snapshots remain visible but are never marked live',()=>{
+ const source=html.slice(html.indexOf('function rateValues'),html.indexOf('function rateOutcome'));
+ const c={Date,localStorage:{getItem:()=>null,setItem:()=>{}},RATE_SNAPSHOT_KEY:'rates-test'};
+ vm.createContext(c);vm.runInContext(source,c);
+ const payload={cards:[{id:'FED',live:false,stale:false,marketStatus:'last-market-close',sourceUpdatedAt:'2026-12-24T00:00:00.000Z',rows:[{rate:'4.00–4.25%',latest:14.6}]}]};
+ const result=c.rateHistory(payload);
+ assert.equal(result.cards[0].live,false);
+ assert.equal(result.cards[0].stale,false);
+ assert.equal(result.cards[0].rows[0].currentPricing,14.6);
+ assert.equal(Number.isNaN(result.cards[0].rows[0].previousPricing),true);
+});
+
+test('Weekly Focus labels dated last-market-close probabilities as not live',()=>{
+ const source=html.slice(html.indexOf('function safePolicyOdds'),html.indexOf('function safePolicyRate'));
+ const c={RATE_STATE:{cards:[{ccy:'USD',live:false,stale:false,marketStatus:'last-market-close',sourceUpdatedAt:'2026-12-24T00:00:00.000Z'}]}};
+ vm.createContext(c);vm.runInContext(source,c);
+ assert.match(c.safePolicyOdds('USD'),/LAST MARKET CLOSE 2026-12-24 · NOT LIVE/);
+});
