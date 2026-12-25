@@ -3394,7 +3394,7 @@ test('G10 monthly history backfills official missing observations without fabric
  assert.ok(unemploymentBackfill);
  assert.equal(unemploymentBackfill.addedRows,1);
  assert.equal(unemploymentBackfill.verifiedPrimaryRows,1);
- const spiiBackfill=archive.audit.backfillHistory.find(x=>/Added eight monthly JPY SPPI all-items y\\/y observations for Apr-Nov 2026/.test(x.notes));
+ const spiiBackfill=archive.audit.backfillHistory.find(x=>/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026/.test(x.notes));
  assert.ok(spiiBackfill);
  assert.equal(spiiBackfill.addedRows,8);
  assert.equal(spiiBackfill.verifiedPrimaryRows,8);
