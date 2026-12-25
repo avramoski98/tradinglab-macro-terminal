@@ -4505,3 +4505,32 @@ test('25 Dec MLIT November Housing Starts is primary-verified in live and fallba
  assert.ok(history.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl==='https://www.mlit.go.jp/report/press/content/kencha811.pdf'&&x.releaseDate&&x.sourceUpdatedAt&&x.referenceDate));
  assert.equal(archive.audit.lastBackfill.addedRows,8);
 });
+
+
+test('five verified G10 archive series are selectable with coverage and LAST UPDATE freshness',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ const now=Date.parse('2026-12-25T07:42:00Z');
+ const cases=[
+  {currency:'USD',category:'inflation',event:'Headline CPI m/m',id:'headline-mom',frequency:'monthly',required:6,minSpan:5},
+  {currency:'GBP',category:'inflation',event:'CPI m/m',id:'cpi-mom',frequency:'monthly',required:6,minSpan:5},
+  {currency:'JPY',category:'growth',event:'Housing Starts y/y',id:'housing',frequency:'monthly',required:6,minSpan:5},
+  {currency:'NZD',category:'growth',event:'Credit Card Spending y/y',id:'creditcard',frequency:'monthly',required:6,minSpan:5},
+  {currency:'NZD',category:'inflation',event:'Quarterly CPI q/q',id:'quarterly-cpi-qoq',frequency:'quarterly',required:2,minSpan:3}
+ ];
+ for(const item of cases){
+  assert.ok(html.includes(`id:'${item.id}'`),item.currency+' '+item.event+' must be exposed in the indicator selector');
+  const rows=archive.currencies[item.currency].filter(x=>x.category===item.category&&x.event===item.event&&['verified-primary','verified-secondary'].includes(x.verificationStatus));
+  const periods=[...new Set(rows.map(x=>x.reference))].sort();
+  assert.ok(periods.length>=item.required,item.currency+' '+item.event+' has enough verified periods');
+  const monthIndex=s=>Number(s.slice(0,4))*12+Number(s.slice(5,7));
+  const span=monthIndex(periods.at(-1))-monthIndex(periods[0]);
+  assert.ok(span>=item.minSpan,item.currency+' '+item.event+' spans the required window');
+  assert.ok(rows.every(x=>x.sourceUrl&&x.releaseDate&&x.sourceUpdatedAt),item.currency+' '+item.event+' retains source and LAST UPDATE provenance');
+  const latest=Math.max(...rows.map(x=>Date.parse(x.sourceUpdatedAt)));
+  const maxAge=item.frequency==='quarterly'?110:45;
+  assert.ok(Number.isFinite(latest)&&latest<=now&&now-latest<=maxAge*86400000,item.currency+' '+item.event+' must be FRESH at the audit time');
+ }
+ const crude=archive.currencies.USD.find(x=>x.event==='Crude Oil Inventories · weekly change');
+ assert.equal(crude?.category,'commodity','weekly EIA crude inventories must not be classified as G10 Growth');
+});
