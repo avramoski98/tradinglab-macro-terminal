@@ -4404,7 +4404,8 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with p
  const now=new Date('2026-12-24T23:42:00Z');
  const live=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:'2026-12-25T00:30:00+01:00',currency:'JPY',event:'Tokyo Core CPI y/y · Dec 2026',actual:'—',releaseState:'overdue',importance:'HIGH'},
-  {date:'2026-12-25T00:30:00+01:00',currency:'JPY',event:'Japan Unemployment Rate · Nov 2026',actual:'—',releaseState:'overdue',importance:'HIGH'}
+  {date:'2026-12-25T00:30:00+01:00',currency:'JPY',event:'Japan Unemployment Rate · Nov 2026',actual:'—',releaseState:'overdue',importance:'HIGH'},
+  {date:'2026-12-25T06:00:00+01:00',currency:'JPY',event:'Housing Starts y/y',actual:'—',releaseState:'scheduled',importance:'LOW'}
  ]},{now,includeFullSchedule:true});
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{now,includeFullSchedule:true});
  for(const out of [live,fallback]){
@@ -4415,7 +4416,8 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with p
   assert.equal(labor.length,1,'one Japan unemployment row in '+out.mode);
   assert.equal(employment.length,1,'one Japan employment-change row in '+out.mode);
   assert.equal(cpi[0].actual,'3.1%');
-  assert.equal(cpi[0].previous,'2.9%');
+  assert.equal(cpi[0].previous,'2.8%');
+  assert.match(cpi[0].source,/versus 2\.8% in November/);
   assert.equal(cpi[0].releaseState,'released');
   assert.equal(cpi[0].verificationStatus,'verified-primary');
   assert.equal(cpi[0].releaseTimeVerified,true);
@@ -4428,6 +4430,12 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with p
   assert.equal(labor[0].releaseState,'released');
   assert.equal(labor[0].verificationStatus,'verified-primary');
   assert.equal(labor[0].forecastVerificationStatus,'verified-secondary');
+  const housing=out.events.filter(e=>e.currency==='JPY'&&e.event==='Housing Starts y/y · Nov 2026');
+  assert.equal(housing.length,1);
+  assert.equal(housing[0].date,'2026-12-25T06:00:00+01:00');
+  assert.equal(housing[0].releaseState,'scheduled');
+  assert.equal(housing[0].verificationStatus,'official-schedule');
+  assert.equal(housing[0].actual,'—');
   assert.equal(labor[0].releaseTimeVerified,true);
   assert.equal(employment[0].actual,'+160K y/y');
   assert.equal(employment[0].releaseState,'released');

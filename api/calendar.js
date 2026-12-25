@@ -11,9 +11,9 @@ const VERIFIED=[
  day:'2026-12-25',time:'00:30',dateOverride:'2026-12-25T00:30:00+01:00',ccy:'JPY',
  match:/^Tokyo Core CPI.*$/i,
  event:'Tokyo Core CPI y/y · Dec 2026',
- actual:'3.1%',previous:'2.9%',forecast:'3.2%',importance:'HIGH',
+ actual:'3.1%',previous:'2.8%',forecast:'3.2%',importance:'HIGH',
  label:'MISS · RELEASED · STATISTICS BUREAU PRIMARY · TOKYO CORE CPI 3.1% VS 3.2% REUTERS MEDIAN',
- source:'Statistics Bureau of Japan official December 2026 Tokyo-ku mid-month preliminary CPI PDF, published 25 Dec 2026 at 08:30 JST: core CPI excluding fresh food rose 3.1% y/y versus 2.9% in November; headline CPI was 3.1% and CPI excluding fresh food and energy was 2.6%. Actual is primary-verified. Reuters/FinancialJuice market median of 3.2% is retained as secondary-verified forecast evidence; Mace News separately reported a 3.1% median, so 3.2% is not treated as universal consensus.',
+ source:'Statistics Bureau of Japan official December 2026 Tokyo-ku mid-month preliminary CPI PDF, published 25 Dec 2026 at 08:30 JST: core CPI excluding fresh food rose 3.1% y/y versus 2.8% in November; headline CPI was 3.1% and CPI excluding fresh food and energy was 2.6%. Actual is primary-verified. Reuters/FinancialJuice market median of 3.2% is retained as secondary-verified forecast evidence; Mace News separately reported a 3.1% median, so 3.2% is not treated as universal consensus.',
  url:'https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/kubu.pdf',
  timeSourceUrl:'https://www.stat.go.jp/data/cpi/sokuhou/tsuki/index-t.html',
  status:'verified-primary',numericActualVerified:true,
@@ -2608,6 +2608,10 @@ const OFFICIAL_UPCOMING=[
 {date:'2026-12-24T00:50:00+01:00',ccy:'JPY',event:'Services Producer Price Index y/y · Nov 2026',match:/^(?:SPPI y\/y|Services Producer Price Index y\/y)(?: ·.*)?$/i,importance:'MED',source:'Bank of Japan · Release Schedule, 24 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-24T06:00:00+01:00',ccy:'JPY',event:'Indexes of Business Conditions · Oct 2026 revision',match:/^(?:Leading Indicators|Indexes of Business Conditions · Oct 2026 revision)$/i,importance:'LOW',source:'Cabinet Office ESRI · Release Schedule, 24 Dec 2026 14:00 JST',url:'https://www.esri.cao.go.jp/en/stat/stat-schedule-e.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-25T00:30:00+01:00',ccy:'JPY',event:'Japan Unemployment Rate · Nov 2026',match:/^(?:Japan )?Unemployment Rate(?: ·.*)?$/i,importance:'MED',source:'Statistics Bureau release schedule lists the November 2026 basic tabulation for 25 Dec; e-Stat release calendar confirms 08:30 JST.',url:'https://www.stat.go.jp/english/data/roudou/1543.html',timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00200531/202612250830',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:30 JST',scheduleVerificationStatus:'official-schedule'},
+// MLIT / e-Stat confirms November Building Starts Statistics for 25 Dec 2026 at 14:00 JST (06:00 CET).
+// Preserve this low-impact scheduled release when live calendar providers are unavailable.
+{date:'2026-12-25T06:00:00+01:00',ccy:'JPY',event:'Housing Starts y/y · Nov 2026',match:/^Housing Starts y\/y(?: ·.*)?$/i,importance:'LOW',source:'Japan Ministry of Land, Infrastructure, Transport and Tourism (MLIT) · e-Stat release calendar lists November 2026 Building Starts Statistics for 25 Dec 2026 at 14:00 JST.',url:'https://www.e-stat.go.jp/release-calendar',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+
 // BoJ confirms the Summary of Opinions for the 17–18 Dec MPM on 28 Dec at 08:50 JST.
 {date:'2026-12-28T00:50:00+01:00',ccy:'JPY',event:'Summary of Opinions at the Monetary Policy Meeting · Dec 17–18 2026',match:/^Summary of Opinions at the Monetary Policy Meeting(?: ·.*)?$/i,importance:'HIGH',source:'Bank of Japan · Release Schedule, 28 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:50 JST',scheduleVerificationStatus:'official-schedule'},
 // Census confirms the November Advance Economic Indicators Report for 28 Dec at 08:30 ET.
