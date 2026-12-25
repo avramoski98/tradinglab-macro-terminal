@@ -4601,3 +4601,19 @@ test('rate snapshots exclude provider rows whose next-meeting dates or methodolo
  assert.match(rates,/not a pure market-implied probability/);
  assert.match(rates,/marketStatus:'last-market-close'/);
 });
+
+test('rate snapshot adapter accepts a fresh dated market close but withholds meeting-date mismatches',async()=>{
+ const original=ctx.fetchText;
+ try{
+  ctx.fetchText=async()=> 'January 27, 2027 85.5%+21.4 bp 4.34%higher 85.5%same 14.6%lower 0.0% December 24, 2026';
+  const fed=await ctx.fetchBankSnapshot({id:'FED',ccy:'USD',name:'Federal Reserve',nextMeeting:'27 Jan 2027',current:'4.00–4.25%',holdRate:'4.00–4.25%',hikeRate:'4.25–4.50%',cutRate:'3.75–4.00%'});
+  assert.equal(fed.marketStatus,'last-market-close');
+  assert.equal(fed.live,false);
+  assert.equal(fed.stale,false);
+  assert.equal(fed.probabilities.hike,85.5);
+  assert.equal(fed.sourceUpdatedAt,'2026-12-24T00:00:00.000Z');
+  const boj=await ctx.fetchBankSnapshot({id:'BOJ',ccy:'JPY',name:'Bank of Japan',current:'1.50%'});
+  assert.equal(boj.marketStatus,'unavailable');
+  assert.match(boj.error,/official BoJ meeting dates/);
+ }finally{ctx.fetchText=original}
+});
