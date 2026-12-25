@@ -3058,7 +3058,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Poultry Slaughter','USDA NASS','https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23'],
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf'],
-  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'],
+  ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://agmarketnews.mo.gov/news'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
@@ -4242,7 +4242,7 @@ test('awaiting-confirmation calendar labels distinguish speeches from surveys',(
 });
 
  
-test('seven NASS reports are primary-verified using official publication records',()=>{
+test('six NASS reports are primary-verified and Slaughter Weekly is secondary-confirmed',()=>{
  const fixedNow=Date.parse('2026-12-24T04:36:17+01:00');
  class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
  const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
