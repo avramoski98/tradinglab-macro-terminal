@@ -3347,8 +3347,8 @@ test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from o
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,569);
- assert.equal(archive.audit.verified,549);
+ assert.equal(archive.audit.total,577);
+ assert.equal(archive.audit.verified,557);
 });
 
 
@@ -3390,15 +3390,19 @@ test('G10 monthly history backfills official missing observations without fabric
  assert.ok(spii.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl==='https://www.boj.or.jp/en/statistics/pi/cspi_release/sppi2611.pdf'&&x.sourceUpdatedAt==='2026-12-23T23:50:00Z'&&x.releaseDate&&x.referenceDate));
  assert.equal(spii[4].revisionVintage,'2026-12-24');
  assert.equal(spii[5].revisionVintage,'2026-12-24');
- assert.equal(archive.audit.lastBackfill.addedRows,1);
- assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,1);
- assert.match(archive.audit.lastBackfill.notes,/Added one primary-verified JPY monthly unemployment observation/);
- assert.equal(archive.audit.previousBackfill.addedRows,8);
- assert.equal(archive.audit.previousBackfill.verifiedPrimaryRows,8);
- assert.equal(archive.audit.primaryVerified,514);
+ const unemploymentBackfill=archive.audit.backfillHistory.find(x=>/Added one primary-verified JPY monthly unemployment observation/.test(x.notes));
+ assert.ok(unemploymentBackfill);
+ assert.equal(unemploymentBackfill.addedRows,1);
+ assert.equal(unemploymentBackfill.verifiedPrimaryRows,1);
+ const spiiBackfill=archive.audit.backfillHistory.find(x=>/Added eight monthly JPY SPPI all-items y\\/y observations for Apr-Nov 2026/.test(x.notes));
+ assert.ok(spiiBackfill);
+ assert.equal(spiiBackfill.addedRows,8);
+ assert.equal(spiiBackfill.verifiedPrimaryRows,8);
+ assert.equal(archive.audit.lastBackfill.addedRows,8);
+ assert.equal(archive.audit.primaryVerified,522);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
- assert.match(archive.audit.previousBackfill.notes,/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026 from the latest official November PDF/);
+ assert.match(spiiBackfill.notes,/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026 from the latest official November PDF/);
 });
 
 
@@ -3412,7 +3416,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,514);
+ assert.equal(archive.audit.primaryVerified,522);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
@@ -4448,7 +4452,7 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with p
   assert.equal(novUnemployment.verificationStatus,'verified-primary');
   assert.equal(novUnemployment.sourceUrl,'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/pdf/gaiyou.pdf');
   assert.equal(novUnemployment.sourceUpdatedAt,'2026-12-24T23:30:00Z');
-  assert.equal(archive.audit.lastBackfill.addedRows,1);
+  assert.equal(archive.audit.previousBackfill.addedRows,1);
   assert.equal(out.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-25')&&e.releaseState==='overdue').length,0);
   assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
   assert.equal(awaitingConfirmationG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
