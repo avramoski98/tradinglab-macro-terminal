@@ -12032,6 +12032,41 @@
         "U.S. Department of Labor — Unemployment Insurance Weekly Claims, week ending 19 Dec 2026, released 23 Dec 2026 at 08:30 ET"
       ],
       "notes": "Added one primary-verified weekly initial-claims observation: 181K for the week ending 19 Dec, unchanged from the previous week's unrevised 181K; four-week average 184.5K. This weekly series is excluded from the monthly/quarterly 76-series G10 coverage audit."
-    }
+    },
+    "previousBackfill": {
+      "date": "2026-12-24",
+      "addedRows": 8,
+      "updatedRows": 0,
+      "verifiedPrimaryRows": 8,
+      "officialSources": [
+        "Bank of Japan — Monthly Report on the Services Producer Price Index (Preliminary Figures for November 2026), released 24 Dec 2026 at 08:50 JST",
+        "Bank of Japan — List of Releases of Services Producer Price Index (SPPI), 2026"
+      ],
+      "notes": "Added eight monthly JPY SPPI all-items y/y observations for Apr-Nov 2026 from the latest official November PDF. Values: 3.6, 3.6, 3.4, 3.7, 3.6 revised, 3.9 revised, 4.2, 3.7. Original publication dates are source-linked; no forecast or consensus was inferred."
+    },
+    "backfillHistory": [
+      {
+        "date": "2026-12-24",
+        "addedRows": 8,
+        "updatedRows": 0,
+        "verifiedPrimaryRows": 8,
+        "officialSources": [
+          "Bank of Japan — Monthly Report on the Services Producer Price Index (Preliminary Figures for November 2026), released 24 Dec 2026 at 08:50 JST",
+          "Bank of Japan — List of Releases of Services Producer Price Index (SPPI), 2026"
+        ],
+        "notes": "Added eight monthly JPY SPPI all-items y/y observations for Apr-Nov 2026 from the latest official November PDF. Values: 3.6, 3.6, 3.4, 3.7, 3.6 revised, 3.9 revised, 4.2, 3.7. Original publication dates are source-linked; no forecast or consensus was inferred."
+      },
+      {
+        "date": "2026-12-25",
+        "addedRows": 1,
+        "updatedRows": 0,
+        "verifiedPrimaryRows": 1,
+        "officialSources": [
+          "Statistics Bureau of Japan — Labour Force Survey, November 2026 result (published 25 Dec 2026 at 08:30 JST)",
+          "Statistics Bureau of Japan — Labour Force Survey, November 2026 summary PDF"
+        ],
+        "notes": "Added one primary-verified JPY monthly unemployment observation: seasonally adjusted rate 2.5% for November 2026, up from 2.4% in October. Official release timestamp is 2026-12-24T23:30:00Z. Tokyo December core CPI is primary-verified in the calendar only; it is a Tokyo-area regional indicator and was not inserted into the national Japan CPI history."
+      }
+    ]
   }
 }
