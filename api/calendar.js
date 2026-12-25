@@ -886,7 +886,7 @@ const VERIFIED=[
  source:'Japan MLIT Building Starts Statistics Report for November 2026, published 25 Dec 2026: Table 2 reports September 2026 new housing starts at -2.7% y/y, following +6.1% in August. This is the latest official historical vintage; the original September release date remains 30 Oct 2026. The report was published 25 Dec at 14:00 JST. No market-consensus forecast is asserted.',
  url:'https://www.mlit.go.jp/report/press/content/kencha811.pdf',
  timeSourceUrl:'https://www.e-stat.go.jp/release-calendar',
- status:'verified-primary',sourcePublishedAt:'2026-12-25T05:00:00Z',releaseTimeVerified:true,
+ status:'verified-primary',sourcePublishedAt:'2026-12-25T05:00:00Z',releaseTimeVerified:true,timeLabel:'14:00 JST',
  verifiedAt:'2026-12-25T07:42:00Z',force:true},
 // 30 Oct 2026: official BoJ Statement on Monetary Policy and October Outlook.
 // The BOJ fixes the release DAY but not the decision's exact clock time.
