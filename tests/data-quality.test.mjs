@@ -5066,7 +5066,7 @@ test('December 2026 G10 flash composite PMI releases are source-tiered and do no
   ['EUR','2026-12-16T00:00:00+01:00','51.3','51.9','verified-primary','https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/eurozone-flash-pmi-slips-to-six-month-low-in-december-as-higher-interest-rates-take-a-growing-toll'],
   ['GBP','2026-12-16T00:00:00+01:00','50.5','53.4','verified-primary','https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/uk-flash-pmi-signals-sharply-slower-growth-and-weaker-inflation-in-december'],
   ['JPY','2026-12-16T00:00:00+01:00','53.0','51.7','verified-primary','https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/japans-output-growth-accelerates-and-inflation-eases-but-business-confidence-weakens-further'],
-  ['AUD','2026-12-15T23:00:00+01:00','42.4','46.3','verified-secondary','https://www.fxstreet.com/news/06400-aud-usd-makes-fresh-17-month-low-as-australian-dollar-underperforms-202612160914']
+  ['AUD','2026-12-15T23:00:00+01:00','42.4','46.3','verified-secondary','https://squawknews.com/news/1066393-australia-s-and-p-global-composite-pmi-dec-p-42-4-prev-46-3']
  ];
  for(const [currency,date,actual,previous,status,sourceUrl] of expected){
   const rows=out.events.filter(e=>e.currency===currency&&e.date===date&&e.event==='S&P Global Flash Composite PMI · Dec 2026');
