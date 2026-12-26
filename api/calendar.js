@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-25T06:36:15Z';
+const VERIFIED_AT='2026-12-26T03:36:00Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -2669,6 +2669,20 @@ const OFFICIAL_UPCOMING=[
 {date:'2027-01-25T12:00:00+01:00',ccy:'GBP',event:'CBI Monthly Distributive Trades Survey · Jan 2027',match:/^(?:CBI Realized Sales|CBI Distributive Trades(?: Survey)?|CBI Monthly Distributive Trades Survey)(?: · Jan 2027)?$/i,importance:'MED',source:'Confederation of British Industry current public survey-release schedule lists the Monthly Distributive Trades Survey for 25 Jan 2027 at 11:00 GMT (12:00 CET).',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'12:00',scheduleVerificationStatus:'official-schedule'},
 {date:'2027-01-27T01:01:00+01:00',ccy:'GBP',event:'CBI Monthly Service Sector Survey · Jan 2027',match:/^(?:CBI Services Business Volume|CBI Monthly Service Sector Survey|CBI Services Survey)(?: · Jan 2027)?$/i,importance:'MED',source:'Confederation of British Industry current public survey-release schedule lists the Monthly Service Sector Survey for 27 Jan 2027 at 00:01 GMT (01:01 CET).',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'01:01',scheduleVerificationStatus:'official-schedule'},
 {date:'2027-01-27T01:01:00+01:00',ccy:'GBP',event:'CBI January Growth Indicator',match:/^(?:CBI Growth Indicator|CBI January Growth Indicator)$/i,importance:'MED',source:'Confederation of British Industry current public survey-release schedule lists the January Growth Indicator for 27 Jan 2027 at 00:01 GMT (01:01 CET).',url:'https://www.cbi.org.uk/economics/surveys/',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'01:01',scheduleVerificationStatus:'official-schedule'},
+
+{
+ day:'2026-12-25',time:'01:50',dateOverride:'2026-12-25T01:50:00+01:00',ccy:'JPY',
+ match:/^(?:Japan )?Trade Statistics(?: ·.*)?$/i,
+ event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',
+ actual:'-¥957.769B',previous:'-¥739.491B y/y',forecast:'—',importance:'MED',
+ label:'RELEASED · MOF PROVISIONAL · SECONDARY-VERIFIED TRADE BALANCE',
+ source:'Japan Ministry of Finance official release page confirms publication of the First 10 Days of December 2026 provisional Trade Statistics on 25 Dec 2026; the official release calendar lists the first-10-day provisional slot at 08:50 JST. The Japan Customs Association table reproducing MOF trade statistics reports exports of ¥3,841,496 million, imports of ¥4,799,265 million and a balance of -¥957,769 million, versus -¥739,491 million for the comparable prior-year period. Numeric Actual is explicitly secondary-verified, not primary; figures are not seasonally adjusted and remain provisional. No market consensus asserted.',
+ url:'https://www.kanzei.or.jp/stat_materials/stat_pro/',
+ timeSourceUrl:'https://www.customs.go.jp/toukei/calendar/calend_e.htm',
+ status:'verified-secondary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-24T23:50:00Z',releaseTimeVerified:true,timeLabel:'08:50 JST',
+ verifiedAt:'2026-12-26T03:36:00Z',force:true
+},
 
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
