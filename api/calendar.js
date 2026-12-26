@@ -2422,6 +2422,19 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-24T23:50:00Z',releaseTimeVerified:true,timeLabel:'08:50 JST',
  verifiedAt:'2026-12-26T04:36:00Z',force:true
 },
+{
+ day:'2026-12-25',time:'01:30',dateOverride:'2026-12-25T01:30:00+01:00',ccy:'JPY',
+ match:/^Japan Trade Statistics · Nov 2026(?:.*)?$/i,
+ event:'Japan Trade Statistics · Nov 2026 (Exports Final, Imports 9-digit Provisional)',
+ actual:'-¥1,221,972M',previous:'—',forecast:'—',importance:'MED',
+ label:'RELEASED · MOF PRIMARY · NOV TRADE BALANCE -¥1.222T',
+ source:'Japan Ministry of Finance monthly trade statistics for November 2026, published 25 Dec 2026 (exports final; imports 9-digit provisional): exports were ¥10,823,562 million (+11.5% y/y), imports were ¥12,045,534 million (+27.5% y/y), and the trade balance was -¥1,221,972 million. This is the November monthly release, distinct from the first-10-days December provisional release. No market consensus asserted.',
+ url:'https://www.customs.go.jp/toukei/shinbun/trade-st/2026/2026115.pdf',
+ timeSourceUrl:'https://www.e-stat.go.jp/release-calendar?startMonth=12&startYear=2021',
+ status:'verified-primary',numericActualVerified:true,
+ sourcePublishedAt:'2026-12-25T00:30:00Z',releaseTimeVerified:true,timeLabel:'09:30 JST',
+ verifiedAt:'2026-12-26T08:50:00Z',force:true
+},
 ];
 
 const OFFICIAL_UPCOMING=[
