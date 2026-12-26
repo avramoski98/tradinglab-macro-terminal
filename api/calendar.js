@@ -2862,7 +2862,7 @@ const OFFICIAL_UPCOMING=[
   fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
  {date:'2027-01-26T16:00:00+01:00',ccy:'USD',
   event:'State Employment and Unemployment · Dec 2026',
-  match:/^State Employment and Unemployment(?: \\(Monthly\\))?(?: ·.*)?$/i,
+  match:/^State Employment and Unemployment(?: \(Monthly\))?(?: ·.*)?$/i,
   importance:'MED',source:'U.S. Bureau of Labor Statistics · January 2027 release schedule, 26 Jan 2027 10:00 ET',
   url:'https://www.bls.gov/schedule/2027/01_sched_list.htm',
   fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'16:00',scheduleVerificationStatus:'official-schedule'},
