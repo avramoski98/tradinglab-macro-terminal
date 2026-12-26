@@ -3086,7 +3086,6 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf'],
   ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://agmarketnews.mo.gov/news'],
-  ['2026-12-24T21:00:00+01:00','Slaughter Weekly (Quick Stats database)','USDA NASS','https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=l&year=2026'],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
@@ -3103,6 +3102,12 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(row.releaseTimeVerified,true,'USDA Agency Reports publishes the official 11:00 AM ET release time');
   if(event==='Food Price Outlook'){assert.equal(row.releaseState,'released');assert.equal(row.verificationStatus,'verified-primary');assert.equal(row.label,'PUBLISHED');assert.equal(row.lastUpdate,'2026-12-23');assert.equal(row.sourceUrl,scheduleUrl);assert.equal(row.publicationEvidenceUrl,'https://www.ers.usda.gov/data-products/food-price-outlook');assert.match(row.note,/Updated\/Last Updated 12\/23\/2026/);}
  }
+ const slaughterWeekly=rows.find(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event==='Slaughter Weekly');
+ assert.ok(slaughterWeekly,'NASS rescheduled Slaughter Weekly / Quick Stats update should resolve on 23 Dec');
+ assert.equal(slaughterWeekly.releaseState,'released');
+ assert.equal(slaughterWeekly.verificationStatus,'verified-secondary');
+ assert.match(slaughterWeekly.note,/reschedule notice.*24 Dec to 23 Dec/i);
+ assert.equal(rows.filter(x=>x.event==='Slaughter Weekly (Quick Stats database)'&&String(x.date||'').startsWith('2026-12-24')).length,0,'do not leave the superseded 24 Dec Quick Stats schedule as a duplicate awaiting row');
  const vegetables=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Vegetables and Pulses Data');
  const fruit=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Fruit and Tree Nuts Data');
   assert.equal(vegetables.releaseState,'released','official ERS page and downloadable files were updated 22 Dec');
