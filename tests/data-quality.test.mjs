@@ -4603,12 +4603,18 @@ test('25 Dec MLIT November vintage upgrades September Housing Starts to primary 
 });
 
 
-test('per-bank CentralBank Watch higher/same/lower probabilities and source dates parse without requiring a root-page timestamp',()=>{
- const source=ctx.cleanText('January 27, 2027 85.5%+21.4 bp 4.34%higher 85.5%same 14.6%lower 0.0% December 24, 2026');
- const p=ctx.parseOutcomeProbabilities(source);
- assert.deepEqual(JSON.parse(JSON.stringify(p)),{hike:85.5,hold:14.6,cut:0});
- assert.equal(ctx.parseSourceDate(source,new Date('2026-12-25T17:36:16Z')),'2026-12-24T00:00:00.000Z');
- assert.equal(ctx.parseSourceDate('Data as of 2026-12-25',new Date('2026-12-25T17:36:16Z')),'2026-12-25T00:00:00.000Z');
+test('per-bank rate source dates are scoped to the probability section, not unrelated page updates',()=>{
+ const ecb=ctx.cleanText('### ECB Governing Council Meetings - Probability Summary February 4, 2027 1.0%+0.2 bp 2.75%higher 1.0%same 99.0%lower 0.0% December 24, 2026 ### Market Implied Rate Path');
+ const p=ctx.parseOutcomeProbabilities(ecb);
+ assert.deepEqual(JSON.parse(JSON.stringify(p)),{hike:1,hold:99,cut:0});
+ assert.equal(ctx.parseSourceDate(ecb,new Date('2026-12-26T04:36:16Z')),'2026-12-24T00:00:00.000Z');
+ const rba=ctx.cleanText('### RBA Board Meetings - Probability Summary Feb 9, 2027 higher 0.0% same 91.6% lower 8.4% Data as of 2026-12-26 ### Market Implied Rate Path');
+ assert.equal(ctx.parseSourceDate(rba,new Date('2026-12-26T04:36:16Z')),'2026-12-26T00:00:00.000Z');
+ const fedNoProbabilityDate=ctx.cleanText('### FOMC Meetings - Probability Summary January 27, 2027 4.34%higher 85.5%same 14.6%lower 0.0% ### Federal Reserve News & Announcements Last updated: December 24, 2026 ### Market transmission snapshot');
+ assert.equal(ctx.parseSourceDate(fedNoProbabilityDate,new Date('2026-12-26T04:36:16Z')),null,'a news-page update date must not be borrowed as a rate-probability timestamp');
+ const fedDated=ctx.cleanText('### FOMC Meetings - Probability Summary January 27, 2027 4.34%higher 85.5%same 14.6%lower 0.0% December 24, 2026 ### Federal Reserve Methodology & Economic Indicators ### Federal Reserve News & Announcements Last updated: December 24, 2026 ### Market transmission snapshot');
+ assert.equal(ctx.parseSourceDate(fedDated,new Date('2026-12-26T04:36:16Z')),'2026-12-24T00:00:00.000Z','the date immediately following the Fed probability table is valid evidence');
+ assert.equal(ctx.parseSourceDate('Data as of 2026-12-25',new Date('2026-12-25T17:36:16Z')),null,'a date without a probability section is not evidence');
  assert.equal(ctx.parseOutcomeProbabilities('higher 95% same 95% lower 1%'),null);
 });
 
@@ -4643,21 +4649,49 @@ test('rate snapshots exclude provider rows whose next-meeting dates or methodolo
  assert.doesNotMatch(bocLine,/RBNZ/);
 });
 
-test('rate snapshot adapter accepts a fresh dated market close but withholds meeting-date mismatches',async()=>{
+test('rate adapter accepts dates inside probability tables and rejects unrelated news dates and meeting mismatches',async()=>{
  const original=ctx.fetchText;
  try{
-  ctx.fetchText=async()=> 'January 27, 2027 85.5%+21.4 bp 4.34%higher 85.5%same 14.6%lower 0.0% December 24, 2026';
+  ctx.fetchText=async()=> '### ECB Governing Council Meetings - Probability Summary February 4, 2027 1.0%+0.2 bp 2.75%higher 1.0%same 99.0%lower 0.0% December 24, 2026 ### Market Implied Rate Path';
+  const ecb=await ctx.fetchBankSnapshot({id:'ECB',ccy:'EUR',name:'European Central Bank',nextMeeting:'4 Feb 2027',current:'2.75%',holdRate:'2.75%',hikeRate:'3.00%',cutRate:'2.50%'});
+  assert.equal(ecb.marketStatus,'last-market-close');
+  assert.equal(ecb.live,false);
+  assert.equal(ecb.stale,false);
+  assert.equal(ecb.probabilities.hike,1);
+  assert.equal(ecb.sourceUpdatedAt,'2026-12-24T00:00:00.000Z');
+  ctx.fetchText=async()=> '### FOMC Meetings - Probability Summary January 27, 2027 4.34%higher 85.5%same 14.6%lower 0.0% December 24, 2026 ### Federal Reserve Methodology & Economic Indicators ### Federal Reserve News & Announcements Last updated: December 24, 2026 ### Market transmission snapshot';
   const fed=await ctx.fetchBankSnapshot({id:'FED',ccy:'USD',name:'Federal Reserve',nextMeeting:'27 Jan 2027',current:'4.00–4.25%',holdRate:'4.00–4.25%',hikeRate:'4.25–4.50%',cutRate:'3.75–4.00%'});
   assert.equal(fed.marketStatus,'last-market-close');
-  assert.equal(fed.live,false);
-  assert.equal(fed.stale,false);
   assert.equal(fed.probabilities.hike,85.5);
   assert.equal(fed.sourceUpdatedAt,'2026-12-24T00:00:00.000Z');
+  ctx.fetchText=async()=> '### FOMC Meetings - Probability Summary January 27, 2027 4.34%higher 85.5%same 14.6%lower 0.0% ### Federal Reserve News & Announcements Last updated: December 24, 2026 ### Market transmission snapshot';
+  const fedNoDate=await ctx.fetchBankSnapshot({id:'FED',ccy:'USD',name:'Federal Reserve',nextMeeting:'27 Jan 2027',current:'4.00–4.25%',holdRate:'4.00–4.25%',hikeRate:'4.25–4.50%',cutRate:'3.75–4.00%'});
+  assert.equal(fedNoDate.marketStatus,'unavailable');
+  assert.equal(fedNoDate.probabilities,null);
+  assert.match(fedNoDate.error,/Per-bank source date is not explicitly verifiable/);
   const boj=await ctx.fetchBankSnapshot({id:'BOJ',ccy:'JPY',name:'Bank of Japan',current:'1.50%'});
   assert.equal(boj.marketStatus,'unavailable');
   assert.match(boj.error,/official BoJ meeting dates/);
  }finally{ctx.fetchText=original}
 });
+
+
+test('Fed meeting-specific rate odds use the latest explicit snapshot date and two-outcome distribution',()=>{
+ const source=fs.readFileSync('api/rates.js','utf8');
+ const extract=name=>{
+  const start=source.indexOf('function '+name+'(');
+  let end=source.indexOf('\nfunction ',start+10);
+  if(end<0)end=source.length;
+  assert.ok(start>=0&&end>start,'missing helper '+name);
+  return source.slice(start,end);
+ };
+ const helpers=['probabilityEvidenceSection','parseSourceDate','parseOutcomeProbabilities'].map(extract).join('\n');
+ const ctx=vm.runInNewContext('(()=>{'+helpers+';return {parseSourceDate,parseOutcomeProbabilities}})()');
+ const page='## Current market odds\nSnapshot of December 26, 2026, derived from interest-rate futures.\nOutcome | Probability\nHold | 14.6%\n+25 bp hike | 85.4%\nMethod: how futures prices become meeting probabilities';
+ assert.equal(ctx.parseSourceDate(page,new Date('2026-12-26T07:36:16Z')),'2026-12-26T00:00:00.000Z');
+ assert.deepEqual(JSON.parse(JSON.stringify(ctx.parseOutcomeProbabilities(page))),{hike:85.4,hold:14.6,cut:0});
+});
+
 
 test('JPY provisional trade Actual is parseable and reaches Weekly Focus',()=>{
  const source=fs.readFileSync('index.html','utf8');
