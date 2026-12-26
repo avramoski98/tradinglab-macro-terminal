@@ -3825,7 +3825,7 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(manual,/ADP Weekly Employment Change/);
  assert.match(manual,/NHPI m\/m/);
  assert.match(html,/test:\/\^ADP Weekly Employment Change/);
- assert.ok(html.includes('test:/^NHPI m\\/m'),'NHPI Calendar override regex is present');
+ assert.ok(html.includes('test:/^NHPI m\/m'),'NHPI Calendar override regex is present');
  assert.match(block,/BoJ Monetary Policy Meeting Minutes/);
  assert.match(block,/GDP Third Estimate q\/q/);
  assert.match(block,/Core PCE Price Index/);
@@ -4980,6 +4980,6 @@ test('Economic archive audit timestamp reflects the verified 26 Dec G10 history 
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  assert.equal(archive.audit.checkedAt,'2026-12-26T21:36:40Z');
  assert.equal(archive.audit.cutoff,'2026-12-26');
- assert.match(archive.audit.scope,/78 mapped G10 Inflation\\/Labor\\/Growth series/);
- assert.match(archive.audit.scope,/78\\/78 meet combined verified coverage and freshness thresholds/);
+ assert.match(archive.audit.scope,/78 mapped G10 Inflation\/Labor\/Growth series/);
+ assert.match(archive.audit.scope,/78\/78 meet combined verified coverage and freshness thresholds/);
 });
