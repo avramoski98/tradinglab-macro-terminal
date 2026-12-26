@@ -3066,7 +3066,7 @@ test('health readiness fails for past G10 releases awaiting confirmation and sta
 });
 
 test('USDA commodity calendar marks ERS data releases published when official file dates advance and recognizes NASS releases',()=>{
-  const fixedNow=Date.parse('2026-12-23T21:36:16+01:00');
+  const fixedNow=Date.parse('2026-12-26T07:36:21+01:00');
   class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
   const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
@@ -3086,6 +3086,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf'],
   ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://agmarketnews.mo.gov/news'],
+  ['2026-12-24T21:00:00+01:00','Slaughter Weekly (Quick Stats database)','USDA NASS',nassUrl],
   ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
@@ -3151,7 +3152,18 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  assert.equal(weekly.publicationEvidenceUrl,'https://agmarketnews.mo.gov/news');
  assert.equal(weekly.sourceUrl,'https://agmarketnews.mo.gov/news');
  assert.equal(weekly.conflictingScheduleUrl,null,'no conflicting release date remains');
- assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false,'the 23 Dec Missouri publication stays separate from the 24 Dec Quick Stats update');
+ const quickStats=rows.find(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly (Quick Stats database)');
+ assert.ok(quickStats,'NASS official Reports-by-Date calendar lists a separate 24 Dec Quick Stats update');
+ assert.equal(quickStats.releaseState,'awaiting-confirmation','past scheduled Quick Stats update must not remain PENDING or be marked released without evidence');
+ assert.equal(quickStats.label,'AWAITING CONFIRMATION');
+ assert.equal(quickStats.verificationStatus,'unverified');
+ assert.equal(quickStats.sourceUrl,nassUrl);
+ assert.equal(quickStats.publicationEvidenceUrl,null);
+ assert.equal(quickStats.actual,'—');
+ assert.equal(quickStats.lastUpdate,null);
+ assert.match(quickStats.note,/no publication artifact is verified/i);
+ assert.ok(awaitingConfirmationCommodityEvents([quickStats]).some(x=>x.event==='Slaughter Weekly (Quick Stats database)'),'Health must surface the past publication-unverified commodity release');
 });
 
 test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 standard Thursday release',()=>{
