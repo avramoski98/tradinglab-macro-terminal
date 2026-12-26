@@ -4944,7 +4944,19 @@ test('official late-January and February G10 policy decisions and BLS releases a
   ['USD','2027-02-12T14:30:00+01:00','Producer Price Index · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
   ['USD','2027-02-17T14:30:00+01:00','Import and Export Price Indexes · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
   ['CHF','2027-03-18T09:30:00+01:00','SNB Monetary Policy Assessment · Mar 2027','09:30',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule'],
-  ['CHF','2027-03-18T10:00:00+01:00','SNB Monetary Policy Assessment Press Conference · Mar 2027','10:00',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule']
+  ['CHF','2027-03-18T10:00:00+01:00','SNB Monetary Policy Assessment Press Conference · Mar 2027','10:00',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule'],
+  ['USD','2027-01-04T22:15:00+01:00','G.5 Foreign Exchange Rates · Nov 2026','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-07T22:30:00+01:00','H.4.1 Factors Affecting Reserve Balances · Weekly','22:30',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-08T22:15:00+01:00','H.8 Assets and Liabilities of Commercial Banks · Weekly','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-08T21:00:00+01:00','G.19 Consumer Credit · Nov 2026','21:00',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-14T22:30:00+01:00','H.4.1 Factors Affecting Reserve Balances · Weekly','22:30',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-15T15:15:00+01:00','G.17 Industrial Production and Capacity Utilization · Dec 2026','15:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-15T22:15:00+01:00','H.8 Assets and Liabilities of Commercial Banks · Weekly','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-21T22:30:00+01:00','H.4.1 Factors Affecting Reserve Balances · Weekly','22:30',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-22T22:15:00+01:00','H.8 Assets and Liabilities of Commercial Banks · Weekly','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-26T19:00:00+01:00','H.6 Money Stock Measures · Jan 2027','19:00',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-28T22:30:00+01:00','H.4.1 Factors Affecting Reserve Balances · Weekly','22:30',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-29T22:15:00+01:00','H.8 Assets and Liabilities of Commercial Banks · Weekly','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm']
  ];
  for(const [currency,date,event,time,timeVerified,sourceUrl] of expected){
   const rows=out.events.filter(e=>e.currency===currency&&e.date===date&&e.event===event);
@@ -5012,4 +5024,33 @@ test('calendar provider verification label matches the latest verified overlay t
  });
  assert.match(out.provider,/official release overlays verified through 26 Dec 2026/);
  assert.equal(out.releaseOverlayVerifiedAt,'2026-12-26T08:50:00.000Z');
+});
+
+
+test('official January 2027 Fed daily H.10/H.15 and Commercial Paper dates include holiday shifts',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{
+  includeFullSchedule:true,
+  now:new Date('2026-12-26T21:36:40Z')
+ });
+ const sourceUrl='https://www.federalreserve.gov/newsevents/2027-January.htm';
+ const checks=[
+  {name:'Foreign Exchange Rates · H.10',days:[4,11,19,25],time:'22:15'},
+  {name:'Selected Interest Rates · H.15',days:[4,5,6,7,8,11,12,13,14,15,19,20,21,22,25,26,27,28,29],time:'22:15'},
+  {name:'Commercial Paper',days:[4,5,6,7,8,11,12,13,14,15,19,20,21,22,25,26,27,28,29],time:'19:00'}
+ ];
+ for(const group of checks){
+  for(const day of group.days){
+   const date='2027-01-'+String(day).padStart(2,'0')+'T'+group.time+':00+01:00';
+   const event=group.name+' · Jan '+day+' 2027';
+   const rows=out.events.filter(e=>e.currency==='USD'&&e.date===date&&e.event===event);
+   assert.equal(rows.length,1,'one official '+event+' event should be present');
+   assert.equal(rows[0].releaseState,'scheduled');
+   assert.equal(rows[0].verificationStatus,'official-schedule');
+   assert.equal(rows[0].releaseTimeVerified,true);
+   assert.equal(rows[0].time,group.time);
+   assert.equal(rows[0].actual,'—');
+   assert.equal(rows[0].forecast,'—');
+   assert.equal(rows[0].sourceUrl,sourceUrl);
+  }
+ }
 });
