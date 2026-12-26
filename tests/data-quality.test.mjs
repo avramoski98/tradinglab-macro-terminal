@@ -2995,21 +2995,22 @@ test('CBI January 2027 official survey schedule is present in live and fallback 
  for(const item of expected)assert.ok(index.includes(item.event),'static calendar contains '+item.event);
 });
 
-test('CBI December releases use official actuals and verified schedule times',()=>{
+test('CBI December releases use official actuals and do not infer an unpublished Industrial Trends time',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  assert.ok(calendar.includes("event:'CBI Total Order Books · Dec 2026'"));
  assert.ok(calendar.includes("actual:'-15',previous:'-12'"));
  assert.ok(calendar.includes("actual:'-16',previous:'9'"));
- assert.ok(calendar.includes("releaseTimeVerified:true,timeLabel:'12:00'"));
+ assert.ok(calendar.includes("releaseTimeVerified:false,timeLabel:'Date only · exact time not published'"));
  assert.ok(calendar.includes("status:'verified-primary',numericActualVerified:true"));
  assert.ok(calendar.includes("url:'https://www.cbi.org.uk/media-centre/articles/retail-downturn-resumes-in-december-cbi-distributive-trades-survey/'"));
  assert.ok(calendar.includes('prior official CBI survey on 19 Nov reported November total order books at -12'));
  assert.ok(calendar.includes('CBI schedule lists publication at 11:00 GMT (12:00 CET)'));
- const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-26T04:36:00Z')});
  const industrial=out.events.find(e=>e.currency==='GBP'&&e.event==='CBI Total Order Books · Dec 2026');
  const retail=out.events.find(e=>e.currency==='GBP'&&e.event==='CBI Distributive Trades Survey · Dec 2026');
  assert.ok(industrial);assert.equal(industrial.actual,'-15');assert.equal(industrial.previous,'-12');
- assert.equal(industrial.releaseState,'released');assert.equal(industrial.time,'12:00');assert.equal(industrial.releaseTimeVerified,true);
+ assert.equal(industrial.releaseState,'released');assert.equal(industrial.date,'2026-12-18T00:00:00+01:00');
+ assert.equal(industrial.time,'Date only · exact time not published');assert.equal(industrial.releaseTimeVerified,false);
  assert.ok(retail);assert.equal(retail.actual,'-16');assert.equal(retail.previous,'9');
  assert.equal(retail.releaseState,'released');assert.equal(retail.time,'12:00');assert.equal(retail.releaseTimeVerified,true);
 });
@@ -4647,19 +4648,21 @@ test('rate snapshot adapter accepts a fresh dated market close but withholds mee
  }finally{ctx.fetchText=original}
 });
 
-test('25 Dec Japan provisional trade statistics are released with explicit secondary provenance in fallback and live',()=>{
+test('25 Dec Japan provisional trade statistics use primary MOF data in fallback and live',()=>{
  const scheduled={date:'2026-12-25T01:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',releaseState:'scheduled'};
  for(const mode of ['schedule-fallback','live']){
   const payload=mode==='live'?{mode,events:[scheduled]}:{mode,events:[]};
-  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-26T03:36:00Z')});
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-26T04:36:00Z')});
   const rows=out.events.filter(e=>e.currency==='JPY'&&/Trade Statistics.*First 10 Days of Dec 2026/.test(e.event));
   assert.equal(rows.length,1,'one Japan provisional trade release should be present in '+mode);
   assert.equal(rows[0].releaseState,'released');
-  assert.equal(rows[0].verificationStatus,'verified-secondary');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
   assert.equal(rows[0].actual,'-¥957.769B');
   assert.equal(rows[0].numericActualVerified,true);
   assert.equal(rows[0].time,'08:50 JST');
-  assert.match(rows[0].sourceUrl,/kanzei\.or\.jp/);
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].sourceUrl,'https://www.customs.go.jp/toukei/shinbun/trade_st-e/2026/2026121e.html');
   assert.match(rows[0].source,/Ministry of Finance/);
+  assert.match(rows[0].source,/not seasonally adjusted/);
  }
 });
