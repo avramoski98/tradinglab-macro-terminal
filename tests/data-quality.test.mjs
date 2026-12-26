@@ -3166,7 +3166,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  assert.equal(quickStats.lastUpdate,null);
  assert.match(quickStats.note,/official NASS Reports-by-Date calendar still lists the Quick Stats Database Slaughter Weekly update on 24 Dec/i);
  assert.match(quickStats.note,/secondary notice mirror suggests a move to 23 Dec/i);
- assert.match(quickStats.note,/no publication artifact is verified/i);
+ assert.match(quickStats.note,/no NASS-hosted reschedule notice or publication artifact is verified/i);
  assert.ok(awaitingConfirmationCommodityEvents([quickStats]).some(x=>x.event==='Slaughter Weekly (Quick Stats database)'),'Health must surface the past publication-unverified commodity release');
 });
 
