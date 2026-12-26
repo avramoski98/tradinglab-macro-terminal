@@ -4784,3 +4784,22 @@ test('Commodity Cycles September snapshot is explicitly marked archived, not cur
  assert.match(html,/NOT A CURRENT FUNDAMENTAL UPDATE/i);
  assert.match(html,/not current market guidance/i);
 });
+
+test('live commodity calendar feeds Weekly Focus, Next High-Impact and Commodity Desk',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('function commodityCalendarRows(');
+ const end=html.indexOf('\nfunction upcomingWeekFocus',start);
+ assert.ok(start>=0&&end>start,'commodity calendar mapper exists');
+ const ctx={COMMODITY_CALENDAR_STATE:{events:[{date:'2026-12-30T16:30:00+01:00',event:'EIA · Crude Oil Inventories',importance:'HIGH',releaseState:'scheduled',sourceUrl:'https://www.eia.gov/petroleum/supply/weekly/schedule.php'}]},Date,Intl};
+ const rows=vm.runInNewContext('(()=>{'+html.slice(start,end)+';return commodityCalendarRows()})()',ctx);
+ assert.equal(rows.length,1);
+ assert.equal(rows[0][0],'2026-12-30');
+ assert.equal(rows[0][1],'16:30');
+ assert.equal(rows[0][2],'COM');
+ assert.equal(rows[0][7],'HIGH');
+ assert.equal(rows[0][10],'scheduled');
+ assert.ok(html.includes('const upcoming=[...mergedCalendarRows(),...commodityCalendarRows()]'));
+ assert.ok(html.includes('function nextMajor(){let now=Date.now();return [...mergedCalendarRows(),...commodityCalendarRows()]'));
+ assert.ok(html.includes('function commodityCalendarPanel()'));
+ assert.ok(html.includes("fetch('/api/commodity-calendar'"));
+});
