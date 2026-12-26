@@ -2715,6 +2715,16 @@ const OFFICIAL_UPCOMING=[
  {date:'2026-12-31T22:15:00+01:00',ccy:'USD',event:'Selected Interest Rates · H.15 · Dec 31 2026',match:/^(?:Selected Interest Rates|H\.15 - Selected Interest Rates)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 31 Dec 2026 16:15 ET.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'22:15',scheduleVerificationStatus:'official-schedule'},
  {date:'2026-12-31T22:30:00+01:00',ccy:'USD',event:'Factors Affecting Reserve Balances · H.4.1 · Dec 31 2026',match:/^(?:Factors Affecting Reserve Balances|H\.4\.1 - Factors Affecting Reserve Balances)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 31 Dec 2026 16:30 ET.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'22:30',scheduleVerificationStatus:'official-schedule'},
 
+ // BLS confirms Metropolitan Area Employment and Unemployment (Monthly) for Nov 2026
+ // on 30 Dec at 10:00 ET. This regional labor release is LOW impact; no Actual
+ // or consensus is asserted before publication.
+ {date:'2026-12-30T16:00:00+01:00',ccy:'USD',
+  event:'Metropolitan Area Employment and Unemployment (Monthly) · Nov 2026',
+  match:/^(?:Metropolitan Area Employment and Unemployment|Metro Area Employment and Unemployment)(?:.*)?$/i,
+  importance:'LOW',
+  source:'U.S. Bureau of Labor Statistics · December 2026 release schedule, 30 Dec 2026 10:00 ET',
+  url:'https://www.bls.gov/schedule/2026/12_sched_list.htm',
+  fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){

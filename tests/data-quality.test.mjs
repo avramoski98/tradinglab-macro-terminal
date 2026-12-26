@@ -4826,6 +4826,23 @@ test('Federal Reserve holiday-adjusted statistical releases are scheduled with o
  assert.equal(g20[0].forecast,'—');
 });
 
+test('BLS November 2026 metropolitan employment release is scheduled from the official calendar',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{
+  includeFullSchedule:true,
+  now:new Date('2026-12-26T20:40:00Z')
+ });
+ const rows=out.events.filter(e=>e.currency==='USD'&&
+  e.date==='2026-12-30T16:00:00+01:00'&&
+  /Metropolitan Area Employment and Unemployment/.test(e.event));
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].releaseState,'scheduled');
+ assert.equal(rows[0].verificationStatus,'official-schedule');
+ assert.equal(rows[0].releaseTimeVerified,true);
+ assert.equal(rows[0].actual,'—');
+ assert.equal(rows[0].forecast,'—');
+ assert.equal(rows[0].sourceUrl,'https://www.bls.gov/schedule/2026/12_sched_list.htm');
+});
+
 test('live commodity calendar feeds the Weekly Focus list, next-event selector and reminders',()=>{
  const html=fs.readFileSync('index.html','utf8');
  assert.match(html,/function commodityCalendarRows\(\)/);
