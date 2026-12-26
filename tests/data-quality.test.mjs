@@ -4671,7 +4671,7 @@ test('JPY provisional trade Actual is parseable and reaches Weekly Focus',()=>{
  const helpers=['num','catalystKind','catalystWeight','isVerifiedCatalyst','scoredLiveEvents','recentFocusCatalysts'].map(extract).join('\n');
  const fixedNow=Date.parse('2026-12-26T04:36:16Z');
  const FixedDate=class extends Date{static now(){return fixedNow}};
- const event={date:'2026-12-25T01:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',actual:'-¥957.769B',forecast:'—',verificationStatus:'verified-primary',sourceUrl:'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html',sourceUpdatedAt:'2026-12-24T23:50:00Z'};
+ const event={date:'2026-12-25T00:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',actual:'-¥957.769B',forecast:'—',verificationStatus:'verified-primary',sourceUrl:'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html',sourceUpdatedAt:'2026-12-24T23:50:00Z'};
  const ctx={Date:FixedDate,liveEvents:[event],ORDER:['JPY']};
  const helper=vm.runInNewContext('(()=>{'+helpers+';function allCatalysts(){return scoredLiveEvents()}return {num,recentFocusCatalysts}})()',ctx);
  assert.equal(helper.num('-¥957.769B'),-957769000000);
@@ -4682,13 +4682,14 @@ test('JPY provisional trade Actual is parseable and reaches Weekly Focus',()=>{
 });
 
 test('25 Dec Japan provisional trade statistics use primary MOF data in fallback and live',()=>{
- const scheduled={date:'2026-12-25T01:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',releaseState:'scheduled'};
+ const scheduled={date:'2026-12-25T00:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',releaseState:'scheduled'};
  for(const mode of ['schedule-fallback','live']){
   const payload=mode==='live'?{mode,events:[scheduled]}:{mode,events:[]};
   const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-26T04:36:00Z')});
   const rows=out.events.filter(e=>e.currency==='JPY'&&/Trade Statistics.*First 10 Days of Dec 2026/.test(e.event));
   assert.equal(rows.length,1,'one Japan provisional trade release should be present in '+mode);
   assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].date,'2026-12-25T00:50:00+01:00','08:50 JST must map to 00:50 CET');
   assert.equal(rows[0].verificationStatus,'verified-primary');
   assert.equal(rows[0].actual,'-¥957.769B');
   assert.equal(rows[0].numericActualVerified,true);
