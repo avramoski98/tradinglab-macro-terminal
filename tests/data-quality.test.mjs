@@ -4843,6 +4843,34 @@ test('BLS November 2026 metropolitan employment release is scheduled from the of
  assert.equal(rows[0].sourceUrl,'https://www.bls.gov/schedule/2026/12_sched_list.htm');
 });
 
+test('official BoJ and January 2027 BLS releases are scheduled in CET without fabricated Actuals',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{
+  includeFullSchedule:true,
+  now:new Date('2026-12-26T20:42:00Z')
+ });
+ const expected=[
+  ['JPY','2026-12-29T00:50:00+01:00','Average Contract Interest Rates on Loans and Discounts · Nov 2026','00:50','https://www.boj.or.jp/en/about/calendar/index.htm'],
+  ['JPY','2026-12-30T03:00:00+01:00','Payment and Settlement Statistics · Nov 2026','03:00','https://www.boj.or.jp/en/about/calendar/index.htm'],
+  ['USD','2027-01-05T16:00:00+01:00','JOLTS Job Openings · Nov 2026','16:00','https://www.bls.gov/schedule/2027/01_sched_list.htm'],
+  ['USD','2027-01-08T14:30:00+01:00','Employment Situation · Dec 2026','14:30','https://www.bls.gov/schedule/2027/01_sched_list.htm'],
+  ['USD','2027-01-13T14:30:00+01:00','CPI · Dec 2026','14:30','https://www.bls.gov/schedule/2027/01_sched_list.htm'],
+  ['USD','2027-01-13T14:30:00+01:00','Real Earnings · Dec 2026','14:30','https://www.bls.gov/schedule/2027/01_sched_list.htm'],
+  ['USD','2027-01-14T14:30:00+01:00','PPI · Dec 2026','14:30','https://www.bls.gov/schedule/2027/01_sched_list.htm'],
+  ['USD','2027-01-15T14:30:00+01:00','Import and Export Price Indexes · Dec 2026','14:30','https://www.bls.gov/schedule/2027/01_sched_list.htm']
+ ];
+ for(const [currency,date,event,time,sourceUrl] of expected){
+  const rows=out.events.filter(e=>e.currency===currency&&e.date===date&&e.event===event);
+  assert.equal(rows.length,1,'one official '+event+' event should be present');
+  assert.equal(rows[0].releaseState,'scheduled');
+  assert.equal(rows[0].verificationStatus,'official-schedule');
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].time,time);
+  assert.equal(rows[0].actual,'—');
+  assert.equal(rows[0].forecast,'—');
+  assert.equal(rows[0].sourceUrl,sourceUrl);
+ }
+});
+
 test('live commodity calendar feeds the Weekly Focus list, next-event selector and reminders',()=>{
  const html=fs.readFileSync('index.html','utf8');
  assert.match(html,/function commodityCalendarRows\(\)/);
