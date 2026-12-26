@@ -1,8 +1,8 @@
-Data as of October 6, 2026
 ### Federal Reserve
 Next Meeting Date: October 28, 2026
 Current Rate: 3.88%
 Rate Change Probabilities
+Data as of October 6, 2026
 Rate Hike **19.5%**
 No Change **80.5%**
 Rate Cut **0.0%**
