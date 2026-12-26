@@ -4944,7 +4944,19 @@ test('official late-January and February G10 policy decisions and BLS releases a
   ['USD','2027-02-12T14:30:00+01:00','Producer Price Index · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
   ['USD','2027-02-17T14:30:00+01:00','Import and Export Price Indexes · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
   ['CHF','2027-03-18T09:30:00+01:00','SNB Monetary Policy Assessment · Mar 2027','09:30',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule'],
-  ['CHF','2027-03-18T10:00:00+01:00','SNB Monetary Policy Assessment Press Conference · Mar 2027','10:00',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule']
+  ['CHF','2027-03-18T10:00:00+01:00','SNB Monetary Policy Assessment Press Conference · Mar 2027','10:00',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule'],
+  ['USD','2027-01-04T22:15:00+01:00','G.5 Foreign Exchange Rates · Nov 2026','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-07T22:30:00+01:00','H.4.1 Factors Affecting Reserve Balances · Weekly','22:30',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-08T22:15:00+01:00','H.8 Assets and Liabilities of Commercial Banks · Weekly','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-08T21:00:00+01:00','G.19 Consumer Credit · Nov 2026','21:00',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-14T22:30:00+01:00','H.4.1 Factors Affecting Reserve Balances · Weekly','22:30',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-15T15:15:00+01:00','G.17 Industrial Production and Capacity Utilization · Dec 2026','15:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-15T22:15:00+01:00','H.8 Assets and Liabilities of Commercial Banks · Weekly','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-21T22:30:00+01:00','H.4.1 Factors Affecting Reserve Balances · Weekly','22:30',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-22T22:15:00+01:00','H.8 Assets and Liabilities of Commercial Banks · Weekly','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-26T19:00:00+01:00','H.6 Money Stock Measures · Jan 2027','19:00',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-28T22:30:00+01:00','H.4.1 Factors Affecting Reserve Balances · Weekly','22:30',true,'https://www.federalreserve.gov/newsevents/2027-January.htm'],
+  ['USD','2027-01-29T22:15:00+01:00','H.8 Assets and Liabilities of Commercial Banks · Weekly','22:15',true,'https://www.federalreserve.gov/newsevents/2027-January.htm']
  ];
  for(const [currency,date,event,time,timeVerified,sourceUrl] of expected){
   const rows=out.events.filter(e=>e.currency===currency&&e.date===date&&e.event===event);
