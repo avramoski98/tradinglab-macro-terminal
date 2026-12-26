@@ -4788,7 +4788,7 @@ test('Commodity Cycles September snapshot is explicitly marked archived, not cur
 test('live commodity calendar feeds Weekly Focus, Next High-Impact and Commodity Desk',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const start=html.indexOf('function commodityCalendarRows(');
- const end=html.indexOf('\\nfunction upcomingWeekFocus',start);
+ const end=html.indexOf('\nfunction upcomingWeekFocus',start);
  assert.ok(start>=0&&end>start,'commodity calendar mapper exists');
  const ctx={COMMODITY_CALENDAR_STATE:{events:[{date:'2026-12-30T16:30:00+01:00',event:'EIA · Crude Oil Inventories',importance:'HIGH',releaseState:'scheduled',sourceUrl:'https://www.eia.gov/petroleum/supply/weekly/schedule.php'}]},Date,Intl};
  const rows=vm.runInNewContext('(()=>{'+html.slice(start,end)+';return commodityCalendarRows()})()',ctx);
@@ -4798,8 +4798,8 @@ test('live commodity calendar feeds Weekly Focus, Next High-Impact and Commodity
  assert.equal(rows[0][2],'COM');
  assert.equal(rows[0][7],'HIGH');
  assert.equal(rows[0][10],'scheduled');
- assert.match(html,/const upcoming=\\[\\.\\.\\.mergedCalendarRows\\(\\),\\.\\.\\.commodityCalendarRows\\(\\)\\]/);
- assert.match(html,/function nextMajor\\(\\)\\{let now=Date\\.now\\(\\);return \\[\\.\\.\\.mergedCalendarRows\\(\\),\\.\\.\\.commodityCalendarRows\\(\\)\\]/);
- assert.match(html,/function commodityCalendarPanel\\(/);
- assert.match(html,/fetch\\('\\/api\\/commodity-calendar'/);
+ assert.ok(html.includes('const upcoming=[...mergedCalendarRows(),...commodityCalendarRows()]'));
+ assert.ok(html.includes('function nextMajor(){let now=Date.now();return [...mergedCalendarRows(),...commodityCalendarRows()]'));
+ assert.ok(html.includes('function commodityCalendarPanel()'));
+ assert.ok(html.includes("fetch('/api/commodity-calendar'"));
 });
