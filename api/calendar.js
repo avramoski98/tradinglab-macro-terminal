@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-26T03:36:00Z';
+const VERIFIED_AT='2026-12-26T04:36:16Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -295,17 +295,17 @@ const VERIFIED=[
  verifiedAt:'2026-12-22T21:30:37.077Z',force:true},
 
 // 18 DEC 2026 · CBI INDUSTRIAL TRENDS · OFFICIAL CBI PRIMARY RELEASE.
-// The public summary confirms total order books at -15, but does not state the prior balance.
-{day:'2026-12-18',time:'11:00',dateOverride:'2026-12-18T12:00:00+01:00',ccy:'GBP',
+// The public article gives the publication date but does not verify an exact time.
+{day:'2026-12-18',time:'00:00',dateOverride:'2026-12-18T00:00:00+01:00',ccy:'GBP',
  match:/^(?:CBI Industrial Trends Orders|CBI Monthly Industrial Trends Survey)(?: · Dec 2026)?$/i,
  event:'CBI Total Order Books · Dec 2026',
  actual:'-15',previous:'-12',forecast:'—',importance:'MED',
- label:'RELEASED · CBI TOTAL ORDER BOOKS -15 FROM -12 · PRIMARY',
- source:'CBI official Industrial Trends Survey published 18 Dec 2026 reports December total order books balance -15, close to its long-run average of -14. The prior official CBI survey on 19 Nov reported November total order books at -12. CBI schedule lists publication at 11:00 GMT (12:00 CET). Previous-month source: https://www.cbi.org.uk/media-centre/articles/manufacturing-output-rises-for-the-first-time-in-two-and-a-half-years-cbi-industrial-trends-survey/.',
+ label:'RELEASED · CBI PRIMARY · PUBLICATION DATE ONLY',
+ source:'CBI official Industrial Trends Survey article is dated 18 Dec 2026 and reports December total order books balance -15, close to its long-run average of -14. The article gives a publication date but does not publish an exact release time, so no time is inferred. The prior official CBI survey on 19 Nov reported November total order books at -12. Numeric Actual is primary-verified from CBI. No forecast is asserted. Previous-month source: https://www.cbi.org.uk/media-centre/articles/manufacturing-output-rises-for-the-first-time-in-two-and-a-half-years-cbi-industrial-trends-survey/.',
  url:'https://www.cbi.org.uk/media-centre/articles/manufacturing-output-stabilises-as-selling-price-pressures-strengthen-cbi-industrial-trends-survey/',
  status:'verified-primary',numericActualVerified:true,
- sourcePublishedAt:'2026-12-18T11:00:00Z',releaseTimeVerified:true,timeLabel:'12:00',
- verifiedAt:'2026-12-21T23:36:16Z',force:true},
+ sourcePublishedAt:'2026-12-18',releaseTimeVerified:false,timeLabel:'Date only · exact time not published',
+ verifiedAt:'2026-12-26T04:36:00Z',force:true},
 // 21 DEC 2026 · CBI DISTRIBUTIVE TRADES · OFFICIAL CBI PRIMARY RELEASE.
 {day:'2026-12-21',time:'11:00',dateOverride:'2026-12-21T12:00:00+01:00',ccy:'GBP',
  match:/^(?:CBI Realized Sales|CBI Distributive Trades(?: Survey)?)(?: · Dec 2026)?$/i,
@@ -2414,13 +2414,13 @@ const VERIFIED=[
  match:/^(?:Japan )?Trade Statistics(?: ·.*)?$/i,
  event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',
  actual:'-¥957.769B',previous:'-¥739.491B y/y',forecast:'—',importance:'MED',
- label:'RELEASED · MOF PROVISIONAL · SECONDARY-VERIFIED TRADE BALANCE',
- source:'Japan Ministry of Finance official release page confirms publication of the First 10 Days of December 2026 provisional Trade Statistics on 25 Dec 2026; the official release calendar lists the first-10-day provisional slot at 08:50 JST. The Japan Customs Association table reproducing MOF trade statistics reports exports of ¥3,841,496 million, imports of ¥4,799,265 million and a balance of -¥957,769 million, versus -¥739,491 million for the comparable prior-year period. Numeric Actual is explicitly secondary-verified, not primary; figures are not seasonally adjusted and remain provisional. No market consensus asserted.',
- url:'https://www.kanzei.or.jp/stat_materials/stat_pro/',
+ label:'RELEASED · MOF PRIMARY · PROVISIONAL TRADE BALANCE',
+ source:'Japan Ministry of Finance official release for December 2026 (First 10 Days Provisional), published 25 Dec 2026, reports exports of ¥3,841,496 million, imports of ¥4,799,265 million and a balance of -¥957,769 million, versus -¥739,491 million for the comparable prior-year period. The official Customs release calendar specifies 08:50 JST for first-10-day provisional releases. Figures are not seasonally adjusted and remain provisional. Numeric Actual is primary-verified directly from the Ministry of Finance. No market consensus asserted.',
+ url:'https://www.customs.go.jp/toukei/shinbun/trade_st-e/2026/2026121e.html',
  timeSourceUrl:'https://www.customs.go.jp/toukei/calendar/calend_e.htm',
- status:'verified-secondary',numericActualVerified:true,
+ status:'verified-primary',numericActualVerified:true,
  sourcePublishedAt:'2026-12-24T23:50:00Z',releaseTimeVerified:true,timeLabel:'08:50 JST',
- verifiedAt:'2026-12-26T03:36:00Z',force:true
+ verifiedAt:'2026-12-26T04:36:00Z',force:true
 },
 ];
 
