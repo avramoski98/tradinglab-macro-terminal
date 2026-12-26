@@ -4803,3 +4803,41 @@ test('live commodity calendar feeds Weekly Focus, Next High-Impact and Commodity
  assert.ok(html.includes('function commodityCalendarPanel()'));
  assert.ok(html.includes("fetch('/api/commodity-calendar'"));
 });
+
+
+test('live commodity calendar feeds the Weekly Focus list, next-event selector and reminders',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/function commodityCalendarRows\(\)/);
+ assert.match(html,/const upcoming=\[\.\.\.mergedCalendarRows\(\),\.\.\.commodityCalendarRows\(\)\]/);
+ assert.match(html,/function nextMajor\(\)\{let now=Date\.now\(\);return \[\.\.\.mergedCalendarRows\(\),\.\.\.commodityCalendarRows\(\)\]/);
+ assert.match(html,/for\(const x of \[\.\.\.mergedCalendarRows\(\),\.\.\.commodityCalendarRows\(\)\]\)/);
+ assert.match(html,/fetch\('\/api\/commodity-calendar'/);
+ assert.match(html,/function commodityCalendarPanel\(\)/);
+ const extract=name=>{
+  const start=html.indexOf('function '+name+'(');
+  let end=html.indexOf('\nfunction ',start+10);
+  if(end<0)end=html.length;
+  assert.ok(start>=0&&end>start,'missing helper '+name);
+  return html.slice(start,end);
+ };
+ const helpers=['commodityCalendarRows','eventTime','isUpcomingCalendarRow','calendarSortTime','major','upcomingWeekFocus','nextMajor'].map(extract).join('\n');
+ const fixedNow=Date.parse('2026-12-26T19:44:00Z');
+ const FixedDate=class extends Date{static now(){return fixedNow}};
+ const ctx={
+  Date:FixedDate,Intl,ORDER:[],
+  COMMODITY_CALENDAR_STATE:{mode:'live',updatedAt:'2026-12-26T19:40:00Z',events:[
+   {date:'2026-12-30T16:30:00+01:00',event:'EIA · Crude Oil Inventories',importance:'HIGH',releaseState:'scheduled',source:'EIA',sourceUrl:'https://www.eia.gov/petroleum/supply/weekly/'},
+   {date:'2026-12-31T16:30:00+01:00',event:'EIA · Natural Gas Storage',importance:'HIGH',releaseState:'scheduled',source:'EIA',sourceUrl:'https://www.eia.gov/naturalgas/storage/'}
+  ]},
+  mergedCalendarRows:()=>[]
+ };
+ const helper=vm.runInNewContext('(()=>{'+helpers+';return {commodityCalendarRows,upcomingWeekFocus,nextMajor}})()',ctx);
+ const rows=Array.from(helper.commodityCalendarRows());
+ assert.equal(rows.length,2);
+ assert.ok(rows.every(x=>x[2]==='COM'&&x[7]==='HIGH'&&x[10]==='scheduled'));
+ const upcoming=Array.from(helper.upcomingWeekFocus(7));
+ assert.equal(upcoming.length,2);
+ assert.match(upcoming[0][3],/Crude Oil Inventories/);
+ assert.match(upcoming[1][3],/Natural Gas Storage/);
+ assert.match(helper.nextMajor()[3],/Crude Oil Inventories/);
+});
