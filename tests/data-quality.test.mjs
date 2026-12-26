@@ -4785,25 +4785,46 @@ test('Commodity Cycles September snapshot is explicitly marked archived, not cur
  assert.match(html,/not current market guidance/i);
 });
 
-test('live commodity calendar feeds Weekly Focus, Next High-Impact and Commodity Desk',()=>{
- const html=fs.readFileSync('index.html','utf8');
- const start=html.indexOf('function commodityCalendarRows(');
- const end=html.indexOf('\nfunction upcomingWeekFocus',start);
- assert.ok(start>=0&&end>start,'commodity calendar mapper exists');
- const ctx={COMMODITY_CALENDAR_STATE:{events:[{date:'2026-12-30T16:30:00+01:00',event:'EIA · Crude Oil Inventories',importance:'HIGH',releaseState:'scheduled',sourceUrl:'https://www.eia.gov/petroleum/supply/weekly/schedule.php'}]},Date,Intl};
- const rows=vm.runInNewContext('(()=>{'+html.slice(start,end)+';return commodityCalendarRows()})()',ctx);
- assert.equal(rows.length,1);
- assert.equal(rows[0][0],'2026-12-30');
- assert.equal(rows[0][1],'16:30');
- assert.equal(rows[0][2],'COM');
- assert.equal(rows[0][7],'HIGH');
- assert.equal(rows[0][10],'scheduled');
- assert.ok(html.includes('const upcoming=[...mergedCalendarRows(),...commodityCalendarRows()]'));
- assert.ok(html.includes('function nextMajor(){let now=Date.now();return [...mergedCalendarRows(),...commodityCalendarRows()]'));
- assert.ok(html.includes('function commodityCalendarPanel()'));
- assert.ok(html.includes("fetch('/api/commodity-calendar'"));
-});
 
+test('Federal Reserve holiday-adjusted statistical releases are scheduled with official times and no fabricated Actuals',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{
+  includeFullSchedule:true,
+  now:new Date('2026-12-26T19:42:00Z')
+ });
+ const expected=[
+  ['2026-12-28T19:00:00+01:00','Commercial Paper · Dec 28 2026','19:00'],
+  ['2026-12-28T22:15:00+01:00','Foreign Exchange Rates · H.10 · Dec 28 2026','22:15'],
+  ['2026-12-28T22:15:00+01:00','Selected Interest Rates · H.15 · Dec 28 2026','22:15'],
+  ['2026-12-28T22:15:00+01:00','Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026','22:15'],
+  ['2026-12-28T22:30:00+01:00','Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026','22:30'],
+  ['2026-12-29T19:00:00+01:00','Commercial Paper · Dec 29 2026','19:00'],
+  ['2026-12-29T22:15:00+01:00','Selected Interest Rates · H.15 · Dec 29 2026','22:15'],
+  ['2026-12-30T19:00:00+01:00','Commercial Paper · Dec 30 2026','19:00'],
+  ['2026-12-30T22:15:00+01:00','Selected Interest Rates · H.15 · Dec 30 2026','22:15'],
+  ['2026-12-31T19:00:00+01:00','Commercial Paper · Dec 31 2026','19:00'],
+  ['2026-12-31T22:15:00+01:00','Selected Interest Rates · H.15 · Dec 31 2026','22:15'],
+  ['2026-12-31T22:30:00+01:00','Factors Affecting Reserve Balances · H.4.1 · Dec 31 2026','22:30']
+ ];
+ for(const [date,event,time] of expected){
+  const rows=out.events.filter(e=>e.currency==='USD'&&e.date===date&&e.event===event);
+  assert.equal(rows.length,1,'one official '+event+' event should be present');
+  assert.equal(rows[0].releaseState,'scheduled');
+  assert.equal(rows[0].verificationStatus,'official-schedule');
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].time,time);
+  assert.equal(rows[0].actual,'—');
+  assert.equal(rows[0].forecast,'—');
+  assert.ok(rows[0].sourceUrl.startsWith('https://'));
+ }
+ const g20=out.events.filter(e=>e.currency==='USD'&&e.event==='Finance Companies · G.20 · Dec 31 2026');
+ assert.equal(g20.length,1);
+ assert.equal(g20[0].releaseState,'scheduled');
+ assert.equal(g20[0].verificationStatus,'official-schedule');
+ assert.equal(g20[0].releaseTimeVerified,false);
+ assert.equal(g20[0].time,'TBA');
+ assert.equal(g20[0].actual,'—');
+ assert.equal(g20[0].forecast,'—');
+});
 
 test('live commodity calendar feeds the Weekly Focus list, next-event selector and reminders',()=>{
  const html=fs.readFileSync('index.html','utf8');
