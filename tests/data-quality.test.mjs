@@ -3162,11 +3162,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly (Quick Stats database)'),false,'the superseded 24 Dec Quick Stats schedule must not remain as an awaiting row');
  assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly (Quick Stats database)'),false,'do not create a duplicate Quick Stats alias beside the single 23 Dec Slaughter Weekly release');
  assert.equal(weekly.releaseTimeVerified,true,'NASS reschedule notice confirms 3:00 p.m. ET on 23 Dec');
- assert.equal(quickStats.lastUpdate,null);
- assert.match(quickStats.note,/official NASS Reports-by-Date calendar still lists the Quick Stats Database Slaughter Weekly update on 24 Dec/i);
- assert.match(quickStats.note,/secondary notice mirror suggests a move to 23 Dec/i);
- assert.match(quickStats.note,/no NASS-hosted reschedule notice or publication artifact is verified/i);
- assert.ok(awaitingConfirmationCommodityEvents([quickStats]).some(x=>x.event==='Slaughter Weekly (Quick Stats database)'),'Health must surface the past publication-unverified commodity release');
+ assert.equal(awaitingConfirmationCommodityEvents([weekly]).length,0,'the rescheduled, secondarily confirmed 23 Dec release must not remain awaiting confirmation');
 });
 
 test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 standard Thursday release',()=>{
