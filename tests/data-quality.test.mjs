@@ -4648,6 +4648,27 @@ test('rate snapshot adapter accepts a fresh dated market close but withholds mee
  }finally{ctx.fetchText=original}
 });
 
+test('JPY provisional trade Actual is parseable and reaches Weekly Focus',()=>{
+ const source=fs.readFileSync('index.html','utf8');
+ const extract=name=>{
+  const start=source.indexOf('function '+name+'(');
+  const end=source.indexOf('\nfunction ',start+10);
+  assert.ok(start>=0&&end>start,'missing helper '+name);
+  return source.slice(start,end);
+ };
+ const helpers=['num','catalystKind','catalystWeight','isVerifiedCatalyst','scoredLiveEvents','recentFocusCatalysts'].map(extract).join('\n');
+ const fixedNow=Date.parse('2026-12-26T04:36:16Z');
+ const FixedDate=class extends Date{static now(){return fixedNow}};
+ const event={date:'2026-12-25T01:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',actual:'-¥957.769B',forecast:'—',verificationStatus:'verified-primary',sourceUrl:'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html',sourceUpdatedAt:'2026-12-24T23:50:00Z'};
+ const ctx={Date:FixedDate,liveEvents:[event],ORDER:['JPY']};
+ const helper=vm.runInNewContext('(()=>{'+helpers+';function allCatalysts(){return scoredLiveEvents()}return {num,recentFocusCatalysts}})()',ctx);
+ assert.equal(helper.num('-¥957.769B'),-957769000000);
+ const recent=Array.from(helper.recentFocusCatalysts('JPY',2));
+ assert.equal(recent.length,1);
+ assert.equal(recent[0].event,event.event);
+ assert.equal(recent[0].actual,'-¥957.769B');
+});
+
 test('25 Dec Japan provisional trade statistics use primary MOF data in fallback and live',()=>{
  const scheduled={date:'2026-12-25T01:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',releaseState:'scheduled'};
  for(const mode of ['schedule-fallback','live']){
