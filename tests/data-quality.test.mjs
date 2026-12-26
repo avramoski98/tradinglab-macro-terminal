@@ -4926,7 +4926,7 @@ test('official late-January and February G10 policy decisions and BLS releases a
   ['USD','2027-01-27T20:30:00+01:00','FOMC Press Conference · Jan 2027','20:30',true,'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'],
   ['USD','2027-01-29T14:30:00+01:00','Employment Cost Index · Q4 2026','14:30',true,'https://www.bls.gov/schedule/news_release/eci.htm'],
   ['SEK','2027-02-03T09:30:00+01:00','Riksbank Monetary Policy Decision and Monetary Policy Update · Feb 2027','09:30',true,'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2027/'],
-  ['EUR','2027-02-04T00:00:00+01:00','ECB Monetary Policy Decision · Feb 2027','TBA',false,'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html'],
+  ['EUR','2027-02-04T14:15:00+01:00','ECB Monetary Policy Decision · Feb 2027','14:15',true,'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html'],
   ['EUR','2027-02-04T14:45:00+01:00','ECB Monetary Policy Press Conference · Feb 2027','14:45',true,'https://www.ecb.europa.eu/press/tvservices/webcast/html/index.en.html'],
   ['GBP','2027-02-04T13:00:00+01:00','BoE Monetary Policy Decision and MPC Minutes · Feb 2027','13:00',true,'https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates'],
   ['AUD','2027-02-09T04:30:00+01:00','RBA Monetary Policy Decision · Feb 2027','04:30',true,'https://www.rba.gov.au/coming-up/'],
