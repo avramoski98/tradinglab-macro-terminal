@@ -127,7 +127,7 @@ const USDA_EVENTS=[
   ['2026-12-23','21:00','Cold Storage','MEAT','HIGH','USDA NASS','Beef · Pork · Poultry','Cold storage report'],
   ['2026-12-23','21:00','Hogs and Pigs','LIVESTOCK','HIGH','USDA NASS','Lean Hogs','Inventory report'],
   ['2026-12-23','21:00','Poultry Slaughter','LIVESTOCK','MED','USDA NASS','Poultry','Slaughter report'],
-  // Six reports have publication evidence on 23 Dec. NASS's 16 Dec rescheduling notice moved Slaughter Weekly from 24 Dec to 23 Dec at 3:00 p.m. ET; no Quick Stats publication artifact is verified.
+  // NASS's 16 Dec reschedule notice moved Slaughter Weekly (Quick Stats database) from 24 Dec to 23 Dec at 3:00 p.m. ET. Missouri Agricultural Market News confirms Slaughter Weekly was released at that time. Keep one 23 Dec event, secondary-verified, with no numeric Actual.
   ['2026-12-23','21:00','Livestock Slaughter','LIVESTOCK','MED','USDA NASS','Cattle · Hogs · Sheep','Slaughter report'],
   ['2026-12-23','21:00','Peanut Prices','SOFTS','LOW','USDA NASS','Peanuts','Price report'],
   ['2026-12-23','21:00','Slaughter Weekly','LIVESTOCK','LOW','USDA NASS','Cattle · Hogs','Weekly report'],
@@ -143,7 +143,7 @@ const USDA_EVENTS=[
 /* Official USDA publication links. A report being published does not mean
  * there is one numeric Actual for its multi-metric statistics. */
 const OFFICIAL_REPORTS={
- // 23 DEC 2026 · Seven NASS releases have official publication evidence. NASS release record 6691 confirms Slaughter Weekly at 3:00 p.m. ET on 23 Dec.
+ // 23 DEC 2026 · Six NASS releases have primary ESMIS publication evidence; Slaughter Weekly is secondary-confirmed after NASS's reschedule notice moved the Quick Stats update from 24 Dec to 23 Dec at 3:00 p.m. ET.
  // Publication-only confirmations; these multi-metric reports do not have one numeric Actual.
  '2026-12-23|Broiler Hatchery':'https://esmis.nal.usda.gov/publication/broiler-hatchery/2026-12-23',
  '2026-12-23|Cold Storage':'https://esmis.nal.usda.gov/publication/cold-storage/2026-12-23',
@@ -292,10 +292,13 @@ const USDA_SCHEDULE_REPORTS={
  '2026-12-22|Vegetables and Pulses Data':'https://www.ers.usda.gov/data-products/vegetables-and-pulses-data/trade-and-prices-by-category-and-commodity',
  '2026-12-22|Milk Production':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6684',
  '2026-12-23|Peanut Prices':'https://esmis.nal.usda.gov/publication/peanut-prices',
- '2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691'
+ '2026-12-23|Slaughter Weekly':'https://www.nass.usda.gov/data-and-statistics/calendar/release/6691',
+ '2026-12-24|Slaughter Weekly (Quick Stats database)':'https://www.nass.usda.gov/Publications/Calendar/reports_by_date.php?month=12&view=l&year=2026'
 };
 // NASS/ESMIS publication records confirm Livestock Slaughter and Peanut Prices on 23 Dec; Missouri Agricultural Market News independently confirms Slaughter Weekly.
-const USDA_CONFLICTING_SCHEDULES={};
+const USDA_CONFLICTING_SCHEDULES={
+ '2026-12-24|Slaughter Weekly (Quick Stats database)':'https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE'
+};
 
 function num(v){if(v==null)return NaN;return Number(String(v).replace(/,/g,'').replace(/[^0-9+-.]/g,''));}
 function surprise(event,actual,forecast){const a=num(actual),f=num(forecast);if(!Number.isFinite(a)||!Number.isFinite(f))return'—';if(a===f)return'IN LINE';const lower=/crude oil inventories|natural gas storage|gasoline inventories/i.test(event);return lower?(a<f?'BULLISH':'BEARISH'):(a>f?'BEAT':'MISS');}
@@ -310,7 +313,7 @@ function usdaRows(){
    lastUpdate:published?date:null,previous:'—',forecast:format,actual:'—',
    label:officialReportUrl?'PUBLISHED':secondaryReportUrl?'PUBLISHED · SECONDARY CONFIRMATION':past?'AWAITING CONFIRMATION':'PENDING',
    releaseState:published?'released':past?'awaiting-confirmation':'scheduled',releaseTimeVerified:time!=='TBA',impact:'Report-driven',
-    note:event==='Slaughter Weekly'&&date==='2026-12-23'?'Missouri Agricultural Market News confirms Slaughter Weekly was released 23 Dec 2026 at 3:00 p.m. ET. Publication is verified secondarily; no single numeric Actual is asserted.':source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):published?(event==='Livestock Slaughter'&&date==='2026-12-23'?'Official ESMIS PDF and the current NASS release calendar confirm publication on 23 Dec 2026. Publication verified; no single numeric Actual is asserted.':event==='Peanut Prices'&&date==='2026-12-23'?'Official ESMIS PDF and the current NASS release calendar confirm publication on 23 Dec 2026. Publication verified; no single numeric Actual is asserted.':event==='Slaughter Weekly'&&date==='2026-12-24'?'Current NASS Reports-by-Release-Day and USDA Agency Reports list 24 Dec 2026 at 3:00 p.m. ET. No official ESMIS publication artifact is visible yet; retain the 24 Dec scheduled state. Release record 6691 is a schedule record, not proof of publication.':event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
+    note:event==='Slaughter Weekly'&&date==='2026-12-23'?'NASS 16 Dec reschedule notice moved the Slaughter Weekly Quick Stats update from 24 Dec to 23 Dec 2026 at 3:00 p.m. ET; Missouri Agricultural Market News confirms Slaughter Weekly was released at that time. Publication is verified secondarily; no single numeric Actual is asserted. Reschedule notice: https://ebs.publicnow.com/view/2ADB0B87F49CAFAC6D2AB8B8EF4F3494419C59CE.':source==='USDA ERS'&&event==='Food Price Outlook'?'USDA ERS Food Price Outlook page and CPI/PPI forecast files show Updated/Last Updated 12/23/2026 and Next Update 1/25/2027. Publication verified; no single numeric Actual is asserted.':source==='USDA ERS'&&['Fruit and Tree Nuts Data','Vegetables and Pulses Data'].includes(event)?(published?'Official ERS data page and downloadable CSVs show Updated/Last Updated 12/22/2026 and Next Update 1/20/2027. Publication verified; no single numeric Actual is asserted.':'Official ERS data page still shows Last Updated 11/17/2026 and Next Update 12/22/2026. No 22 Dec file update is visible; keep OVERDUE and do not infer an Actual.'):published?(event==='Livestock Slaughter'&&date==='2026-12-23'?'Official ESMIS PDF and the current NASS release calendar confirm publication on 23 Dec 2026. Publication verified; no single numeric Actual is asserted.':event==='Peanut Prices'&&date==='2026-12-23'?'Official ESMIS PDF and the current NASS release calendar confirm publication on 23 Dec 2026. Publication verified; no single numeric Actual is asserted.':event==='Chickens and Eggs'&&date==='2026-12-21'?'Official USDA NASS report released 21 Dec 2026: November egg production 9.3786 billion (+7% y/y), average layers 391.346 million (+6%), and total layers on 1 Dec 389.867 million (+5%). Multi-metric report; no single numeric Actual.':'Official USDA publication verified. Multi-metric report; no single numeric Actual.'):'USDA multi-metric report; a past scheduled time alone does not verify publication.'};
  });
 }
 async function ff(url){try{const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'TradingLabMacroTerminal/5.1'},cache:'no-store'});if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}

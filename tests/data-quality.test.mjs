@@ -2949,7 +2949,7 @@ test('CBI December 2026 survey releases reconcile published actuals and future s
  assert.ok(calendar.includes('CBI Distributive Trades Survey'));
  assert.ok(calendar.includes('CBI Monthly Service Sector Survey'));
  assert.ok(calendar.includes('CBI December Growth Indicator'));
- assert.ok(calendar.includes('2026-12-18T12:00:00+01:00'));
+ assert.ok(calendar.includes('2026-12-18T00:00:00+01:00'));
  assert.ok(calendar.includes('2026-12-21T12:00:00+01:00'));
  assert.ok(calendar.includes('2026-12-22T01:01:00+01:00'));
  assert.ok(calendar.includes("actual:'-15',previous:'-12'"));
@@ -2995,21 +2995,22 @@ test('CBI January 2027 official survey schedule is present in live and fallback 
  for(const item of expected)assert.ok(index.includes(item.event),'static calendar contains '+item.event);
 });
 
-test('CBI December releases use official actuals and verified schedule times',()=>{
+test('CBI December releases use official actuals and do not infer an unpublished Industrial Trends time',()=>{
  const calendar=fs.readFileSync('api/calendar.js','utf8');
  assert.ok(calendar.includes("event:'CBI Total Order Books · Dec 2026'"));
  assert.ok(calendar.includes("actual:'-15',previous:'-12'"));
  assert.ok(calendar.includes("actual:'-16',previous:'9'"));
- assert.ok(calendar.includes("releaseTimeVerified:true,timeLabel:'12:00'"));
+ assert.ok(calendar.includes("releaseTimeVerified:false,timeLabel:'Date only · exact time not published'"));
  assert.ok(calendar.includes("status:'verified-primary',numericActualVerified:true"));
  assert.ok(calendar.includes("url:'https://www.cbi.org.uk/media-centre/articles/retail-downturn-resumes-in-december-cbi-distributive-trades-survey/'"));
  assert.ok(calendar.includes('prior official CBI survey on 19 Nov reported November total order books at -12'));
  assert.ok(calendar.includes('CBI schedule lists publication at 11:00 GMT (12:00 CET)'));
- const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-26T04:36:00Z')});
  const industrial=out.events.find(e=>e.currency==='GBP'&&e.event==='CBI Total Order Books · Dec 2026');
  const retail=out.events.find(e=>e.currency==='GBP'&&e.event==='CBI Distributive Trades Survey · Dec 2026');
  assert.ok(industrial);assert.equal(industrial.actual,'-15');assert.equal(industrial.previous,'-12');
- assert.equal(industrial.releaseState,'released');assert.equal(industrial.time,'12:00');assert.equal(industrial.releaseTimeVerified,true);
+ assert.equal(industrial.releaseState,'released');assert.equal(industrial.date,'2026-12-18T00:00:00+01:00');
+ assert.equal(industrial.time,'Date only · exact time not published');assert.equal(industrial.releaseTimeVerified,false);
  assert.ok(retail);assert.equal(retail.actual,'-16');assert.equal(retail.previous,'9');
  assert.equal(retail.releaseState,'released');assert.equal(retail.time,'12:00');assert.equal(retail.releaseTimeVerified,true);
 });
@@ -3065,7 +3066,7 @@ test('health readiness fails for past G10 releases awaiting confirmation and sta
 });
 
 test('USDA commodity calendar marks ERS data releases published when official file dates advance and recognizes NASS releases',()=>{
-  const fixedNow=Date.parse('2026-12-23T21:36:16+01:00');
+  const fixedNow=Date.parse('2026-12-26T07:36:21+01:00');
   class FixedDate extends Date{constructor(...args){super(...(args.length?args:[fixedNow]));}static now(){return fixedNow;}}
   const context={Date:FixedDate,fetch:async()=>({ok:false}),console};
  vm.createContext(context);
@@ -3101,6 +3102,12 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   assert.equal(row.releaseTimeVerified,true,'USDA Agency Reports publishes the official 11:00 AM ET release time');
   if(event==='Food Price Outlook'){assert.equal(row.releaseState,'released');assert.equal(row.verificationStatus,'verified-primary');assert.equal(row.label,'PUBLISHED');assert.equal(row.lastUpdate,'2026-12-23');assert.equal(row.sourceUrl,scheduleUrl);assert.equal(row.publicationEvidenceUrl,'https://www.ers.usda.gov/data-products/food-price-outlook');assert.match(row.note,/Updated\/Last Updated 12\/23\/2026/);}
  }
+ const slaughterWeekly=rows.find(x=>x.date==='2026-12-23T21:00:00+01:00'&&x.event==='Slaughter Weekly');
+ assert.ok(slaughterWeekly,'NASS rescheduled Slaughter Weekly / Quick Stats update should resolve on 23 Dec');
+ assert.equal(slaughterWeekly.releaseState,'released');
+ assert.equal(slaughterWeekly.verificationStatus,'verified-secondary');
+ assert.match(slaughterWeekly.note,/reschedule notice.*24 Dec to 23 Dec/i);
+ assert.equal(rows.filter(x=>x.event==='Slaughter Weekly (Quick Stats database)'&&String(x.date||'').startsWith('2026-12-24')).length,0,'do not leave the superseded 24 Dec Quick Stats schedule as a duplicate awaiting row');
  const vegetables=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Vegetables and Pulses Data');
  const fruit=rows.find(x=>x.date==='2026-12-22T20:00:00+01:00'&&x.event==='Fruit and Tree Nuts Data');
   assert.equal(vegetables.releaseState,'released','official ERS page and downloadable files were updated 22 Dec');
@@ -3150,7 +3157,12 @@ test('USDA commodity calendar marks ERS data releases published when official fi
  assert.equal(weekly.publicationEvidenceUrl,'https://agmarketnews.mo.gov/news');
  assert.equal(weekly.sourceUrl,'https://agmarketnews.mo.gov/news');
  assert.equal(weekly.conflictingScheduleUrl,null,'no conflicting release date remains');
- assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false);
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly'),false,'the 23 Dec Slaughter Weekly publication is the rescheduled Quick Stats release; do not keep a 24 Dec duplicate');
+ assert.equal(weekly.note.includes('NASS 16 Dec reschedule notice moved the Slaughter Weekly Quick Stats update from 24 Dec to 23 Dec'),true,'preserve the official NASS reschedule evidence in the publication note');
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-24')&&x.event==='Slaughter Weekly (Quick Stats database)'),false,'the superseded 24 Dec Quick Stats schedule must not remain as an awaiting row');
+ assert.equal(rows.some(x=>String(x.date||'').startsWith('2026-12-23')&&x.event==='Slaughter Weekly (Quick Stats database)'),false,'do not create a duplicate Quick Stats alias beside the single 23 Dec Slaughter Weekly release');
+ assert.equal(weekly.releaseTimeVerified,true,'NASS reschedule notice confirms 3:00 p.m. ET on 23 Dec');
+ assert.equal(awaitingConfirmationCommodityEvents([weekly]).length,0,'the rescheduled, secondarily confirmed 23 Dec release must not remain awaiting confirmation');
 });
 
 test('EIA main WNGSR holiday schedule moves Dec 24 to Dec 23 and keeps Dec 31 standard Thursday release',()=>{
@@ -4645,4 +4657,89 @@ test('rate snapshot adapter accepts a fresh dated market close but withholds mee
   assert.equal(boj.marketStatus,'unavailable');
   assert.match(boj.error,/official BoJ meeting dates/);
  }finally{ctx.fetchText=original}
+});
+
+test('JPY provisional trade Actual is parseable and reaches Weekly Focus',()=>{
+ const source=fs.readFileSync('index.html','utf8');
+ const extract=name=>{
+  const start=source.indexOf('function '+name+'(');
+  const end=source.indexOf('\nfunction ',start+10);
+  assert.ok(start>=0&&end>start,'missing helper '+name);
+  return source.slice(start,end);
+ };
+ const helpers=['num','catalystKind','catalystWeight','isVerifiedCatalyst','scoredLiveEvents','recentFocusCatalysts'].map(extract).join('\n');
+ const fixedNow=Date.parse('2026-12-26T04:36:16Z');
+ const FixedDate=class extends Date{static now(){return fixedNow}};
+ const event={date:'2026-12-25T00:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',actual:'-¥957.769B',forecast:'—',verificationStatus:'verified-primary',sourceUrl:'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html',sourceUpdatedAt:'2026-12-24T23:50:00Z'};
+ const ctx={Date:FixedDate,liveEvents:[event],ORDER:['JPY']};
+ const helper=vm.runInNewContext('(()=>{'+helpers+';function allCatalysts(){return scoredLiveEvents()}return {num,recentFocusCatalysts}})()',ctx);
+ assert.equal(helper.num('-¥957.769B'),-957769000000);
+ const recent=Array.from(helper.recentFocusCatalysts('JPY',2));
+ assert.equal(recent.length,1);
+ assert.equal(recent[0].event,event.event);
+ assert.equal(recent[0].actual,'-¥957.769B');
+});
+
+test('25 Dec Japan provisional trade statistics use primary MOF data in fallback and live',()=>{
+ const scheduled={date:'2026-12-25T00:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',releaseState:'scheduled'};
+ for(const mode of ['schedule-fallback','live']){
+  const payload=mode==='live'?{mode,events:[scheduled]}:{mode,events:[]};
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-26T04:36:00Z')});
+  const rows=out.events.filter(e=>e.currency==='JPY'&&/Trade Statistics.*First 10 Days of Dec 2026/.test(e.event));
+  assert.equal(rows.length,1,'one Japan provisional trade release should be present in '+mode);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].date,'2026-12-25T00:50:00+01:00','08:50 JST must map to 00:50 CET');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+  assert.equal(rows[0].actual,'-¥957.769B');
+  assert.equal(rows[0].numericActualVerified,true);
+  assert.equal(rows[0].time,'08:50 JST');
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].sourceUrl,'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html');
+  assert.match(rows[0].source,/Ministry of Finance/);
+  assert.match(rows[0].source,/not seasonally adjusted/);
+ }
+});
+
+
+test('25 Dec Japan November monthly trade statistics use primary MOF data in fallback and live',()=>{
+ const scheduled={date:'2026-12-25T01:30:00+01:00',currency:'JPY',event:'Japan Trade Statistics · Nov 2026 (Exports Final, Imports 9-digit Provisional)',releaseState:'scheduled'};
+ for(const mode of ['schedule-fallback','live']){
+  const payload=mode==='live'?{mode,events:[scheduled]}:{mode,events:[]};
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-26T08:50:00Z')});
+  const rows=out.events.filter(e=>e.currency==='JPY'&&/Trade Statistics · Nov 2026/.test(e.event));
+  assert.equal(rows.length,1,'one November monthly trade release should be present in '+mode);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].date,'2026-12-25T01:30:00+01:00','09:30 JST must map to 01:30 CET');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+  assert.equal(rows[0].actual,'-¥1,221,972M');
+  assert.equal(rows[0].numericActualVerified,true);
+  assert.equal(rows[0].time,'09:30 JST');
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].sourceUrl,'https://www.customs.go.jp/toukei/shinbun/trade-st/2026/2026115.pdf');
+ }
+});
+
+test('Japan November monthly trade balance is parsed and included in Weekly Focus',()=>{
+ const source=fs.readFileSync('index.html','utf8');
+ const extract=name=>{
+  const start=source.indexOf('function '+name+'(');
+  let end=source.indexOf('\nfunction ',start+10);
+  if(end<0)end=source.length;
+  assert.ok(start>=0&&end>start,'missing helper '+name);
+  return source.slice(start,end);
+ };
+ const helpers=['num','catalystKind','catalystWeight','isVerifiedCatalyst','scoredLiveEvents','recentFocusCatalysts'].map(extract).join('\n');
+ const fixedNow=Date.parse('2026-12-26T08:50:00Z');
+ const FixedDate=class extends Date{static now(){return fixedNow}};
+ const events=[
+  {date:'2026-12-25T00:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',actual:'-¥957.769B',forecast:'—',verificationStatus:'verified-primary',sourceUrl:'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html',sourceUpdatedAt:'2026-12-24T23:50:00Z'},
+  {date:'2026-12-25T01:30:00+01:00',currency:'JPY',event:'Japan Trade Statistics · Nov 2026 (Exports Final, Imports 9-digit Provisional)',actual:'-¥1,221,972M',forecast:'—',verificationStatus:'verified-primary',sourceUrl:'https://www.customs.go.jp/toukei/shinbun/trade-st/2026/2026115.pdf',sourceUpdatedAt:'2026-12-25T00:30:00Z'}
+ ];
+ const ctx={Date:FixedDate,liveEvents:events,ORDER:['JPY']};
+ const helper=vm.runInNewContext('(()=>{'+helpers+';function allCatalysts(){return scoredLiveEvents()}return {num,recentFocusCatalysts}})()',ctx);
+ assert.equal(helper.num('-¥1,221,972M'),-1221972000000);
+ const recent=Array.from(helper.recentFocusCatalysts('JPY',2));
+ assert.equal(recent.length,2);
+ assert.equal(recent[0].event,events[1].event);
+ assert.equal(recent[0].actual,'-¥1,221,972M');
 });
