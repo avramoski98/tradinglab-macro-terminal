@@ -364,7 +364,12 @@ const EIA_SCHEDULE=[
  ['2027-01-13','16:30','Crude Oil Inventories'],['2027-01-14','16:30','Natural Gas Storage'],
  // EIA shifts the WPSR for the week ending 15 Jan to Thu 21 Jan at 12:00 ET for MLK week.
  ['2027-01-21','18:00','Crude Oil Inventories'],['2027-01-21','16:30','Natural Gas Storage'],
- ['2027-01-27','16:30','Crude Oil Inventories'],['2027-01-28','16:30','Natural Gas Storage']
+ ['2027-01-27','16:30','Crude Oil Inventories'],['2027-01-28','16:30','Natural Gas Storage'],
+ ['2027-02-03','16:30','Crude Oil Inventories'],['2027-02-04','16:30','Natural Gas Storage'],
+ ['2027-02-10','16:30','Crude Oil Inventories'],['2027-02-11','16:30','Natural Gas Storage'],
+ // EIA shifts the WPSR for the week ending 12 Feb to Thu 18 Feb at 12:00 ET for Presidents Day week.
+ ['2027-02-18','18:00','Crude Oil Inventories'],['2027-02-18','16:30','Natural Gas Storage'],
+ ['2027-02-24','16:30','Crude Oil Inventories'],['2027-02-25','16:30','Natural Gas Storage']
 ];
 function scheduledEiaRows(){
  const now=Date.now();
