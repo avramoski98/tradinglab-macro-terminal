@@ -2493,10 +2493,10 @@ const VERIFIED=[
   event:'S&P Global Flash Composite PMI · Dec 2026',
   actual:'42.4',previous:'46.3',forecast:'—',importance:'HIGH',
   label:'RELEASED · S&P GLOBAL DATA · SECONDARY VERIFIED · FLASH COMPOSITE PMI 42.4',
-  source:'FXStreet, 15 Dec 2026, reporting S&P Global Flash Australia PMI: the December Composite Output Index fell to 42.4 from 46.3 in November. Secondary publication of S&P Global data; exact release time is not independently verified and no consensus is asserted.',
-  url:'https://www.fxstreet.com/news/06400-aud-usd-makes-fresh-17-month-low-as-australian-dollar-underperforms-202612160914',
+  source:'SquawkNews, 15 Dec 2026 22:00 UTC, reporting S&P Global Flash Australia PMI: December Composite PMI 42.4 versus 46.3 in November; Manufacturing PMI 45.7 versus 49.1. Secondary publication of S&P Global data; exact official release time is not independently verified and no consensus is asserted.',
+  url:'https://squawknews.com/news/1066393-australia-s-and-p-global-composite-pmi-dec-p-42-4-prev-46-3',
   status:'verified-secondary',numericActualVerified:true,
-  sourcePublishedAt:'2026-12-15T22:57:03Z',releaseTimeVerified:false,timeLabel:'TBA',
+  sourcePublishedAt:'2026-12-15T22:10:54Z',releaseTimeVerified:false,timeLabel:'TBA',
   verifiedAt:'2026-12-26T23:36:00Z',force:true
  },
 ];
