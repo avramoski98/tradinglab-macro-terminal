@@ -4661,7 +4661,7 @@ test('25 Dec Japan provisional trade statistics use primary MOF data in fallback
   assert.equal(rows[0].numericActualVerified,true);
   assert.equal(rows[0].time,'08:50 JST');
   assert.equal(rows[0].releaseTimeVerified,true);
-  assert.equal(rows[0].sourceUrl,'https://www.customs.go.jp/toukei/shinbun/trade_st-e/2026/2026121e.html');
+  assert.equal(rows[0].sourceUrl,'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html');
   assert.match(rows[0].source,/Ministry of Finance/);
   assert.match(rows[0].source,/not seasonally adjusted/);
  }
