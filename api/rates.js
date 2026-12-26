@@ -1,5 +1,5 @@
 const BANKS = [
-  {id:'FED',ccy:'USD',name:'Federal Reserve',nextMeeting:'27 Jan 2027',current:'4.00–4.25%',holdRate:'4.00–4.25%',hikeRate:'4.25–4.50%',cutRate:'3.75–4.00%',url:'https://centralbank.watch/federal-reserve/',policyRateSource:'https://www.federalreserve.gov/economy-at-a-glance-policy-rate.htm',policyRateUpdatedAt:'2026-12-10',policyNote:'Provider-derived from Fed Funds futures; not the official CME FedWatch output. Probabilities are cumulative by meeting.',previous:{hike:66.0,hold:34.0,cut:0.0}},
+  {id:'FED',ccy:'USD',name:'Federal Reserve',nextMeeting:'27 Jan 2027',current:'4.00–4.25%',holdRate:'4.00–4.25%',hikeRate:'4.25–4.50%',cutRate:'3.75–4.00%',url:'https://centralbank.watch/federal-reserve/fomc-2027-01-27/',policyRateSource:'https://www.federalreserve.gov/economy-at-a-glance-policy-rate.htm',policyRateUpdatedAt:'2026-12-10',policyNote:'Provider-derived from Fed Funds futures; not the official CME FedWatch output. Probabilities are cumulative by meeting.',previous:{hike:66.0,hold:34.0,cut:0.0}},
   {id:'ECB',ccy:'EUR',name:'European Central Bank',nextMeeting:'4 Feb 2027',current:'2.75%',holdRate:'2.75%',hikeRate:'3.00%',cutRate:'2.50%',url:'https://centralbank.watch/european-central-bank/',policyRateSource:'https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html',policyRateUpdatedAt:'2026-12-17',policyNote:'Deposit facility increased to 2.75% effective 23 Dec 2026 following the 17 Dec decision. Provider uses a Joint Least-Squares Bootstrap for missing curve points; odds are cumulative by meeting.',previous:{hike:38.6,hold:61.4,cut:0.0}},
   {id:'BOJ',ccy:'JPY',name:'Bank of Japan',nextMeeting:'21–22 Jan 2027',current:'1.50%',holdRate:'1.50%',hikeRate:'1.75%',cutRate:'1.25%',url:'https://centralbank.watch/bank-of-japan/',policyRateSource:'https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf',policyRateUpdatedAt:'2026-12-18',policyNote:'Provider probability date conflicts with the official BoJ meeting schedule; odds withheld until the meeting date is reconciled.',previous:{hike:0.0,hold:98.8,cut:1.2}},
   {id:'BOE',ccy:'GBP',name:'Bank of England',nextMeeting:'4 Feb 2027',current:'4.00%',holdRate:'4.00%',hikeRate:'4.25%',cutRate:'3.75%',url:'https://centralbank.watch/bank-of-england/',policyRateSource:'https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026',policyRateUpdatedAt:'2026-12-17',policyNote:'Provider uses a Joint Least-Squares Bootstrap for missing curve points; odds are cumulative by meeting.',previous:{hike:85.7,hold:14.3,cut:0.0}},
@@ -42,6 +42,13 @@ function parseOutcomeProbabilities(text){
   const m=source.match(/\bhigher\s*([0-9]+(?:\.[0-9]+)?)%\s*same\s*([0-9]+(?:\.[0-9]+)?)%\s*lower\s*([0-9]+(?:\.[0-9]+)?)%/i);
   if(m){
     const probabilities={hike:Number(m[1]),hold:Number(m[2]),cut:Number(m[3])};
+    if(Object.values(probabilities).every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&Math.abs(probabilities.hike+probabilities.hold+probabilities.cut-100)<=0.6)return probabilities;
+  }
+  const meetingHold=source.match(/\bHold\s*(?:\|\s*)?([0-9]+(?:\.[0-9]+)?)%/i);
+  const meetingHike=source.match(/\+25\s*bp\s+hike\s*(?:\|\s*)?([0-9]+(?:\.[0-9]+)?)%/i);
+  const meetingCut=source.match(/[-−]25\s*bp\s+cut\s*(?:\|\s*)?([0-9]+(?:\.[0-9]+)?)%/i);
+  if(meetingHold&&(meetingHike||meetingCut)){
+    const probabilities={hike:meetingHike?Number(meetingHike[1]):0,hold:Number(meetingHold[1]),cut:meetingCut?Number(meetingCut[1]):0};
     if(Object.values(probabilities).every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&Math.abs(probabilities.hike+probabilities.hold+probabilities.cut-100)<=0.6)return probabilities;
   }
   return parseProbabilities(source);
@@ -195,18 +202,30 @@ export default async function handler(req,res){
   });
 }
 
-function parseSourceDate(text,now=new Date()){
+function probabilityEvidenceSection(text){
   const source=String(text||'');
-  const explicit=source.match(/Data as of\s+(\d{4}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2},\s+\d{4})/i);
+  const marker=/(?:Probability Summary|Rate Change Probabilities|Current market odds)/i.exec(source);
+  if(!marker)return '';
+  const rest=source.slice(marker.index);
+  // Only dates inside the probability section may timestamp its odds. A page-wide
+  // "Last updated" date for news, yield curves or another model is not sufficient.
+  const boundary=/(?:^|\s)(?:Method:|#{1,3}\s*[^#\n]*\b(?:News\s*&\s*Announcements|Market transmission snapshot|Market Implied Rate Path|Theoretical Rate Analysis|Financial Tools|Methodology|Key Economic Indicators|Market Analysis)\b)/i.exec(rest);
+  return rest.slice(0,boundary?boundary.index:rest.length);
+}
+
+function parseSourceDate(text,now=new Date()){
+  const evidence=probabilityEvidenceSection(text);
+  if(!evidence)return null;
+  const explicit=evidence.match(/(?:Data as of|Snapshot of)\s+(\d{4}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2},\s+\d{4})/i);
   if(explicit){
     const raw=explicit[1];
     const date=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(raw+'T00:00:00Z'):new Date(raw+' 00:00:00 UTC');
-    return Number.isFinite(+date)?date.toISOString():null;
+    return Number.isFinite(+date)&&+date<=now.getTime()?date.toISOString():null;
   }
-  // Some per-bank pages place the market-data date immediately after the
-  // probability table rather than using a "Data as of" label. Only accept a
-  // recent, non-future full date; the probability parser must also succeed.
-  const dates=[...source.matchAll(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})\b/gi)]
+  // Accept a date only when it appears in the probability section itself.
+  // Dates in news feeds, page footers, policy calendars or unrelated market
+  // transmission snapshots must never be borrowed as a probability timestamp.
+  const dates=[...evidence.matchAll(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})\b/gi)]
     .map(m=>new Date(m[1]+' '+m[2]+', '+m[3]+' 00:00:00 UTC'))
     .filter(d=>Number.isFinite(+d)&&+d<=now.getTime()&&+d>=now.getTime()-10*86400000)
     .sort((a,b)=>+a-+b);
