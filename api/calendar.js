@@ -2408,7 +2408,7 @@ const VERIFIED=[
  source:'Bank of Japan Monthly Report on the Services Producer Price Index (Preliminary Figures for November 2026), released 24 Dec 2026 at 08:50 JST: all-items services producer prices rose 3.7% y/y; excluding international transportation +3.2% y/y; index 116.8 and monthly change -0.1%. October y/y was 4.2%.',
  url:'https://www.boj.or.jp/en/statistics/pi/cspi_release/sppi2611.pdf',status:'verified-primary',numericActualVerified:true,
  sourcePublishedAt:'2026-12-23T23:50:00Z',releaseTimeVerified:true,timeLabel:'08:50 JST',verifiedAt:'2026-12-24T00:36:16Z',force:true
-}
+},
 {
  day:'2026-12-25',time:'01:50',dateOverride:'2026-12-25T01:50:00+01:00',ccy:'JPY',
  match:/^(?:Japan )?Trade Statistics(?: ·.*)?$/i,
