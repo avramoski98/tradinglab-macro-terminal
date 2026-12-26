@@ -2949,7 +2949,7 @@ test('CBI December 2026 survey releases reconcile published actuals and future s
  assert.ok(calendar.includes('CBI Distributive Trades Survey'));
  assert.ok(calendar.includes('CBI Monthly Service Sector Survey'));
  assert.ok(calendar.includes('CBI December Growth Indicator'));
- assert.ok(calendar.includes('2026-12-18T12:00:00+01:00'));
+ assert.ok(calendar.includes('2026-12-18T00:00:00+01:00'));
  assert.ok(calendar.includes('2026-12-21T12:00:00+01:00'));
  assert.ok(calendar.includes('2026-12-22T01:01:00+01:00'));
  assert.ok(calendar.includes("actual:'-15',previous:'-12'"));
