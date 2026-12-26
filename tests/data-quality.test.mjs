@@ -4646,3 +4646,20 @@ test('rate snapshot adapter accepts a fresh dated market close but withholds mee
   assert.match(boj.error,/official BoJ meeting dates/);
  }finally{ctx.fetchText=original}
 });
+
+test('25 Dec Japan provisional trade statistics are released with explicit secondary provenance in fallback and live',()=>{
+ const scheduled={date:'2026-12-25T01:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',releaseState:'scheduled'};
+ for(const mode of ['schedule-fallback','live']){
+  const payload=mode==='live'?{mode,events:[scheduled]}:{mode,events:[]};
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-26T03:36:00Z')});
+  const rows=out.events.filter(e=>e.currency==='JPY'&&/Trade Statistics.*First 10 Days of Dec 2026/.test(e.event));
+  assert.equal(rows.length,1,'one Japan provisional trade release should be present in '+mode);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].verificationStatus,'verified-secondary');
+  assert.equal(rows[0].actual,'-¥957.769B');
+  assert.equal(rows[0].numericActualVerified,true);
+  assert.equal(rows[0].time,'08:50 JST');
+  assert.match(rows[0].sourceUrl,/kanzei\.or\.jp/);
+  assert.match(rows[0].source,/Ministry of Finance/);
+ }
+});
