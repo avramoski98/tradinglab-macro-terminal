@@ -4777,3 +4777,10 @@ test('Japan November monthly trade balance is parsed and included in Weekly Focu
  assert.equal(recent[0].event,events[1].event);
  assert.equal(recent[0].actual,'-¥1,221,972M');
 });
+
+test('Commodity Cycles September snapshot is explicitly marked archived, not current',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/ARCHIVED SNAPSHOT · 18 SEP CLOSE/i);
+ assert.match(html,/NOT A CURRENT FUNDAMENTAL UPDATE/i);
+ assert.match(html,/not current market guidance/i);
+});
