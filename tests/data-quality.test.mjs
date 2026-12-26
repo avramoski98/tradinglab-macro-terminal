@@ -1,4 +1,5 @@
 import {regimeHighImpact,categories,fetchRSS} from '../api/news.js';
+import commodityCalendar from '../api/commodity-calendar.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
@@ -4906,4 +4907,79 @@ test('live commodity calendar feeds the Weekly Focus list, next-event selector a
  assert.match(upcoming[0][3],/Crude Oil Inventories/);
  assert.match(upcoming[1][3],/Natural Gas Storage/);
  assert.match(helper.nextMajor()[3],/Crude Oil Inventories/);
+});
+
+
+test('official late-January and February G10 policy decisions and BLS releases are scheduled without fabricated Actuals',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{
+  includeFullSchedule:true,
+  now:new Date('2026-12-26T21:36:40Z')
+ });
+ const expected=[
+  ['JPY','2027-01-14T00:50:00+01:00','Corporate Goods Price Index · Dec 2026','00:50',true,'https://www.boj.or.jp/en/about/calendar/index.htm'],
+  ['CHF','2027-01-07T09:30:00+01:00','SNB Summary of Monetary Policy Discussion · Dec 2026','09:30',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule'],
+  ['NOK','2027-01-14T10:00:00+01:00','Norges Bank Survey of Bank Lending · Q4 2026','10:00',true,'https://www.norges-bank.no/en/news-events/calendar/'],
+  ['NOK','2027-01-21T10:00:00+01:00','Norges Bank Policy Rate Decision · Jan 2027','10:00',true,'https://www.norges-bank.no/en/news-events/calendar/'],
+  ['JPY','2027-01-22T00:00:00+01:00','Statement on Monetary Policy and Outlook Report · Jan 2027','TBA',false,'https://www.boj.or.jp/en/about/calendar/index.htm'],
+  ['CAD','2027-01-27T15:45:00+01:00','Bank of Canada Interest Rate Announcement and Monetary Policy Report · Jan 2027','15:45',true,'https://www.bankofcanada.ca/press/upcoming-events/'],
+  ['USD','2027-01-27T20:00:00+01:00','FOMC Statement · Jan 26–27 2027','20:00',true,'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'],
+  ['USD','2027-01-27T20:30:00+01:00','FOMC Press Conference · Jan 2027','20:30',true,'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'],
+  ['USD','2027-01-29T14:30:00+01:00','Employment Cost Index · Q4 2026','14:30',true,'https://www.bls.gov/schedule/news_release/eci.htm'],
+  ['SEK','2027-02-03T09:30:00+01:00','Riksbank Monetary Policy Decision and Monetary Policy Update · Feb 2027','09:30',true,'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2027/'],
+  ['EUR','2027-02-04T00:00:00+01:00','ECB Monetary Policy Decision · Feb 2027','TBA',false,'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html'],
+  ['EUR','2027-02-04T14:30:00+01:00','ECB Monetary Policy Press Conference · Feb 2027','14:30',true,'https://www.ecb.europa.eu/press/tvservices/webcast/html/index.en.html'],
+  ['GBP','2027-02-04T13:00:00+01:00','BoE Monetary Policy Decision and MPC Minutes · Feb 2027','13:00',true,'https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates'],
+  ['AUD','2027-02-09T04:30:00+01:00','RBA Monetary Policy Decision · Feb 2027','04:30',true,'https://www.rba.gov.au/coming-up/'],
+  ['AUD','2027-02-09T05:30:00+01:00','RBA Monetary Policy Press Conference · Feb 2027','05:30',true,'https://www.rba.gov.au/coming-up/'],
+  ['NZD','2027-02-10T02:00:00+01:00','RBNZ Monetary Policy Review and OCR Decision · Feb 2027','02:00',true,'https://www.rbnz.govt.nz/news-and-events/events/2027/monetary-policy-review-and-ocr-february-2027'],
+  ['NZD','2027-02-10T03:00:00+01:00','RBNZ Monetary Policy Review Press Conference · Feb 2027','03:00',true,'https://www.rbnz.govt.nz/news-and-events/events/2027/monetary-policy-review-and-ocr-february-2027']
+ ];
+ for(const [currency,date,event,time,timeVerified,sourceUrl] of expected){
+  const rows=out.events.filter(e=>e.currency===currency&&e.date===date&&e.event===event);
+  assert.equal(rows.length,1,'one official '+event+' event should be present');
+  assert.equal(rows[0].releaseState,'scheduled');
+  assert.equal(rows[0].verificationStatus,'official-schedule');
+  assert.equal(rows[0].releaseTimeVerified,timeVerified);
+  assert.equal(rows[0].time,time);
+  assert.equal(rows[0].actual,'—');
+  assert.equal(rows[0].forecast,'—');
+  assert.equal(rows[0].sourceUrl,sourceUrl);
+ }
+});
+
+test('official EIA January 2027 weekly inventory schedule includes the MLK-adjusted petroleum release',async()=>{
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async()=>new Response('[]',{status:200,headers:{'Content-Type':'application/json'}});
+ try{
+  let payload;
+  const res={setHeader(){return this},status(code){this.statusCode=code;return this},json(data){payload=data;return this}};
+  await commodityCalendar({method:'GET'},res);
+  assert.equal(res.statusCode,200);
+  assert.equal(payload.mode,'schedule-fallback');
+  const expected=[
+   ['2027-01-13T16:30:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
+   ['2027-01-14T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html'],
+   ['2027-01-21T18:00:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
+   ['2027-01-21T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html'],
+   ['2027-01-27T16:30:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
+   ['2027-01-28T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html']
+  ];
+  for(const [date,event,sourceUrl] of expected){
+   const rows=payload.events.filter(e=>e.date===date&&e.event===event);
+   assert.equal(rows.length,1,'one official '+event+' event should be present for '+date);
+   assert.equal(rows[0].releaseState,'scheduled');
+   assert.equal(rows[0].verificationStatus,'official-schedule');
+   assert.equal(rows[0].actual,'—');
+   assert.equal(rows[0].forecast,'—');
+   assert.equal(rows[0].sourceUrl,sourceUrl);
+  }
+ }finally{globalThis.fetch=originalFetch}
+});
+
+test('Economic archive audit timestamp reflects the verified 26 Dec G10 history re-audit',()=>{
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ assert.equal(archive.audit.checkedAt,'2026-12-26T21:36:40Z');
+ assert.equal(archive.audit.cutoff,'2026-12-26');
+ assert.match(archive.audit.scope,/78 mapped G10 Inflation\\/Labor\\/Growth series/);
+ assert.match(archive.audit.scope,/78\\/78 meet combined verified coverage and freshness thresholds/);
 });
