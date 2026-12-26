@@ -2410,7 +2410,7 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-23T23:50:00Z',releaseTimeVerified:true,timeLabel:'08:50 JST',verifiedAt:'2026-12-24T00:36:16Z',force:true
 },
 {
- day:'2026-12-25',time:'01:50',dateOverride:'2026-12-25T01:50:00+01:00',ccy:'JPY',
+ day:'2026-12-25',time:'00:50',dateOverride:'2026-12-25T00:50:00+01:00',ccy:'JPY',
  match:/^(?:Japan )?Trade Statistics(?: ·.*)?$/i,
  event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',
  actual:'-¥957.769B',previous:'-¥739.491B y/y',forecast:'—',importance:'MED',
