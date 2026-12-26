@@ -5003,3 +5003,13 @@ test('Economic archive audit timestamp reflects the verified 26 Dec G10 history 
  assert.match(archive.audit.scope,/78 mapped G10 Inflation\/Labor\/Growth series/);
  assert.match(archive.audit.scope,/78\/78 meet combined verified coverage and freshness thresholds/);
 });
+
+
+test('calendar provider verification label matches the latest verified overlay timestamp',()=>{
+ const out=applyVerifiedReleaseOverlay({provider:'Calendar',events:[]},{
+  includeFullSchedule:true,
+  now:new Date('2026-12-26T21:36:40Z')
+ });
+ assert.match(out.provider,/official release overlays verified through 26 Dec 2026/);
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-26T08:50:00.000Z');
+});
