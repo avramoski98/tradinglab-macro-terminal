@@ -2416,7 +2416,7 @@ const VERIFIED=[
  actual:'-¥957.769B',previous:'-¥739.491B y/y',forecast:'—',importance:'MED',
  label:'RELEASED · MOF PRIMARY · PROVISIONAL TRADE BALANCE',
  source:'Japan Ministry of Finance official release for December 2026 (First 10 Days Provisional), published 25 Dec 2026, reports exports of ¥3,841,496 million, imports of ¥4,799,265 million and a balance of -¥957,769 million, versus -¥739,491 million for the comparable prior-year period. The official Customs release calendar specifies 08:50 JST for first-10-day provisional releases. Figures are not seasonally adjusted and remain provisional. Numeric Actual is primary-verified directly from the Ministry of Finance. No market consensus asserted.',
- url:'https://www.customs.go.jp/toukei/shinbun/trade_st-e/2026/2026121e.html',
+ url:'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html',
  timeSourceUrl:'https://www.customs.go.jp/toukei/calendar/calend_e.htm',
  status:'verified-primary',numericActualVerified:true,
  sourcePublishedAt:'2026-12-24T23:50:00Z',releaseTimeVerified:true,timeLabel:'08:50 JST',
