@@ -5023,7 +5023,7 @@ test('calendar provider verification label matches the latest verified overlay t
   now:new Date('2026-12-26T21:36:40Z')
  });
  assert.match(out.provider,/official release overlays verified through 26 Dec 2026/);
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-26T08:50:00.000Z');
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-26T23:36:00.000Z');
 });
 
 
@@ -5052,5 +5052,32 @@ test('official January 2027 Fed daily H.10/H.15 and Commercial Paper dates inclu
    assert.equal(rows[0].forecast,'—');
    assert.equal(rows[0].sourceUrl,sourceUrl);
   }
+ }
+});
+
+ 
+test('December 2026 G10 flash composite PMI releases are source-tiered and do not invent release times',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{
+  includeFullSchedule:true,
+  now:new Date('2026-12-27T00:36:16+01:00')
+ });
+ const expected=[
+  ['USD','2026-12-16T00:00:00+01:00','51.3','53.7','verified-primary','https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/us-flash-pmi-signals-abrupt-economic-slowdown-as-manufacturing-output-contracts'],
+  ['EUR','2026-12-16T00:00:00+01:00','51.3','51.9','verified-primary','https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/eurozone-flash-pmi-slips-to-six-month-low-in-december-as-higher-interest-rates-take-a-growing-toll'],
+  ['GBP','2026-12-16T00:00:00+01:00','50.5','53.4','verified-primary','https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/uk-flash-pmi-signals-sharply-slower-growth-and-weaker-inflation-in-december'],
+  ['JPY','2026-12-16T00:00:00+01:00','53.0','51.7','verified-primary','https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/japans-output-growth-accelerates-and-inflation-eases-but-business-confidence-weakens-further'],
+  ['AUD','2026-12-15T23:00:00+01:00','42.4','46.3','verified-secondary','https://www.fxstreet.com/news/06400-aud-usd-makes-fresh-17-month-low-as-australian-dollar-underperforms-202612160914']
+ ];
+ for(const [currency,date,actual,previous,status,sourceUrl] of expected){
+  const rows=out.events.filter(e=>e.currency===currency&&e.date===date&&e.event==='S&P Global Flash Composite PMI · Dec 2026');
+  assert.equal(rows.length,1,'one December flash PMI event should be present for '+currency);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].actual,actual);
+  assert.equal(rows[0].previous,previous);
+  assert.equal(rows[0].verificationStatus,status);
+  assert.equal(rows[0].releaseTimeVerified,false);
+  assert.equal(rows[0].time,'TBA');
+  assert.equal(rows[0].forecast,'—');
+  assert.equal(rows[0].sourceUrl,sourceUrl);
  }
 });
