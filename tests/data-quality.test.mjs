@@ -4704,3 +4704,47 @@ test('25 Dec Japan provisional trade statistics use primary MOF data in fallback
   assert.match(rows[0].source,/not seasonally adjusted/);
  }
 });
+
+
+test('25 Dec Japan November monthly trade statistics use primary MOF data in fallback and live',()=>{
+ const scheduled={date:'2026-12-25T01:30:00+01:00',currency:'JPY',event:'Japan Trade Statistics · Nov 2026 (Exports Final, Imports 9-digit Provisional)',releaseState:'scheduled'};
+ for(const mode of ['schedule-fallback','live']){
+  const payload=mode==='live'?{mode,events:[scheduled]}:{mode,events:[]};
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-26T08:50:00Z')});
+  const rows=out.events.filter(e=>e.currency==='JPY'&&/Trade Statistics · Nov 2026/.test(e.event));
+  assert.equal(rows.length,1,'one November monthly trade release should be present in '+mode);
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].date,'2026-12-25T01:30:00+01:00','09:30 JST must map to 01:30 CET');
+  assert.equal(rows[0].verificationStatus,'verified-primary');
+  assert.equal(rows[0].actual,'-¥1,221,972M');
+  assert.equal(rows[0].numericActualVerified,true);
+  assert.equal(rows[0].time,'09:30 JST');
+  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].sourceUrl,'https://www.customs.go.jp/toukei/shinbun/trade-st/2026/2026115.pdf');
+ }
+});
+
+test('Japan November monthly trade balance is parsed and included in Weekly Focus',()=>{
+ const source=fs.readFileSync('index.html','utf8');
+ const extract=name=>{
+  const start=source.indexOf('function '+name+'(');
+  let end=source.indexOf('\nfunction ',start+10);
+  if(end<0)end=source.length;
+  assert.ok(start>=0&&end>start,'missing helper '+name);
+  return source.slice(start,end);
+ };
+ const helpers=['num','catalystKind','catalystWeight','isVerifiedCatalyst','scoredLiveEvents','recentFocusCatalysts'].map(extract).join('\n');
+ const fixedNow=Date.parse('2026-12-26T08:50:00Z');
+ const FixedDate=class extends Date{static now(){return fixedNow}};
+ const events=[
+  {date:'2026-12-25T00:50:00+01:00',currency:'JPY',event:'Japan Trade Statistics · First 10 Days of Dec 2026 (Provisional)',actual:'-¥957.769B',forecast:'—',verificationStatus:'verified-primary',sourceUrl:'https://www.customs.go.jp/toukei/shinbun/trade-st_e/2026/2026121e.html',sourceUpdatedAt:'2026-12-24T23:50:00Z'},
+  {date:'2026-12-25T01:30:00+01:00',currency:'JPY',event:'Japan Trade Statistics · Nov 2026 (Exports Final, Imports 9-digit Provisional)',actual:'-¥1,221,972M',forecast:'—',verificationStatus:'verified-primary',sourceUrl:'https://www.customs.go.jp/toukei/shinbun/trade-st/2026/2026115.pdf',sourceUpdatedAt:'2026-12-25T00:30:00Z'}
+ ];
+ const ctx={Date:FixedDate,liveEvents:events,ORDER:['JPY']};
+ const helper=vm.runInNewContext('(()=>{'+helpers+';function allCatalysts(){return scoredLiveEvents()}return {num,recentFocusCatalysts}})()',ctx);
+ assert.equal(helper.num('-¥1,221,972M'),-1221972000000);
+ const recent=Array.from(helper.recentFocusCatalysts('JPY',2));
+ assert.equal(recent.length,2);
+ assert.equal(recent[0].event,events[1].event);
+ assert.equal(recent[0].actual,'-¥1,221,972M');
+});
