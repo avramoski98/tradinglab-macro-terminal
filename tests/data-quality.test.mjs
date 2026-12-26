@@ -4927,12 +4927,24 @@ test('official late-January and February G10 policy decisions and BLS releases a
   ['USD','2027-01-29T14:30:00+01:00','Employment Cost Index · Q4 2026','14:30',true,'https://www.bls.gov/schedule/news_release/eci.htm'],
   ['SEK','2027-02-03T09:30:00+01:00','Riksbank Monetary Policy Decision and Monetary Policy Update · Feb 2027','09:30',true,'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2027/'],
   ['EUR','2027-02-04T00:00:00+01:00','ECB Monetary Policy Decision · Feb 2027','TBA',false,'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html'],
-  ['EUR','2027-02-04T14:30:00+01:00','ECB Monetary Policy Press Conference · Feb 2027','14:30',true,'https://www.ecb.europa.eu/press/tvservices/webcast/html/index.en.html'],
+  ['EUR','2027-02-04T14:45:00+01:00','ECB Monetary Policy Press Conference · Feb 2027','14:45',true,'https://www.ecb.europa.eu/press/tvservices/webcast/html/index.en.html'],
   ['GBP','2027-02-04T13:00:00+01:00','BoE Monetary Policy Decision and MPC Minutes · Feb 2027','13:00',true,'https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates'],
   ['AUD','2027-02-09T04:30:00+01:00','RBA Monetary Policy Decision · Feb 2027','04:30',true,'https://www.rba.gov.au/coming-up/'],
   ['AUD','2027-02-09T05:30:00+01:00','RBA Monetary Policy Press Conference · Feb 2027','05:30',true,'https://www.rba.gov.au/coming-up/'],
   ['NZD','2027-02-10T02:00:00+01:00','RBNZ Monetary Policy Review and OCR Decision · Feb 2027','02:00',true,'https://www.rbnz.govt.nz/news-and-events/events/2027/monetary-policy-review-and-ocr-february-2027'],
-  ['NZD','2027-02-10T03:00:00+01:00','RBNZ Monetary Policy Review Press Conference · Feb 2027','03:00',true,'https://www.rbnz.govt.nz/news-and-events/events/2027/monetary-policy-review-and-ocr-february-2027']
+  ['NZD','2027-02-10T03:00:00+01:00','RBNZ Monetary Policy Review Press Conference · Feb 2027','03:00',true,'https://www.rbnz.govt.nz/news-and-events/events/2027/monetary-policy-review-and-ocr-february-2027'],
+  ['JPY','2027-01-22T07:30:00+01:00','Governor Ueda Press Conference · Jan 2027','07:30',true,'https://www.boj.or.jp/about/calendar/index.htm'],
+  ['SEK','2027-02-03T11:00:00+01:00','Riksbank Monetary Policy Press Conference · Feb 2027','11:00',true,'https://www.riksbank.se/en-gb/press-and-published/calendar/calendar-2027/'],
+  ['USD','2027-02-02T16:00:00+01:00','Job Openings and Labor Turnover Survey · Dec 2026','16:00',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
+  ['USD','2027-02-03T16:00:00+01:00','Metropolitan Area Employment and Unemployment · Dec 2026','16:00',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
+  ['USD','2027-02-04T14:30:00+01:00','Productivity and Costs · Q4 2026 Preliminary','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
+  ['USD','2027-02-05T14:30:00+01:00','Employment Situation · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
+  ['USD','2027-02-11T14:30:00+01:00','Consumer Price Index · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
+  ['USD','2027-02-11T14:30:00+01:00','Real Earnings · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
+  ['USD','2027-02-12T14:30:00+01:00','Producer Price Index · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
+  ['USD','2027-02-17T14:30:00+01:00','Import and Export Price Indexes · Jan 2027','14:30',true,'https://www.bls.gov/schedule/2027/02_sched_list.htm'],
+  ['CHF','2027-03-18T09:30:00+01:00','SNB Monetary Policy Assessment · Mar 2027','09:30',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule'],
+  ['CHF','2027-03-18T10:00:00+01:00','SNB Monetary Policy Assessment Press Conference · Mar 2027','10:00',true,'https://www.snb.ch/en/services-events/digital-services/event-schedule']
  ];
  for(const [currency,date,event,time,timeVerified,sourceUrl] of expected){
   const rows=out.events.filter(e=>e.currency===currency&&e.date===date&&e.event===event);
@@ -4962,7 +4974,15 @@ test('official EIA January 2027 weekly inventory schedule includes the MLK-adjus
    ['2027-01-21T18:00:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
    ['2027-01-21T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html'],
    ['2027-01-27T16:30:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
-   ['2027-01-28T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html']
+   ['2027-01-28T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html'],
+   ['2027-02-03T16:30:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
+   ['2027-02-04T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html'],
+   ['2027-02-10T16:30:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
+   ['2027-02-11T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html'],
+   ['2027-02-18T18:00:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
+   ['2027-02-18T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html'],
+   ['2027-02-24T16:30:00+01:00','EIA · Crude Oil Inventories','https://www.eia.gov/petroleum/supply/weekly/schedule.php'],
+   ['2027-02-25T16:30:00+01:00','EIA · Natural Gas Storage','https://ir.eia.gov/ngs/schedule.html']
   ];
   for(const [date,event,sourceUrl] of expected){
    const rows=payload.events.filter(e=>e.date===date&&e.event===event);
