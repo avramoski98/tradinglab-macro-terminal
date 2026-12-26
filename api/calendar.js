@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-26T08:50:00Z';
+const VERIFIED_AT='2026-12-26T23:36:00Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -2435,6 +2435,70 @@ const VERIFIED=[
  sourcePublishedAt:'2026-12-25T00:30:00Z',releaseTimeVerified:true,timeLabel:'09:30 JST',
  verifiedAt:'2026-12-26T08:50:00Z',force:true
 },
+
+ // 16 Dec 2026 · S&P Global December Flash Composite PMI releases.
+ // Flash readings are kept as distinct calendar catalysts; they are not mixed into
+ // the final monthly PMI history series. Release time is not independently verified.
+ {
+  day:'2026-12-16',time:'00:00',dateOverride:'2026-12-16T00:00:00+01:00',ccy:'USD',
+  match:/^(?:S&P Global )?(?:Flash )?Composite PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Composite PMI · Dec 2026',
+  actual:'51.3',previous:'53.7',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL PRIMARY · FLASH COMPOSITE PMI 51.3',
+  source:'S&P Global Market Intelligence, US flash PMI commentary for December 2026: the flash Composite Output Index fell to 51.3 from 53.7 in November. S&P Global pre-release commentary confirms the December flash survey release date of 16 Dec. Exact release time is not independently verified; no consensus is asserted.',
+  url:'https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/us-flash-pmi-signals-abrupt-economic-slowdown-as-manufacturing-output-contracts',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-16T00:00:00Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-26T23:36:00Z',force:true
+ },
+ {
+  day:'2026-12-16',time:'00:00',dateOverride:'2026-12-16T00:00:00+01:00',ccy:'EUR',
+  match:/^(?:S&P Global )?(?:Flash )?Composite PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Composite PMI · Dec 2026',
+  actual:'51.3',previous:'51.9',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL PRIMARY · FLASH COMPOSITE PMI 51.3',
+  source:'S&P Global Market Intelligence, Eurozone flash PMI commentary dated 16 Dec 2026: the flash Composite Output Index fell to 51.3 from 51.9 in November. Exact release time is not independently verified; no consensus is asserted.',
+  url:'https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/eurozone-flash-pmi-slips-to-six-month-low-in-december-as-higher-interest-rates-take-a-growing-toll',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-16T00:00:00Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-26T23:36:00Z',force:true
+ },
+ {
+  day:'2026-12-16',time:'00:00',dateOverride:'2026-12-16T00:00:00+01:00',ccy:'GBP',
+  match:/^(?:S&P Global )?(?:Flash )?Composite PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Composite PMI · Dec 2026',
+  actual:'50.5',previous:'53.4',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL PRIMARY · FLASH COMPOSITE PMI 50.5',
+  source:'S&P Global Market Intelligence, UK flash PMI commentary dated 16 Dec 2026: the flash PMI Output Index registered 50.5, down from 53.4 in November. Exact release time is not independently verified; no consensus is asserted.',
+  url:'https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/uk-flash-pmi-signals-sharply-slower-growth-and-weaker-inflation-in-december',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-16T00:00:00Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-26T23:36:00Z',force:true
+ },
+ {
+  day:'2026-12-16',time:'00:00',dateOverride:'2026-12-16T00:00:00+01:00',ccy:'JPY',
+  match:/^(?:S&P Global )?(?:Flash )?Composite PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Composite PMI · Dec 2026',
+  actual:'53.0',previous:'51.7',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL PRIMARY · FLASH COMPOSITE PMI 53.0',
+  source:'S&P Global Market Intelligence, Japan flash PMI commentary dated 16 Dec 2026: the preliminary Composite Output Index rose to 53.0 from 51.7 in November. Exact release time is not independently verified; no consensus is asserted.',
+  url:'https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/12/japans-output-growth-accelerates-and-inflation-eases-but-business-confidence-weakens-further',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-16T00:00:00Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-26T23:36:00Z',force:true
+ },
+ {
+  day:'2026-12-15',time:'23:00',dateOverride:'2026-12-15T23:00:00+01:00',ccy:'AUD',
+  match:/^(?:S&P Global )?(?:Flash )?Composite PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Composite PMI · Dec 2026',
+  actual:'42.4',previous:'46.3',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL DATA · SECONDARY VERIFIED · FLASH COMPOSITE PMI 42.4',
+  source:'FXStreet, 15 Dec 2026, reporting S&P Global Flash Australia PMI: the December Composite Output Index fell to 42.4 from 46.3 in November. Secondary publication of S&P Global data; exact release time is not independently verified and no consensus is asserted.',
+  url:'https://www.fxstreet.com/news/06400-aud-usd-makes-fresh-17-month-low-as-australian-dollar-underperforms-202612160914',
+  status:'verified-secondary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-15T22:57:03Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-26T23:36:00Z',force:true
+ },
 ];
 
 const OFFICIAL_UPCOMING=[
