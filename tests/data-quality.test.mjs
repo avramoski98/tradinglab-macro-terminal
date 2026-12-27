@@ -4623,7 +4623,7 @@ test('last-market-close rate snapshots remain visible but are never marked live'
  const source=html.slice(html.indexOf('function rateValues'),html.indexOf('function rateOutcome'));
  const c={Date,localStorage:{getItem:()=>null,setItem:()=>{}},RATE_SNAPSHOT_KEY:'rates-test'};
  vm.createContext(c);vm.runInContext(source,c);
- const payload={cards:[{id:'FED',live:false,stale:false,marketStatus:'last-market-close',sourceUpdatedAt:'2026-12-24T00:00:00.000Z',rows:[{rate:'4.00–4.25%',latest:14.6}]}]};
+ const payload={cards:[{id:'FED',live:false,stale:false,marketStatus:'last-market-close',sourceUpdatedAt:'2026-12-26T00:00:00.000Z',rows:[{rate:'4.00–4.25%',latest:14.6}]}]};
  const result=c.rateHistory(payload);
  assert.equal(result.cards[0].live,false);
  assert.equal(result.cards[0].stale,false);
@@ -5079,5 +5079,77 @@ test('December 2026 G10 flash composite PMI releases are source-tiered and do no
   assert.equal(rows[0].time,'TBA');
   assert.equal(rows[0].forecast,'—');
   assert.equal(rows[0].sourceUrl,sourceUrl);
+ }
+});
+
+
+test('BoJ official January statistical schedule is complete, source-linked and time-qualified',()=>{
+ const expected=[
+  ['2027-01-05T02:00:00+01:00',/^Bank of Japan Accounts · 31 Dec 2026$/,true],
+  ['2027-01-05T00:00:00+01:00',/^Japanese Government Bonds Held by the Bank of Japan · 5 Jan 2027$/,false],
+  ['2027-01-05T00:00:00+01:00',/^T-Bills Purchased by the Bank of Japan · 5 Jan 2027$/,false],
+  ['2027-01-05T00:00:00+01:00',/^Collateral Accepted by the Bank of Japan · End of Dec 2026$/,false],
+  ['2027-01-06T00:50:00+01:00',/^Sources of Changes in Current Account Balances · Projections for Jan 2027$/,true],
+  ['2027-01-08T00:50:00+01:00',/^Market Operations by the Bank of Japan · Dec 2026$/,true],
+  ['2027-01-08T00:50:00+01:00',/^Bank of Japan's Transactions with the Government · Dec 2026$/,true],
+  ['2027-01-08T00:50:00+01:00',/^Monetary Base and the Bank of Japan's Transactions · Dec 2026$/,true],
+  ['2027-01-08T00:00:00+01:00',/^Consumption Activity Index$/,false],
+  ['2027-01-08T07:00:00+01:00',/^Amounts Outstanding in the Call Money Market · Dec 2026$/,true],
+  ['2027-01-12T00:50:00+01:00',/^Principal Figures of Financial Institutions · Dec 2026$/,true],
+  ['2027-01-12T00:50:00+01:00',/^Direct Investment by Region and Industry · Q3 2026$/,true],
+  ['2027-01-12T00:00:00+01:00',/^Speech by Deputy Governor UCHIDA · Gunma$/,false],
+  ['2027-01-13T00:50:00+01:00',/^Money Stock · Dec 2026$/,true],
+  ['2027-01-13T02:00:00+01:00',/^Bank of Japan Accounts · 10 Jan 2027$/,true],
+  ['2027-01-13T00:00:00+01:00',/^Japanese Government Bonds Held by the Bank of Japan · 13 Jan 2027$/,false],
+  ['2027-01-13T00:00:00+01:00',/^T-Bills Purchased by the Bank of Japan · 13 Jan 2027$/,false],
+  ['2027-01-14T08:30:00+01:00',/^Basic Figures on Fails · Dec 2026$/,true],
+  ['2027-01-18T05:30:00+01:00',/^108th Opinion Survey$/,true],
+  ['2027-01-18T09:00:00+01:00',/^BOJ Current Account Balances by Sector · Dec 2026$/,true],
+  ['2027-01-21T00:50:00+01:00',/^Senior Loan Officer Opinion Survey · Jan 2027$/,true],
+  ['2027-01-22T02:00:00+01:00',/^Bank of Japan Accounts · 20 Jan 2027$/,true],
+  ['2027-01-22T00:00:00+01:00',/^Developments in Real Exports and Real Imports$/,false],
+  ['2027-01-22T00:00:00+01:00',/^Japanese Government Bonds Held by the Bank of Japan · 22 Jan 2027$/,false],
+  ['2027-01-22T00:00:00+01:00',/^T-Bills Purchased by the Bank of Japan · 22 Jan 2027$/,false]
+ ];
+ for(const payload of [{mode:'schedule-fallback',events:[]},{mode:'live',events:[]}]){
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T00:45:00Z')});
+  for(const [date,match,timeVerified] of expected){
+   const rows=out.events.filter(e=>e.currency==='JPY'&&e.date===date&&match.test(e.event));
+   assert.equal(rows.length,1,'one official BoJ schedule row for '+match+' in '+payload.mode);
+   const row=rows[0];
+   assert.equal(row.releaseState,'scheduled');
+   assert.equal(row.verificationStatus,'official-schedule');
+   assert.equal(row.releaseTimeVerified,timeVerified);
+   assert.equal(row.sourceUrl,'https://www.boj.or.jp/en/about/calendar/index.htm');
+   assert.equal(row.actual,'—');
+   assert.equal(row.forecast,'—');
+  }
+ }
+});
+
+
+test('Norges Bank, RBA and Bank of Canada official upcoming events are scheduled with verified times or TBA',()=>{
+ const expected=[
+  ['2026-12-30T10:00:00+01:00',/^Publication of Foreign Exchange Transactions for Jan 2027$/,true,'https://www.norges-bank.no/en/news-events/calendar/?tab=calendar'],
+  ['2027-02-11T18:00:00+01:00',/^Annual Address by Governor Ida Wolden Bache · 2027$/,true,'https://www.norges-bank.no/en/news-events/calendar/?tab=calendar'],
+  ['2027-02-25T10:00:00+01:00',/^Norges Bank Expectations Survey · Q1 2027$/,true,'https://www.norges-bank.no/en/news-events/calendar/?tab=calendar'],
+  ['2027-02-23T01:30:00+01:00',/^Minutes of the February 2027 Monetary Policy Board Meeting$/,true,'https://www.rba.gov.au/coming-up/index.html'],
+  ['2027-02-24T00:00:00+01:00',/^RBA Payments System Board Meeting · Feb 2027$/,false,'https://www.rba.gov.au/coming-up/index.html'],
+  ['2027-02-25T01:30:00+01:00',/^RBA Bulletin · Feb 2027$/,true,'https://www.rba.gov.au/coming-up/index.html'],
+  ['2027-02-09T00:00:00+01:00',/^Speech by Deputy Governor Nicolas Vincent · 9 Feb 2027$/,false,'https://www.bankofcanada.ca/markets/']
+ ];
+ for(const payload of [{mode:'schedule-fallback',events:[]},{mode:'live',events:[]}]){
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T00:45:00Z')});
+  for(const [date,match,timeVerified,url] of expected){
+   const rows=out.events.filter(e=>e.currency=== (url.includes('norges-bank')?'NOK':url.includes('rba.gov.au')?'AUD':'CAD')&&e.date===date&&match.test(e.event));
+   assert.equal(rows.length,1,'one official G10 schedule row for '+match+' in '+payload.mode);
+   const row=rows[0];
+   assert.equal(row.releaseState,'scheduled');
+   assert.equal(row.verificationStatus,'official-schedule');
+   assert.equal(row.releaseTimeVerified,timeVerified);
+   assert.equal(row.sourceUrl,url);
+   assert.equal(row.actual,'—');
+   assert.equal(row.forecast,'—');
+  }
  }
 });
