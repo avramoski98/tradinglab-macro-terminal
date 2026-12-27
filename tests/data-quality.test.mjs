@@ -5368,29 +5368,29 @@ test('RBA March 2027 official statistical releases are present with verified CET
 });
 
 
-test('BEA Q1 2027 official releases are present with verified CET times in live and schedule-fallback calendars',()=>{
+test('BEA Q1 2027 official releases use correct Europe/Skopje times across the U.S. and European DST changes',()=>{
  const expected=[
-  ['2027-01-07T14:30:00+01:00','U.S. International Trade in Goods and Services · Nov 2026','MED'],
-  ['2027-01-28T14:30:00+01:00','GDP (Advance Estimate) · Q4 2026','HIGH'],
-  ['2027-01-28T14:30:00+01:00','Personal Income and Outlays · Dec 2026','HIGH'],
-  ['2027-02-04T14:30:00+01:00','U.S. International Trade in Goods and Services · Dec 2026','MED'],
-  ['2027-02-25T14:30:00+01:00','GDP (Second Estimate) · Q4 2026','HIGH'],
-  ['2027-02-25T14:30:00+01:00','Personal Income and Outlays · Jan 2027','HIGH'],
-  ['2027-03-09T14:30:00+01:00','U.S. International Trade in Goods and Services · Jan 2027','MED'],
-  ['2027-03-24T14:30:00+01:00','U.S. International Transactions and Investment Position · Q4 2026','MED'],
-  ['2027-03-31T14:30:00+01:00','GDP (Third Estimate) · Q4 2026','HIGH'],
-  ['2027-03-31T14:30:00+01:00','Personal Income and Outlays · Feb 2027','HIGH']
+  ['2027-01-07T14:30:00+01:00','U.S. International Trade in Goods and Services · Nov 2026','MED','14:30'],
+  ['2027-01-28T14:30:00+01:00','GDP (Advance Estimate) · Q4 2026','HIGH','14:30'],
+  ['2027-01-28T14:30:00+01:00','Personal Income and Outlays · Dec 2026','HIGH','14:30'],
+  ['2027-02-04T14:30:00+01:00','U.S. International Trade in Goods and Services · Dec 2026','MED','14:30'],
+  ['2027-02-25T14:30:00+01:00','GDP (Second Estimate) · Q4 2026','HIGH','14:30'],
+  ['2027-02-25T14:30:00+01:00','Personal Income and Outlays · Jan 2027','HIGH','14:30'],
+  ['2027-03-09T14:30:00+01:00','U.S. International Trade in Goods and Services · Jan 2027','MED','14:30'],
+  ['2027-03-24T13:30:00+01:00','U.S. International Transactions and Investment Position · Q4 2026','MED','13:30'],
+  ['2027-03-31T14:30:00+02:00','GDP (Third Estimate) · Q4 2026','HIGH','14:30'],
+  ['2027-03-31T14:30:00+02:00','Personal Income and Outlays · Feb 2027','HIGH','14:30']
  ];
  for(const mode of ['live','schedule-fallback']){
   const out=applyVerifiedReleaseOverlay({mode,events:[]},{includeFullSchedule:true,now:new Date('2026-12-27T14:36:17Z')});
-  for(const [date,event,importance] of expected){
+  for(const [date,event,importance,time] of expected){
    const rows=out.events.filter(e=>e.currency==='USD'&&e.date===date&&e.event===event);
    assert.equal(rows.length,1,mode+' should expose exactly one '+event);
    const row=rows[0];
    assert.equal(row.releaseState,'scheduled');
    assert.equal(row.verificationStatus,'official-schedule');
    assert.equal(row.releaseTimeVerified,true);
-   assert.equal(row.time,'14:30');
+   assert.equal(row.time,time);
    assert.equal(row.importance,importance);
    assert.equal(row.sourceUrl,'https://www.bea.gov/news/schedule/next-year');
    assert.equal(row.actual,'—');
@@ -5399,6 +5399,23 @@ test('BEA Q1 2027 official releases are present with verified CET times in live 
  }
 });
 
+test('RBA March 31 releases use CEST-local time labels after the European DST transition',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now:new Date('2026-12-27T14:36:17Z')});
+ const expected=[
+  ['2027-03-31T02:30:00+02:00','RBA Financial Aggregates','02:30','MED'],
+  ['2027-03-31T07:30:00+02:00','RBA International Reserves and Foreign Currency Liquidity','07:30','LOW']
+ ];
+ for(const [date,event,time,importance] of expected){
+  const rows=out.events.filter(e=>e.currency==='AUD'&&e.date===date&&e.event===event);
+  assert.equal(rows.length,1,'RBA March 31 should expose exactly one '+event);
+  const row=rows[0];
+  assert.equal(row.time,time);
+  assert.equal(row.importance,importance);
+  assert.equal(row.releaseTimeVerified,true);
+  assert.equal(row.verificationStatus,'official-schedule');
+  assert.equal(row.sourceUrl,'https://www.rba.gov.au/schedules-events/');
+ }
+});
 
 test('SNB meeting-specific futures preview is accepted as a dated last-market-close probability snapshot',async()=>{
  const originalFetch=globalThis.fetch;
