@@ -5223,6 +5223,8 @@ test('Norges Bank, RBA and Bank of Canada official upcoming events are scheduled
 
 test('RBA and Bank of Canada official statistical releases are present with correct holiday-adjusted CET times',()=>{
  const expected=[
+  ['AUD','2026-12-29T06:30:00+01:00',/^RBA Balance Sheet - A3 · Dec 2026$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2026-12-31T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-01-07T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-01-12T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-01-29T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
@@ -5262,6 +5264,20 @@ test('RBA and Bank of Canada official statistical releases are present with corr
  }
 });
 
+
+test('RBA 31 Dec 2026 monthly exchange-rate release retains an approximate official time',()=>{
+ for(const mode of ['live','schedule-fallback']){
+  const out=applyVerifiedReleaseOverlay({mode,events:[]},{includeFullSchedule:true,now:new Date('2026-12-27T10:00:00Z')});
+  const rows=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Exchange Rates - Monthly - F11 · Dec 2026');
+  assert.equal(rows.length,1,mode+' should contain one month-end RBA exchange-rate release');
+  assert.equal(rows[0].date,'2026-12-31T06:00:00+01:00');
+  assert.equal(rows[0].timeLabel,'After 06:00 CET');
+  assert.equal(rows[0].releaseTimeVerified,false);
+  assert.equal(rows[0].verificationStatus,'official-schedule');
+  assert.equal(rows[0].actual,'—');
+  assert.equal(rows[0].forecast,'—');
+ }
+});
 
 test('RBA January, February and March 2027 Financial Aggregates and Chart Packs match the official release schedule',()=>{
  const payload={mode:'live',events:[
