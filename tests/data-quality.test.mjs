@@ -5215,7 +5215,8 @@ test('RBA January 2027 Official Reserve Assets follows the official schedule and
  const payload={mode:'live',events:[{date:'2027-01-05T06:30:00+01:00',currency:'AUD',event:'RBA Official Reserve Assets',releaseState:'scheduled',importance:'LOW'}]};
  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:41:00Z')});
  const rows=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Official Reserve Assets');
- assert.deepEqual(rows.map(e=>e.date),['2027-01-07T06:30:00+01:00']);
+ assert.deepEqual(rows.map(e=>e.date).sort(),['2027-01-07T06:30:00+01:00','2027-02-05T06:30:00+01:00']);
+ assert.equal(rows.some(e=>e.date==='2027-01-05T06:30:00+01:00'),false);
  assert.equal(rows[0].verificationStatus,'official-schedule');
  assert.equal(rows[0].releaseTimeVerified,true);
  assert.equal(rows[0].sourceUrl,'https://www.rba.gov.au/schedules-events/');
