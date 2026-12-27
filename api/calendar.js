@@ -3388,10 +3388,11 @@ const OFFICIAL_UPCOMING=[
 
 
  // Additional RBA and Bank of Canada official statistical releases verified on 27 Dec 2026.
- {date:'2027-01-05T06:30:00+01:00',ccy:'AUD',
+ {date:'2027-01-07T06:30:00+01:00',ccy:'AUD',
   event:'RBA Official Reserve Assets',
   match:/^RBA Official Reserve Assets$/i,
-  importance:'LOW',source:'Reserve Bank of Australia · Schedule of All Releases, 5 Jan 2027 16:30 AEDT (06:30 CET)',
+  matchDays:['2027-01-05'],
+  importance:'LOW',source:'Reserve Bank of Australia · Schedule of All Releases, 7 Jan 2027 16:30 AEDT (06:30 CET)',
   url:'https://www.rba.gov.au/schedules-events/',
   fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'06:30',scheduleVerificationStatus:'official-schedule'},
  {date:'2027-01-12T01:30:00+01:00',ccy:'AUD',
