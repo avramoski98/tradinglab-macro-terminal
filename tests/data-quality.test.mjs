@@ -5470,3 +5470,32 @@ test('USD initial jobless claims archive has at least 26 primary-verified weekly
  assert.ok(points.every(x=>x.sourceUrl==='https://www.dol.gov/ui/data.pdf'||x.sourceUrl.startsWith('https://oui.doleta.gov/press/2026/')),'verified observations must retain an official DOL source');
  assert.equal(points.find(x=>x.reference==='2026-12-19')?.actual,181);
 });
+
+test('25 Dec 2026 Tokyo CPI and Japan labour releases remain primary-verified in static calendar and Weekly Focus fallback',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const calStart=html.indexOf('const STATIC_CAL=['),calEnd=html.indexOf('\n]',calStart);
+ assert.ok(calStart>=0&&calEnd>calStart,'STATIC_CAL exists');
+ const calendarRows=vm.runInNewContext(html.slice(calStart+'const STATIC_CAL='.length,calEnd+2));
+ const expected=[
+  ['Tokyo Core CPI y/y · Dec 2026','3.1%'],
+  ['Japan Unemployment Rate · Nov 2026','2.5%'],
+  ['Japan Employment Change y/y · Nov 2026','+160K y/y'],
+  ['Japan Jobs/Applicants Ratio · Nov 2026','1.20']
+ ];
+ for(const [event,actual] of expected){
+  const row=calendarRows.find(x=>x[3]===event);
+  assert.ok(row, event+' exists in static calendar');
+  assert.equal(row[6],actual,event+' has the official Actual');
+  assert.equal(row[10],'released',event+' is not left scheduled');
+ }
+ const catalystStart=html.indexOf('const VERIFIED_STATIC_CATALYSTS=['),catalystEnd=html.indexOf('\n];',catalystStart);
+ assert.ok(catalystStart>=0&&catalystEnd>catalystStart,'VERIFIED_STATIC_CATALYSTS exists');
+ const catalysts=vm.runInNewContext(html.slice(catalystStart+'const VERIFIED_STATIC_CATALYSTS='.length,catalystEnd+3));
+ for(const [event] of expected){
+  const item=catalysts.find(x=>x.event===event);
+  assert.ok(item,event+' is present in the verified Weekly Focus fallback');
+  assert.equal(item.verificationStatus,'verified-primary');
+  assert.ok(item.sourceUrl,event+' has a primary source URL');
+  assert.ok(item.sourceUpdatedAt,event+' has a source update timestamp');
+ }
+});
