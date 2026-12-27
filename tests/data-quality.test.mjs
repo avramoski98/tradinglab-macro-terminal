@@ -1,9 +1,10 @@
 import {regimeHighImpact,categories,fetchRSS} from '../api/news.js';
-import commodityCalendar from '../api/commodity-calendar.js';
+import commodityCalendar,{commodityFeedMode} from '../api/commodity-calendar.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
 import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
+import {calendarFeedMode} from '../lib/calendar-legacy.mjs';
 import {pastScheduledG10Events,awaitingConfirmationG10Events,awaitingConfirmationCommodityEvents,serviceSourceTimestamp} from '../api/health.js';
 
 
@@ -21,6 +22,33 @@ test('FinancialJuice RSS retries one transient 429 without weakening publication
   assert.equal(calls,2,'one retry is made after a transient 429');
   assert.equal(items.length,1);
   assert.equal(items[0].title,'United States CPI Actual: 3.2% Forecast: 3.1% Previous: 3.0%');
+ }finally{globalThis.fetch=originalFetch}
+});
+
+
+test('G10 calendar is LIVE only when both weekly provider feeds resolve',()=>{
+ assert.equal(calendarFeedMode(true,true),'live');
+ assert.equal(calendarFeedMode(true,false),'partial-live');
+ assert.equal(calendarFeedMode(false,true),'partial-live');
+ assert.equal(calendarFeedMode(false,false),'schedule-fallback');
+});
+
+test('commodity calendar is LIVE only when both weekly provider feeds return valid arrays',()=>{
+ assert.equal(commodityFeedMode(true,true),'live');
+ assert.equal(commodityFeedMode(true,false),'partial-live');
+ assert.equal(commodityFeedMode(false,true),'partial-live');
+ assert.equal(commodityFeedMode(false,false),'schedule-fallback');
+});
+
+test('commodity calendar reports partial-live when one weekly feed is unavailable',async()=>{
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async url=>String(url).includes('thisweek')?new Response('[]',{status:200,headers:{'Content-Type':'application/json'}}):new Response('',{status:503});
+ const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}};
+ try{
+  await commodityCalendar({},res);
+  assert.equal(res.statusCode,200);
+  assert.equal(res.body.mode,'partial-live');
+  assert.deepEqual(res.body.providerStatus,{thisWeek:'ok',nextWeek:'unavailable'});
  }finally{globalThis.fetch=originalFetch}
 });
 
