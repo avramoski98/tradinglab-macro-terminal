@@ -5237,7 +5237,7 @@ test('RBA and Bank of Canada official statistical releases are present with corr
   ['AUD','2027-02-09T04:30:00+01:00',/^RBA Statement on Monetary Policy · Feb 2027$/,'https://www.rba.gov.au/coming-up/','04:30'],
   ['AUD','2027-02-10T01:30:00+01:00',/^RBA Chart Pack · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-03-24T01:30:00+01:00',/^RBA Chart Pack · Mar 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
-  ['AUD','2027-01-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-01-29T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-03-01T06:30:00+01:00',/^RBA Index of Commodity Prices$/,'https://www.rba.gov.au/schedules-events/','06:30'],
@@ -5287,13 +5287,13 @@ test('RBA January, February and March 2027 Financial Aggregates and Chart Packs 
  const payload={mode:'live',events:[
   {date:'2027-01-10T01:30:00+01:00',currency:'AUD',event:'RBA Chart Pack · Jan 2027',releaseState:'scheduled',importance:'MED'},
   {date:'2027-02-24T01:30:00+01:00',currency:'AUD',event:'RBA Chart Pack · Feb 2027',releaseState:'scheduled',importance:'MED'},
-  {date:'2027-01-26T01:30:00+01:00',currency:'AUD',event:'RBA Financial Aggregates',releaseState:'scheduled',importance:'MED'}
+  {date:'2027-01-29T01:30:00+01:00',currency:'AUD',event:'RBA Financial Aggregates',releaseState:'scheduled',importance:'MED'}
  ]};
  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:36:00Z')});
  const chartPacks=out.events.filter(e=>e.currency==='AUD'&&/^RBA Chart Pack/.test(e.event||''));
  assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00'],['RBA Chart Pack · Mar 2027','2027-03-24T01:30:00+01:00']]);
  const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
- assert.deepEqual(aggregates.map(e=>e.date),['2027-01-26T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T02:30:00+02:00']);
+ assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T02:30:00+02:00']);
  assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
 });
 
@@ -5451,4 +5451,14 @@ test('SNB meeting-specific futures preview is accepted as a dated last-market-cl
  }finally{
   globalThis.fetch=originalFetch;
  }
+});
+
+test('USD initial jobless claims archive has at least 26 primary-verified weekly observations',()=>{
+ const archive=JSON.parse(fs.readFileSync(new URL('../assets/economic-archive.json',import.meta.url),'utf8'));
+ const points=archive.currencies.USD.filter(x=>x.event==='Initial Jobless Claims'&&x.frequency==='weekly'&&x.verificationStatus==='verified-primary'&&x.sourceUrl&&x.releaseDate&&x.sourceUpdatedAt&&x.referenceDate&&Number.isFinite(Number(x.actual)));
+ const refs=[...new Set(points.map(x=>x.reference))].sort();
+ assert.ok(refs.length>=26,'at least 26 distinct verified weekly references are required');
+ assert.ok((Date.parse(refs.at(-1))-Date.parse(refs[0]))/86400000>=175,'coverage should span roughly six months');
+ assert.ok(points.every(x=>x.sourceUrl.includes('oui.doleta.gov/press/2026/122326.pdf')),'backfilled observations must retain the official DOL source');
+ assert.equal(points.find(x=>x.reference==='2026-12-19')?.actual,181);
 });
