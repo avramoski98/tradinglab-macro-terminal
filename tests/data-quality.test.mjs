@@ -5323,6 +5323,22 @@ test('FOMC provider Minutes alias is deduplicated against the official Fed sched
 });
 
 
+test('BoJ Summary of Opinions provider alias is deduplicated against the official BoJ schedule in live and fallback calendars',()=>{
+ const events=[
+  {date:'2026-12-28T00:50:00+01:00',currency:'JPY',event:'BOJ Summary of Opinions',importance:'LOW',releaseState:'scheduled',source:'ForexFactory',sourceUrl:null,verificationStatus:'official-schedule'}
+ ];
+ for(const mode of ['live','schedule-fallback']){
+  const out=applyVerifiedReleaseOverlay({mode,events:events.map(e=>({...e}))},{includeFullSchedule:true,now:new Date('2026-12-27T12:40:00Z')});
+  const rows=out.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-28T00:50:00')&&/Summary of Opinions/i.test(e.event||''));
+  assert.equal(rows.length,1,mode+' should expose one BoJ Summary of Opinions event');
+  assert.equal(rows[0].event,'Summary of Opinions at the Monetary Policy Meeting · Dec 17–18 2026');
+  assert.equal(rows[0].sourceUrl,'https://www.boj.or.jp/en/about/calendar/');
+  assert.equal(rows[0].importance,'HIGH');
+  assert.equal(rows[0].releaseState,'scheduled');
+ }
+});
+
+
 test('RBA March 2027 official statistical releases are present with verified CET times in live and fallback calendars',()=>{
  const expected=[
   ['AUD','2027-03-01T06:30:00+01:00',/^RBA Index of Commodity Prices$/,'06:30'],
