@@ -28,7 +28,7 @@ test('FinancialJuice RSS retries one transient 429 without weakening publication
 
 test('G10 calendar reports partial-live when one weekly feed is unavailable',async()=>{
  const originalFetch=globalThis.fetch;
- globalThis.fetch=async url=>String(url).includes('thisweek')?new Response('[]',{status:200,headers:{'Content-Type':'application/json'}}):new Response('',{status:503});
+ globalThis.fetch=async url=>String(url).includes('thisweek')?new Response(JSON.stringify([{title:'US CPI',event:'US CPI',country:'USD',date:'2026-12-28T14:30:00+01:00',impact:3}]),{status:200,headers:{'Content-Type':'application/json'}}):new Response('',{status:503});
  const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}};
  try{
   await calendarHandler({url:'/api/calendar'},res);
@@ -40,7 +40,7 @@ test('G10 calendar reports partial-live when one weekly feed is unavailable',asy
 
 test('commodity calendar reports partial-live when one weekly feed is unavailable',async()=>{
  const originalFetch=globalThis.fetch;
- globalThis.fetch=async url=>String(url).includes('thisweek')?new Response('[]',{status:200,headers:{'Content-Type':'application/json'}}):new Response('',{status:503});
+ globalThis.fetch=async url=>String(url).includes('thisweek')?new Response(JSON.stringify([{title:'Crude Oil Inventories',event:'Crude Oil Inventories',country:'USD',date:'2026-12-30T16:30:00+01:00'}]),{status:200,headers:{'Content-Type':'application/json'}}):new Response('',{status:503});
  const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}};
  try{
   await commodityCalendar({},res);
