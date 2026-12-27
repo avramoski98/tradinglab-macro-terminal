@@ -5164,7 +5164,7 @@ test('Norges Bank, RBA and Bank of Canada official upcoming events are scheduled
 
 test('RBA and Bank of Canada official statistical releases are present with correct holiday-adjusted CET times',()=>{
  const expected=[
-  ['AUD','2027-01-05T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-01-07T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-01-12T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-01-29T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-01-29T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
@@ -5208,4 +5208,15 @@ test('RBA January 2027 Chart Pack and Financial Aggregates match the official re
  const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
  assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00']);
  assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
+});
+
+
+test('RBA January 2027 Official Reserve Assets follows the official schedule and normalizes the old provider date',()=>{
+ const payload={mode:'live',events:[{date:'2027-01-05T06:30:00+01:00',currency:'AUD',event:'RBA Official Reserve Assets',releaseState:'scheduled',importance:'LOW'}]};
+ const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:41:00Z')});
+ const rows=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Official Reserve Assets');
+ assert.deepEqual(rows.map(e=>e.date),['2027-01-07T06:30:00+01:00']);
+ assert.equal(rows[0].verificationStatus,'official-schedule');
+ assert.equal(rows[0].releaseTimeVerified,true);
+ assert.equal(rows[0].sourceUrl,'https://www.rba.gov.au/schedules-events/');
 });
