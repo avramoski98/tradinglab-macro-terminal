@@ -5196,3 +5196,17 @@ test('RBA and Bank of Canada official statistical releases are present with corr
   assert.equal(out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Retail Payments Statistics'&&e.date.startsWith('2027-01-08')).length,0,'RBA January retail payments release is holiday-adjusted to 12 Jan');
  }
 });
+
+
+test('RBA January 2027 Chart Pack and Financial Aggregates match the official release schedule',()=>{
+ const payload={mode:'live',events:[
+  {date:'2027-01-10T01:30:00+01:00',currency:'AUD',event:'RBA Chart Pack · Jan 2027',releaseState:'scheduled',importance:'MED'},
+  {date:'2027-01-26T01:30:00+01:00',currency:'AUD',event:'RBA Financial Aggregates',releaseState:'scheduled',importance:'MED'}
+ ]};
+ const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:36:00Z')});
+ const chartPacks=out.events.filter(e=>e.currency==='AUD'&&/^RBA Chart Pack/.test(e.event||''));
+ assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00']]);
+ const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
+ assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00']);
+ assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
+});
