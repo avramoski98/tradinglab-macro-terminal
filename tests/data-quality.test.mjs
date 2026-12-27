@@ -1396,7 +1396,7 @@ test('Weekly Focus explicitly includes BoC, all five rate decisions and the next
  assert.ok(html.includes('BOJ Policy Rate|BOJ'));
  assert.ok(html.includes('Advance GDP q.q'));
  assert.ok(html.includes('Employment Cost Index'));
- assert.ok(html.includes('.slice(0,24)'));
+ assert.ok(html.includes('.slice(0,28)'));
 });
 
 
