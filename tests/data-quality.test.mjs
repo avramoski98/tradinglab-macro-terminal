@@ -5249,3 +5249,19 @@ test('RBA January 2027 Official Reserve Assets uses 7 Jan and normalizes the sta
  assert.equal(rows[0].releaseTimeVerified,true);
  assert.equal(rows[0].sourceUrl,'https://www.rba.gov.au/schedules-events/');
 });
+
+
+test('FOMC provider Minutes alias is deduplicated against the official Fed schedule in live and fallback calendars',()=>{
+ const events=[
+  {date:'2026-12-30T20:00:00+01:00',currency:'USD',event:'FOMC Meeting Minutes',importance:'HIGH',releaseState:'scheduled',source:'ForexFactory',sourceUrl:null,verificationStatus:'official-schedule'},
+  {date:'2026-12-30T20:00:00+01:00',currency:'USD',event:'FOMC Minutes · 8–9 Dec 2026',importance:'HIGH',releaseState:'scheduled',source:'Federal Reserve',sourceUrl:'https://www.federalreserve.gov/newsevents/2026-december.htm',verificationStatus:'official-schedule'}
+ ];
+ for(const mode of ['live','schedule-fallback']){
+  const out=applyVerifiedReleaseOverlay({mode,events:events.map(e=>({...e}))},{includeFullSchedule:true,now:new Date('2026-12-27T07:00:00Z')});
+  const rows=out.events.filter(e=>e.currency==='USD'&&String(e.date||'').startsWith('2026-12-30')&&/^FOMC (?:Meeting )?Minutes/i.test(e.event||''));
+  assert.equal(rows.length,1,mode+' should expose one FOMC Minutes event');
+  assert.equal(rows[0].event,'FOMC Minutes · 8–9 Dec 2026');
+  assert.equal(rows[0].sourceUrl,'https://www.federalreserve.gov/newsevents/2026-december.htm');
+  assert.equal(rows[0].releaseState,'scheduled');
+ }
+});
