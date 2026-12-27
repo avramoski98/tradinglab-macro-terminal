@@ -3389,8 +3389,8 @@ const OFFICIAL_UPCOMING=[
 
  // Additional RBA and Bank of Canada official statistical releases verified on 27 Dec 2026.
  {date:'2026-12-29T06:30:00+01:00',ccy:'AUD',
-  event:'RBA Balance Sheet - A3 · Dec 2026',
-  match:/^(?:RBA Balance Sheet - A3|Reserve Bank of Australia Balance Sheet)$/i,
+  event:'RBA Balance Sheet - A1 · Dec 2026',
+  match:/^(?:RBA Balance Sheet - A1|Reserve Bank of Australia Balance Sheet)$/i,
   importance:'LOW',source:'Reserve Bank of Australia · Schedule of All Releases, 29 Dec 2026 16:30 AEDT (06:30 CET)',
   url:'https://www.rba.gov.au/schedules-events/',
   fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'06:30',scheduleVerificationStatus:'official-schedule'},
