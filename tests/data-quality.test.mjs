@@ -4,7 +4,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
 import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
-import {pastScheduledG10Events,awaitingConfirmationG10Events,awaitingConfirmationCommodityEvents} from '../api/health.js';
+import {pastScheduledG10Events,awaitingConfirmationG10Events,awaitingConfirmationCommodityEvents,serviceSourceTimestamp} from '../api/health.js';
 
 
 test('FinancialJuice RSS retries one transient 429 without weakening publication freshness',async()=>{
@@ -3056,6 +3056,13 @@ test('news freshness requires a valid RSS publication within 48 hours and reject
  assert.equal(result.latestPublishedAt,'2026-12-21T09:00:00.000Z');
  assert.equal(result.freshItems[0].title,'fresh');
  assert.ok(source.includes('freshnessWindowHours:48'));
+});
+
+test('health exposes the latest verified news publication as sourceUpdatedAt without inventing provider timestamps',()=>{
+ assert.equal(serviceSourceTimestamp('news',{latestPublishedAt:'2026-12-27T01:30:00.000Z'}),'2026-12-27T01:30:00.000Z');
+ assert.equal(serviceSourceTimestamp('news',{latestPublishedAt:null,generatedAt:'2026-12-27T01:31:00.000Z'}),null);
+ assert.equal(serviceSourceTimestamp('calendar',{releaseOverlayVerifiedAt:'2026-12-27T01:31:00.000Z'}),null);
+ assert.equal(serviceSourceTimestamp('calendar',{sourceUpdatedAt:'2026-12-27T01:30:00.000Z'}),'2026-12-27T01:30:00.000Z');
 });
 
 test('health readiness fails for past G10 releases awaiting confirmation and stale news',()=>{
