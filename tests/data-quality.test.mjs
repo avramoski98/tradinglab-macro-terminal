@@ -5473,7 +5473,7 @@ test('USD initial jobless claims archive has at least 26 primary-verified weekly
 
 test('25 Dec 2026 Tokyo CPI and Japan labour releases remain primary-verified in static calendar and Weekly Focus fallback',()=>{
  const html=fs.readFileSync('index.html','utf8');
- const calStart=html.indexOf('const STATIC_CAL=['),calEnd=html.indexOf('\\n];',calStart);
+ const calStart=html.indexOf('const STATIC_CAL=['),calEnd=html.indexOf('\n];',calStart);
  assert.ok(calStart>=0&&calEnd>calStart,'STATIC_CAL exists');
  const calendarRows=vm.runInNewContext(html.slice(calStart+'const STATIC_CAL='.length,calEnd+3));
  const expected=[
@@ -5488,7 +5488,7 @@ test('25 Dec 2026 Tokyo CPI and Japan labour releases remain primary-verified in
   assert.equal(row[6],actual,event+' has the official Actual');
   assert.equal(row[10],'released',event+' is not left scheduled');
  }
- const catalystStart=html.indexOf('const VERIFIED_STATIC_CATALYSTS=['),catalystEnd=html.indexOf('\\n ];',catalystStart);
+ const catalystStart=html.indexOf('const VERIFIED_STATIC_CATALYSTS=['),catalystEnd=html.indexOf('\n ];',catalystStart);
  assert.ok(catalystStart>=0&&catalystEnd>catalystStart,'VERIFIED_STATIC_CATALYSTS exists');
  const catalysts=vm.runInNewContext(html.slice(catalystStart+'const VERIFIED_STATIC_CATALYSTS='.length,catalystEnd+4));
  for(const [event] of expected){
