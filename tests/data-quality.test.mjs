@@ -3441,20 +3441,21 @@ test('per-currency Weekly Focus retains same-day TBA high-impact events',()=>{
 });
 
 
-test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from original DOL releases',()=>{
+test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from the latest DOL revised history',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const rows=archive.currencies.USD.filter(x=>x.event==='Initial Jobless Claims'&&x.frequency==='weekly'&&/^2026-(10-31|11-(07|14|21|28)|12-(05|12|19))$/.test(x.reference)).sort((a,b)=>a.reference.localeCompare(b.reference));
  assert.equal(rows.length,8);
  assert.deepEqual(rows.map(x=>[x.reference,x.actual]),[
-  ['2026-10-31',191],['2026-11-07',202],['2026-11-14',203],['2026-11-21',191],['2026-11-28',181],['2026-12-05',195],['2026-12-12',181],['2026-12-19',181]
+  ['2026-10-31',191],['2026-11-07',202],['2026-11-14',202],['2026-11-21',191],['2026-11-28',181],['2026-12-05',195],['2026-12-12',181],['2026-12-19',181]
  ]);
  assert.ok(rows.every(x=>x.verificationStatus==='verified-primary'&&(x.sourceUrl==='https://www.dol.gov/ui/data.pdf'||x.sourceUrl.startsWith('https://oui.doleta.gov/press/2026/'))&&x.releaseDate&&x.sourceUpdatedAt&&x.verifiedAt));
  assert.equal(rows.find(x=>x.reference==='2026-11-07').revisionVintage,'2026-11-19');
+ assert.equal(rows.find(x=>x.reference==='2026-11-14').revisionVintage,'2026-12-23');
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,577);
- assert.equal(archive.audit.verified,557);
+ assert.equal(archive.audit.total,589);
+ assert.equal(archive.audit.verified,578);
 });
 
 
@@ -3504,8 +3505,10 @@ test('G10 monthly history backfills official missing observations without fabric
  assert.ok(spiiBackfill);
  assert.equal(spiiBackfill.addedRows,8);
  assert.equal(spiiBackfill.verifiedPrimaryRows,8);
- assert.equal(archive.audit.lastBackfill.addedRows,8);
- assert.equal(archive.audit.primaryVerified,522);
+ assert.equal(archive.audit.lastBackfill.addedRows,12);
+ assert.equal(archive.audit.lastBackfill.updatedRows,10);
+ assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,21);
+ assert.equal(archive.audit.primaryVerified,543);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
  assert.match(spiiBackfill.notes,/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026 from the latest official November PDF/);
@@ -3522,7 +3525,7 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,522);
+ assert.equal(archive.audit.primaryVerified,543);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
@@ -4608,7 +4611,9 @@ test('25 Dec MLIT November Housing Starts is primary-verified in live and fallba
  assert.deepEqual(history.map(x=>x.reference),['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11']);
  assert.deepEqual(history.map(x=>x.actual),[11.4,33.9,18.6,8.2,6.1,-2.7,-10.0,4.9]);
  assert.ok(history.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl==='https://www.mlit.go.jp/report/press/content/kencha811.pdf'&&x.releaseDate&&x.sourceUpdatedAt&&x.referenceDate));
- assert.equal(archive.audit.lastBackfill.addedRows,8);
+ const housingBackfill=archive.audit.backfillHistory.find(x=>/Added eight primary-verified JPY monthly Growth observations for Housing Starts/.test(x.notes));
+ assert.ok(housingBackfill);
+ assert.equal(housingBackfill.addedRows,8);
 });
 
 
@@ -5077,10 +5082,10 @@ test('official EIA January 2027 weekly inventory schedule includes the MLK-adjus
  }finally{globalThis.fetch=originalFetch}
 });
 
-test('Economic archive audit timestamp reflects the verified 26 Dec G10 history re-audit',()=>{
+test('Economic archive audit timestamp reflects the verified 27 Dec G10 history re-audit',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
- assert.equal(archive.audit.checkedAt,'2026-12-26T21:36:40Z');
- assert.equal(archive.audit.cutoff,'2026-12-26');
+ assert.equal(archive.audit.checkedAt,'2026-12-27T15:36:00Z');
+ assert.equal(archive.audit.cutoff,'2026-12-27');
  assert.match(archive.audit.scope,/78 mapped G10 Inflation\/Labor\/Growth series/);
  assert.match(archive.audit.scope,/78\/78 meet combined verified coverage and freshness thresholds/);
 });
@@ -5237,7 +5242,7 @@ test('RBA and Bank of Canada official statistical releases are present with corr
   ['AUD','2027-02-09T04:30:00+01:00',/^RBA Statement on Monetary Policy · Feb 2027$/,'https://www.rba.gov.au/coming-up/','04:30'],
   ['AUD','2027-02-10T01:30:00+01:00',/^RBA Chart Pack · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-03-24T01:30:00+01:00',/^RBA Chart Pack · Mar 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
-  ['AUD','2027-01-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-01-29T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-03-01T06:30:00+01:00',/^RBA Index of Commodity Prices$/,'https://www.rba.gov.au/schedules-events/','06:30'],
@@ -5287,13 +5292,13 @@ test('RBA January, February and March 2027 Financial Aggregates and Chart Packs 
  const payload={mode:'live',events:[
   {date:'2027-01-10T01:30:00+01:00',currency:'AUD',event:'RBA Chart Pack · Jan 2027',releaseState:'scheduled',importance:'MED'},
   {date:'2027-02-24T01:30:00+01:00',currency:'AUD',event:'RBA Chart Pack · Feb 2027',releaseState:'scheduled',importance:'MED'},
-  {date:'2027-01-26T01:30:00+01:00',currency:'AUD',event:'RBA Financial Aggregates',releaseState:'scheduled',importance:'MED'}
+  {date:'2027-01-29T01:30:00+01:00',currency:'AUD',event:'RBA Financial Aggregates',releaseState:'scheduled',importance:'MED'}
  ]};
  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:36:00Z')});
  const chartPacks=out.events.filter(e=>e.currency==='AUD'&&/^RBA Chart Pack/.test(e.event||''));
  assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00'],['RBA Chart Pack · Mar 2027','2027-03-24T01:30:00+01:00']]);
  const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
- assert.deepEqual(aggregates.map(e=>e.date),['2027-01-26T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T02:30:00+02:00']);
+ assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T02:30:00+02:00']);
  assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
 });
 
@@ -5451,4 +5456,14 @@ test('SNB meeting-specific futures preview is accepted as a dated last-market-cl
  }finally{
   globalThis.fetch=originalFetch;
  }
+});
+
+test('USD initial jobless claims archive has at least 26 primary-verified weekly observations',()=>{
+ const archive=JSON.parse(fs.readFileSync(new URL('../assets/economic-archive.json',import.meta.url),'utf8'));
+ const points=archive.currencies.USD.filter(x=>x.event==='Initial Jobless Claims'&&x.frequency==='weekly'&&x.verificationStatus==='verified-primary'&&x.sourceUrl&&x.releaseDate&&x.sourceUpdatedAt&&x.referenceDate&&Number.isFinite(Number(x.actual)));
+ const refs=[...new Set(points.map(x=>x.reference))].sort();
+ assert.ok(refs.length>=26,'at least 26 distinct verified weekly references are required');
+ assert.ok((Date.parse(refs.at(-1))-Date.parse(refs[0]))/86400000>=175,'coverage should span roughly six months');
+ assert.ok(points.every(x=>x.sourceUrl==='https://www.dol.gov/ui/data.pdf'||x.sourceUrl.startsWith('https://oui.doleta.gov/press/2026/')),'verified observations must retain an official DOL source');
+ assert.equal(points.find(x=>x.reference==='2026-12-19')?.actual,181);
 });
