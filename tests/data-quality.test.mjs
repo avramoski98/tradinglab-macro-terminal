@@ -5488,9 +5488,9 @@ test('25 Dec 2026 Tokyo CPI and Japan labour releases remain primary-verified in
   assert.equal(row[6],actual,event+' has the official Actual');
   assert.equal(row[10],'released',event+' is not left scheduled');
  }
- const catalystStart=html.indexOf('const VERIFIED_STATIC_CATALYSTS=['),catalystEnd=html.indexOf('\n ];',catalystStart);
+ const catalystStart=html.indexOf('const VERIFIED_STATIC_CATALYSTS=['),catalystEnd=html.indexOf('\n];',catalystStart);
  assert.ok(catalystStart>=0&&catalystEnd>catalystStart,'VERIFIED_STATIC_CATALYSTS exists');
- const catalysts=vm.runInNewContext(html.slice(catalystStart+'const VERIFIED_STATIC_CATALYSTS='.length,catalystEnd+4));
+ const catalysts=vm.runInNewContext(html.slice(catalystStart+'const VERIFIED_STATIC_CATALYSTS='.length,catalystEnd+3));
  for(const [event] of expected){
   const item=catalysts.find(x=>x.event===event);
   assert.ok(item,event+' is present in the verified Weekly Focus fallback');
