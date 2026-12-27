@@ -3401,13 +3401,6 @@ const OFFICIAL_UPCOMING=[
   importance:'LOW',source:'Reserve Bank of Australia · Schedule of All Releases, holiday-adjusted release 12 Jan 2027 11:30 AEDT (01:30 CET)',
   url:'https://www.rba.gov.au/schedules-events/',
   fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'01:30',scheduleVerificationStatus:'official-schedule'},
- {date:'2027-01-29T01:30:00+01:00',ccy:'AUD',
-  event:'RBA Financial Aggregates',
-  match:/^RBA Financial Aggregates$/i,
-  matchDays:['2027-01-26'],
-  importance:'MED',source:'Reserve Bank of Australia · Schedule of All Releases, 29 Jan 2027 11:30 AEDT (01:30 CET)',
-  url:'https://www.rba.gov.au/schedules-events/',
-  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'01:30',scheduleVerificationStatus:'official-schedule'},
  {date:'2027-01-29T06:30:00+01:00',ccy:'AUD',
   event:'RBA International Reserves and Foreign Currency Liquidity',
   match:/^RBA International Reserves and Foreign Currency Liquidity$/i,
@@ -3450,6 +3443,12 @@ const OFFICIAL_UPCOMING=[
   match:/^RBA Chart Pack · (?:Feb|Mar) 2027$/i,
   matchDays:['2027-02-24'],
   importance:'MED',source:'Reserve Bank of Australia · Schedule of All Releases, 24 Mar 2027 11:30 AEDT (01:30 CET)',
+  url:'https://www.rba.gov.au/schedules-events/',
+  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'01:30',scheduleVerificationStatus:'official-schedule'},
+ {date:'2027-03-25T01:30:00+01:00',ccy:'AUD',
+  event:'RBA Financial Stability Review · Mar 2027',
+  match:/^RBA Financial Stability Review · Mar 2027$/i,
+  importance:'HIGH',source:'Reserve Bank of Australia · Schedule of All Releases, 25 Mar 2027 11:30 AEDT (01:30 CET)',
   url:'https://www.rba.gov.au/schedules-events/',
   fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'01:30',scheduleVerificationStatus:'official-schedule'},
  {date:'2027-02-26T01:30:00+01:00',ccy:'AUD',
@@ -3650,6 +3649,15 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    importance:o.importance,previous:'—',forecast:'—',actual:'—',label:state==='awaiting-confirmation'?'Awaiting confirmation · publication':upcoming?(o.timeLabel==='TBA'?'Scheduled · time TBA':o.approximate?'Scheduled · approximate time':'Scheduled · official'):'OVERDUE · unverified',
    impact:'Neutral',releaseState:state,source:o.source,sourceUrl:o.url,timeSourceUrl:o.timeSourceUrl||null,
    verificationStatus:o.scheduleVerificationStatus||'official-schedule',releaseTimeVerified:o.releaseTimeVerified??(o.scheduleVerificationStatus?false:(o.approximate?false:((o.ccy==='EUR'&&/Bank Lending Survey/i.test(o.event))||(o.ccy==='USD'&&/Senior Loan Officer Opinion Survey/.test(o.event))?true:null))),lastUpdate:null,forecastVerificationStatus:'provider-unverified'});
+ }
+
+ // The RBA Schedule of All Releases has no January 2027 Financial Aggregates
+ // publication (the January column is blank). Suppress stale provider-only
+ // aliases for that month, while preserving any source-verified released row.
+ for(let i=rows.length-1;i>=0;i--){
+  const e=rows[i];
+  if(e.currency==='AUD'&&/^(?:RBA )?Financial Aggregates(?: ·.*)?$/i.test(String(e.event||''))&&
+     String(e.date||'').startsWith('2027-01')&&e.releaseState!=='released')rows.splice(i,1);
  }
 
  // Destatis' October 2026 preliminary CPI was published on 30 Oct.
