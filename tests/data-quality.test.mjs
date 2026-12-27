@@ -5363,3 +5363,35 @@ test('RBA March 2027 official statistical releases are present with verified CET
   }
  }
 });
+
+
+test('BEA Q1 2027 official releases are present with verified CET times in live and schedule-fallback calendars',()=>{
+ const expected=[
+  ['2027-01-07T14:30:00+01:00','U.S. International Trade in Goods and Services · Nov 2026','MED'],
+  ['2027-01-28T14:30:00+01:00','GDP (Advance Estimate) · Q4 2026','HIGH'],
+  ['2027-01-28T14:30:00+01:00','Personal Income and Outlays · Dec 2026','HIGH'],
+  ['2027-02-04T14:30:00+01:00','U.S. International Trade in Goods and Services · Dec 2026','MED'],
+  ['2027-02-25T14:30:00+01:00','GDP (Second Estimate) · Q4 2026','HIGH'],
+  ['2027-02-25T14:30:00+01:00','Personal Income and Outlays · Jan 2027','HIGH'],
+  ['2027-03-09T14:30:00+01:00','U.S. International Trade in Goods and Services · Jan 2027','MED'],
+  ['2027-03-24T14:30:00+01:00','U.S. International Transactions and Investment Position · Q4 2026','MED'],
+  ['2027-03-31T14:30:00+01:00','GDP (Third Estimate) · Q4 2026','HIGH'],
+  ['2027-03-31T14:30:00+01:00','Personal Income and Outlays · Feb 2027','HIGH']
+ ];
+ for(const mode of ['live','schedule-fallback']){
+  const out=applyVerifiedReleaseOverlay({mode,events:[]},{includeFullSchedule:true,now:new Date('2026-12-27T14:36:17Z')});
+  for(const [date,event,importance] of expected){
+   const rows=out.events.filter(e=>e.currency==='USD'&&e.date===date&&e.event===event);
+   assert.equal(rows.length,1,mode+' should expose exactly one '+event);
+   const row=rows[0];
+   assert.equal(row.releaseState,'scheduled');
+   assert.equal(row.verificationStatus,'official-schedule');
+   assert.equal(row.releaseTimeVerified,true);
+   assert.equal(row.time,'14:30');
+   assert.equal(row.importance,importance);
+   assert.equal(row.sourceUrl,'https://www.bea.gov/news/schedule/next-year');
+   assert.equal(row.actual,'—');
+   assert.equal(row.forecast,'—');
+  }
+ }
+});
