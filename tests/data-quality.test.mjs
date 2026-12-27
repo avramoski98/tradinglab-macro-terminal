@@ -3,6 +3,7 @@ import commodityCalendar from '../api/commodity-calendar.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
+import ratesHandler from '../api/rates.js';
 import calendarHandler,{applyVerifiedReleaseOverlay} from '../api/calendar.js';
 
 import {pastScheduledG10Events,awaitingConfirmationG10Events,awaitingConfirmationCommodityEvents,serviceSourceTimestamp} from '../api/health.js';
@@ -5393,5 +5394,42 @@ test('BEA Q1 2027 official releases are present with verified CET times in live 
    assert.equal(row.actual,'—');
    assert.equal(row.forecast,'—');
   }
+ }
+});
+
+
+test('SNB meeting-specific futures preview is accepted as a dated last-market-close probability snapshot',async()=>{
+ const originalFetch=globalThis.fetch;
+ const source=[
+  '## Current market odds',
+  'Snapshot of December 27, 2026, derived from interest-rate futures. Expected change: +13.5 bp.',
+  'Outcome | Probability',
+  'Hold | 46.1%',
+  '+25 bp hike | 53.9%',
+  'Method: how futures prices become meeting probabilities'
+ ].join('\\n');
+ globalThis.fetch=async()=>new Response(source,{status:200,headers:{'Content-Type':'text/plain'}});
+ const res={
+  setHeader(){},
+  status(code){this.statusCode=code;return this;},
+  json(body){this.body=body;return this;}
+ };
+ try{
+  await ratesHandler({method:'GET'},res);
+  const chf=res.body.cards.find(x=>x.id==='SNB');
+  assert.equal(chf.nextMeeting,'18 Mar 2027');
+  assert.equal(chf.marketStatus,'last-market-close');
+  assert.equal(chf.live,false);
+  assert.equal(chf.stale,false);
+  assert.equal(chf.sourceUpdatedAt,'2026-12-27T00:00:00.000Z');
+  assert.deepEqual(chf.probabilities,{hike:53.9,hold:46.1,cut:0});
+  assert.equal(res.body.snapshotCount,5);
+  assert.equal(res.body.liveCount,0);
+  const boj=res.body.cards.find(x=>x.id==='BOJ');
+  const nz=res.body.cards.find(x=>x.id==='RBNZ');
+  assert.equal(boj.marketStatus,'unavailable');
+  assert.equal(nz.marketStatus,'unavailable');
+ }finally{
+  globalThis.fetch=originalFetch;
  }
 });
