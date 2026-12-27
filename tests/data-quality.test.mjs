@@ -4560,7 +4560,9 @@ test('25 Dec Tokyo core CPI and Japan November unemployment clear overdue with p
   assert.equal(novUnemployment.verificationStatus,'verified-primary');
   assert.equal(novUnemployment.sourceUrl,'https://www.stat.go.jp/data/roudou/sokuhou/tsuki/pdf/gaiyou.pdf');
   assert.equal(novUnemployment.sourceUpdatedAt,'2026-12-24T23:30:00Z');
-  assert.equal(archive.audit.previousBackfill.addedRows,1);
+  const unemploymentBackfill=archive.audit.backfillHistory.find(x=>x.date==='2026-12-25'&&/Added one primary-verified JPY monthly unemployment observation/.test(x.notes||''));
+  assert.ok(unemploymentBackfill,'the JPY November unemployment backfill remains traceable after later archive backfills');
+  assert.equal(unemploymentBackfill.addedRows,1);
   assert.equal(out.events.filter(e=>e.currency==='JPY'&&String(e.date||'').startsWith('2026-12-25')&&e.releaseState==='overdue').length,0);
   assert.equal(pastScheduledG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
   assert.equal(awaitingConfirmationG10Events(out.events,now.toISOString()).filter(e=>e.currency==='JPY').length,0);
