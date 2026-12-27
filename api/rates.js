@@ -131,7 +131,7 @@ async function fetchBankSnapshot(bank){
   const checkedAt=new Date().toISOString();
   try{
     const supported=['FED','ECB','BOE','RBA','SNB'].includes(bank.id);
-    if(!supported){const reasons={BOJ:'Provider first-meeting date 19 Jan 2027 conflicts with the official BoJ meeting dates 21–22 Jan 2027.',BOC:'No explicit, date-stamped next-meeting probability distribution is published.',RBNZ:'Provider first-meeting date 17 Feb 2027 conflicts with the official RBNZ decision date 10 Feb 2027.',RIKSBANK:'No supported, date-stamped per-meeting probability source is available.',SNB:'Provider explicitly blends analyst consensus, macro indicators and thin SARON futures; not a pure market-implied probability.',NORGES:'No supported, date-stamped per-meeting probability source is available.'};throw new Error(reasons[bank.id]||'No supported per-bank market-probability series for this currency');}
+    if(!supported){const reasons={BOJ:'Provider first-meeting date 19 Jan 2027 conflicts with the official BoJ meeting dates 21–22 Jan 2027.',BOC:'No explicit, date-stamped next-meeting probability distribution is published.',RBNZ:'Provider first-meeting date 17 Feb 2027 conflicts with the official RBNZ decision date 10 Feb 2027.',RIKSBANK:'No supported, date-stamped per-meeting probability source is available.',NORGES:'No supported, date-stamped per-meeting probability source is available.'};throw new Error(reasons[bank.id]||'No supported per-bank market-probability series for this currency');}
     const sourceText=await fetchText(bank.url);
     const sourceUpdatedAt=parseSourceDate(sourceText,new Date(checkedAt));
     if(!sourceUpdatedAt)throw new Error('Per-bank source date is not explicitly verifiable');
