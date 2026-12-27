@@ -5271,7 +5271,8 @@ test('RBA 31 Dec 2026 monthly exchange-rate release retains an approximate offic
   const rows=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Exchange Rates - Monthly - F11 · Dec 2026');
   assert.equal(rows.length,1,mode+' should contain one month-end RBA exchange-rate release');
   assert.equal(rows[0].date,'2026-12-31T06:00:00+01:00');
-  assert.equal(rows[0].timeLabel,'After 06:00 CET');
+  assert.equal(rows[0].time,'After 06:00 CET');
+  assert.equal(rows[0].label,'Scheduled · approximate time');
   assert.equal(rows[0].releaseTimeVerified,false);
   assert.equal(rows[0].verificationStatus,'official-schedule');
   assert.equal(rows[0].actual,'—');
