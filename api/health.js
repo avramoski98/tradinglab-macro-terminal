@@ -76,6 +76,11 @@ export function awaitingConfirmationCommodityEvents(events){
  return (events||[]).filter(e=>String(e.releaseState||e.status||'').toLowerCase()==='awaiting-confirmation')
   .map(e=>({date:e.date,currency:e.currency,event:e.event,releaseState:e.releaseState||e.status||null,label:e.label||null,source:e.source||null,verificationStatus:e.verificationStatus||null}));
 }
+export function serviceSourceTimestamp(name,data){
+ if(data?.sourceUpdatedAt)return data.sourceUpdatedAt;
+ if(name==='news'&&data?.latestPublishedAt)return data.latestPublishedAt;
+ return null;
+}
 function periodKey(row){
  const ref=String(row.reference||'');
  if(/^\d{4}-Q[1-4]$/.test(ref))return ref;
@@ -225,7 +230,7 @@ export default async function handler(req,res){
     const fresh=Number(d.freshItemCount)>0&&Number.isFinite(latest)&&age>=-5*60000&&age<=48*60*60*1000;
     if(!fresh||!(d.financialJuiceLive===true||d.reutersLive===true)){ready=false;reason='No live news provider returned a verifiable publication within 48 hours';}
    }
-   checks.push({service:name,ready,httpStatus:status,mode:d.mode||null,reason,overdue,overdueEvents,pastScheduled:pastScheduledEvents.length,pastScheduledEvents,awaitingConfirmation:awaitingConfirmationEvents.length,awaitingConfirmationEvents,sourceUpdatedAt:d.sourceUpdatedAt||null});
+   checks.push({service:name,ready,httpStatus:status,mode:d.mode||null,reason,overdue,overdueEvents,pastScheduled:pastScheduledEvents.length,pastScheduledEvents,awaitingConfirmation:awaitingConfirmationEvents.length,awaitingConfirmationEvents,sourceUpdatedAt:serviceSourceTimestamp(name,d)});
   }catch(e){
    checks.push({service:name,ready:false,reason:'timeout or invalid response',error:String(e?.message||e)});
   }
