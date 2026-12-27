@@ -5126,3 +5126,30 @@ test('BoJ official January statistical schedule is complete, source-linked and t
   }
  }
 });
+
+
+test('Norges Bank, RBA and Bank of Canada official upcoming events are scheduled with verified times or TBA',()=>{
+ const expected=[
+  ['2026-12-30T10:00:00+01:00',/^Publication of Foreign Exchange Transactions for Jan 2027$/,true,'https://www.norges-bank.no/en/news-events/calendar/?tab=calendar'],
+  ['2027-02-11T18:00:00+01:00',/^Annual Address by Governor Ida Wolden Bache · 2027$/,true,'https://www.norges-bank.no/en/news-events/calendar/?tab=calendar'],
+  ['2027-02-25T10:00:00+01:00',/^Norges Bank Expectations Survey · Q1 2027$/,true,'https://www.norges-bank.no/en/news-events/calendar/?tab=calendar'],
+  ['2027-02-23T01:30:00+01:00',/^Minutes of the February 2027 Monetary Policy Board Meeting$/,true,'https://www.rba.gov.au/coming-up/index.html'],
+  ['2027-02-24T00:00:00+01:00',/^RBA Payments System Board Meeting · Feb 2027$/,false,'https://www.rba.gov.au/coming-up/index.html'],
+  ['2027-02-25T01:30:00+01:00',/^RBA Bulletin · Feb 2027$/,true,'https://www.rba.gov.au/coming-up/index.html'],
+  ['2027-02-09T00:00:00+01:00',/^Speech by Deputy Governor Nicolas Vincent · 9 Feb 2027$/,false,'https://www.bankofcanada.ca/markets/']
+ ];
+ for(const payload of [{mode:'schedule-fallback',events:[]},{mode:'live',events:[]}]){
+  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T00:45:00Z')});
+  for(const [date,match,timeVerified,url] of expected){
+   const rows=out.events.filter(e=>e.currency=== (url.includes('norges-bank')?'NOK':url.includes('rba.gov.au')?'AUD':'CAD')&&e.date===date&&match.test(e.event));
+   assert.equal(rows.length,1,'one official G10 schedule row for '+match+' in '+payload.mode);
+   const row=rows[0];
+   assert.equal(row.releaseState,'scheduled');
+   assert.equal(row.verificationStatus,'official-schedule');
+   assert.equal(row.releaseTimeVerified,timeVerified);
+   assert.equal(row.sourceUrl,url);
+   assert.equal(row.actual,'—');
+   assert.equal(row.forecast,'—');
+  }
+ }
+});
