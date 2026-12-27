@@ -3441,20 +3441,21 @@ test('per-currency Weekly Focus retains same-day TBA high-impact events',()=>{
 });
 
 
-test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from original DOL releases',()=>{
+test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from the latest DOL revised history',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  const rows=archive.currencies.USD.filter(x=>x.event==='Initial Jobless Claims'&&x.frequency==='weekly'&&/^2026-(10-31|11-(07|14|21|28)|12-(05|12|19))$/.test(x.reference)).sort((a,b)=>a.reference.localeCompare(b.reference));
  assert.equal(rows.length,8);
  assert.deepEqual(rows.map(x=>[x.reference,x.actual]),[
-  ['2026-10-31',191],['2026-11-07',202],['2026-11-14',203],['2026-11-21',191],['2026-11-28',181],['2026-12-05',195],['2026-12-12',181],['2026-12-19',181]
+  ['2026-10-31',191],['2026-11-07',202],['2026-11-14',202],['2026-11-21',191],['2026-11-28',181],['2026-12-05',195],['2026-12-12',181],['2026-12-19',181]
  ]);
  assert.ok(rows.every(x=>x.verificationStatus==='verified-primary'&&(x.sourceUrl==='https://www.dol.gov/ui/data.pdf'||x.sourceUrl.startsWith('https://oui.doleta.gov/press/2026/'))&&x.releaseDate&&x.sourceUpdatedAt&&x.verifiedAt));
  assert.equal(rows.find(x=>x.reference==='2026-11-07').revisionVintage,'2026-11-19');
+ assert.equal(rows.find(x=>x.reference==='2026-11-14').revisionVintage,'2026-12-23');
  assert.match(rows.find(x=>x.reference==='2026-11-07').notes,/revised upward to 202K/);
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
- assert.equal(archive.audit.total,577);
- assert.equal(archive.audit.verified,557);
+ assert.equal(archive.audit.total,589);
+ assert.equal(archive.audit.verified,578);
 });
 
 
@@ -3504,8 +3505,10 @@ test('G10 monthly history backfills official missing observations without fabric
  assert.ok(spiiBackfill);
  assert.equal(spiiBackfill.addedRows,8);
  assert.equal(spiiBackfill.verifiedPrimaryRows,8);
- assert.equal(archive.audit.lastBackfill.addedRows,8);
- assert.equal(archive.audit.primaryVerified,522);
+ assert.equal(archive.audit.lastBackfill.addedRows,12);
+ assert.equal(archive.audit.lastBackfill.updatedRows,10);
+ assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,21);
+ assert.equal(archive.audit.primaryVerified,543);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
  assert.match(spiiBackfill.notes,/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026 from the latest official November PDF/);
@@ -4608,7 +4611,9 @@ test('25 Dec MLIT November Housing Starts is primary-verified in live and fallba
  assert.deepEqual(history.map(x=>x.reference),['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11']);
  assert.deepEqual(history.map(x=>x.actual),[11.4,33.9,18.6,8.2,6.1,-2.7,-10.0,4.9]);
  assert.ok(history.every(x=>x.verificationStatus==='verified-primary'&&x.sourceUrl==='https://www.mlit.go.jp/report/press/content/kencha811.pdf'&&x.releaseDate&&x.sourceUpdatedAt&&x.referenceDate));
- assert.equal(archive.audit.lastBackfill.addedRows,8);
+ const housingBackfill=archive.audit.backfillHistory.find(x=>/Added eight primary-verified JPY monthly Growth observations for Housing Starts/.test(x.notes));
+ assert.ok(housingBackfill);
+ assert.equal(housingBackfill.addedRows,8);
 });
 
 
