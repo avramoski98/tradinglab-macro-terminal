@@ -1389,14 +1389,14 @@ test('Sunday Gulf closing prices confirm regional risk-off without inventing oil
 
 
 test('Weekly Focus explicitly includes BoC, all five rate decisions and the next high-impact data',()=>{
- assert.ok(html.includes('Official Cash Rate|RBNZ Press Conference'));
+ assert.ok(html.includes('Official Cash Rate|RBNZ Official Cash Rate|RBNZ Press Conference'));
  assert.ok(html.includes('Overnight Rate|BOC Press Conference'));
  assert.ok(html.includes('Federal Funds Rate|FOMC'));
  assert.ok(html.includes('Main Refinancing Rate|ECB Press Conference'));
  assert.ok(html.includes('BOJ Policy Rate|BOJ'));
  assert.ok(html.includes('Advance GDP q.q'));
  assert.ok(html.includes('Employment Cost Index'));
- assert.ok(html.includes('.slice(0,16)'));
+ assert.ok(html.includes('.slice(0,24)'));
 });
 
 
