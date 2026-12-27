@@ -5155,17 +5155,20 @@ test('Norges Bank, RBA and Bank of Canada official upcoming events are scheduled
 });
 
 
-test('RBA and Bank of Canada official statistical releases are present with CET conversions',()=>{
+test('RBA and Bank of Canada official statistical releases are present with correct holiday-adjusted CET times',()=>{
  const expected=[
-  ['AUD','2027-01-05T06:30:00+01:00',/^RBA Official Reserve Assets · Jan 2027$/,'https://www.rba.gov.au/schedules-events/','06:30'],
-  ['AUD','2027-01-08T01:30:00+01:00',/^RBA Retail Payments Statistics · Jan 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-01-05T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-01-12T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-01-10T01:30:00+01:00',/^RBA Chart Pack · Jan 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
-  ['AUD','2027-02-01T06:30:00+01:00',/^RBA Index of Commodity Prices · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','06:30'],
-  ['AUD','2027-02-05T06:30:00+01:00',/^RBA Official Reserve Assets · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','06:30'],
-  ['AUD','2027-02-08T01:30:00+01:00',/^RBA Retail Payments Statistics · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-01-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-01-29T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-02-01T06:30:00+01:00',/^RBA Index of Commodity Prices$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-02-05T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-02-08T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-02-09T04:30:00+01:00',/^RBA Statement on Monetary Policy · Feb 2027$/,'https://www.rba.gov.au/coming-up/','04:30'],
   ['AUD','2027-02-10T01:30:00+01:00',/^RBA Chart Pack · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
-  ['AUD','2027-02-26T01:30:00+01:00',/^RBA Financial Aggregates · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
-  ['AUD','2027-02-26T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-02-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-02-26T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['CAD','2027-02-10T19:30:00+01:00',/^Bank of Canada Summary of Deliberations · Feb 2027$/,'https://www.bankofcanada.ca/press/upcoming-events/','19:30'],
   ['CAD','2027-02-19T16:30:00+01:00',/^Bank of Canada Senior Loan Officer Survey · Q4 2026$/,'https://www.bankofcanada.ca/press/upcoming-events/','16:30']
  ];
@@ -5183,5 +5186,6 @@ test('RBA and Bank of Canada official statistical releases are present with CET 
    assert.equal(row.actual,'—');
    assert.equal(row.forecast,'—');
   }
+  assert.equal(out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Retail Payments Statistics'&&e.date.startsWith('2027-01-08')).length,0,'RBA January retail payments release is holiday-adjusted to 12 Jan');
  }
 });
