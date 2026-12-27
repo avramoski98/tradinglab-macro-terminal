@@ -5192,7 +5192,6 @@ test('RBA and Bank of Canada official statistical releases are present with corr
  const expected=[
   ['AUD','2027-01-07T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-01-12T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
-  ['AUD','2027-01-29T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-01-29T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-02-01T06:30:00+01:00',/^RBA Index of Commodity Prices$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-02-05T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
@@ -5202,6 +5201,12 @@ test('RBA and Bank of Canada official statistical releases are present with corr
   ['AUD','2027-03-24T01:30:00+01:00',/^RBA Chart Pack · Mar 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-03-01T06:30:00+01:00',/^RBA Index of Commodity Prices$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-03-05T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-03-08T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-03-25T01:30:00+01:00',/^RBA Financial Stability Review · Mar 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-03-31T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-03-31T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['CAD','2027-02-10T19:30:00+01:00',/^Bank of Canada Summary of Deliberations · Feb 2027$/,'https://www.bankofcanada.ca/press/upcoming-events/','19:30'],
   ['CAD','2027-02-19T16:30:00+01:00',/^Bank of Canada Senior Loan Officer Survey · Q4 2026$/,'https://www.bankofcanada.ca/press/upcoming-events/','16:30']
  ];
@@ -5234,7 +5239,8 @@ test('RBA February and March 2027 Chart Packs and Financial Aggregates match the
  const chartPacks=out.events.filter(e=>e.currency==='AUD'&&/^RBA Chart Pack/.test(e.event||''));
  assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00'],['RBA Chart Pack · Mar 2027','2027-03-24T01:30:00+01:00']]);
  const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
- assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T01:30:00+01:00']);
+ assert.deepEqual(aggregates.map(e=>e.date),['2027-02-26T01:30:00+01:00','2027-03-31T01:30:00+01:00']);
+ assert.equal(aggregates.some(e=>e.date.startsWith('2027-01')),false,'RBA official schedule has no January 2027 Financial Aggregates release');
  assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
 });
 
