@@ -1,10 +1,10 @@
 import {regimeHighImpact,categories,fetchRSS} from '../api/news.js';
-import commodityCalendar,{commodityFeedMode} from '../api/commodity-calendar.js';
+import commodityCalendar from '../api/commodity-calendar.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
-import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
-import {calendarFeedMode} from '../lib/calendar-legacy.mjs';
+import calendarHandler,{applyVerifiedReleaseOverlay} from '../api/calendar.js';
+
 import {pastScheduledG10Events,awaitingConfirmationG10Events,awaitingConfirmationCommodityEvents,serviceSourceTimestamp} from '../api/health.js';
 
 
@@ -26,18 +26,16 @@ test('FinancialJuice RSS retries one transient 429 without weakening publication
 });
 
 
-test('G10 calendar is LIVE only when both weekly provider feeds resolve',()=>{
- assert.equal(calendarFeedMode(true,true),'live');
- assert.equal(calendarFeedMode(true,false),'partial-live');
- assert.equal(calendarFeedMode(false,true),'partial-live');
- assert.equal(calendarFeedMode(false,false),'schedule-fallback');
-});
-
-test('commodity calendar is LIVE only when both weekly provider feeds return valid arrays',()=>{
- assert.equal(commodityFeedMode(true,true),'live');
- assert.equal(commodityFeedMode(true,false),'partial-live');
- assert.equal(commodityFeedMode(false,true),'partial-live');
- assert.equal(commodityFeedMode(false,false),'schedule-fallback');
+test('G10 calendar reports partial-live when one weekly feed is unavailable',async()=>{
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async url=>String(url).includes('thisweek')?new Response('[]',{status:200,headers:{'Content-Type':'application/json'}}):new Response('',{status:503});
+ const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}};
+ try{
+  await calendarHandler({url:'/api/calendar'},res);
+  assert.equal(res.statusCode,200);
+  assert.equal(res.body.mode,'partial-live');
+  assert.deepEqual(res.body.providerStatus,{thisWeek:'ok',nextWeek:'unavailable'});
+ }finally{globalThis.fetch=originalFetch}
 });
 
 test('commodity calendar reports partial-live when one weekly feed is unavailable',async()=>{
@@ -1333,7 +1331,7 @@ test('official Japan Oct 6 Ueda speech and Oct 8 Economy Watchers are released w
 });
 
 test('Weekly Focus clearly separates live weekly catalysts from the archived 3M baseline',()=>{
- assert.ok(html.includes("sourceMode==='live'?'LIVE CALENDAR':'SCHEDULE FALLBACK'"));
+ assert.ok(html.includes("sourceMode==='partial-live'?'PARTIAL LIVE · ONE WEEK FEED UNAVAILABLE':'SCHEDULE FALLBACK'"));
  assert.ok(html.includes('/ ARCHIVED 3M BASE'));
  assert.ok(html.includes('Currency Focus · Verified releases + upcoming high-impact events'));
  assert.ok(html.includes('the 3M currency baseline is archived; weekly catalysts are separate'));
