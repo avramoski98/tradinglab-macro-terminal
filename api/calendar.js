@@ -2845,7 +2845,7 @@ const OFFICIAL_UPCOMING=[
 
 
  // BEA Q1 2027 official release schedule, last updated 26 Dec 2026.
-// All 08:30 ET publications are 14:30 CET (Europe/Skopje).
+// Times are converted to Europe/Skopje local time; U.S. and European DST transitions differ in March.
 {date:'2027-01-07T14:30:00+01:00',ccy:'USD',
  event:'U.S. International Trade in Goods and Services · Nov 2026',
  match:/^(?:U\.S\. )?International Trade in Goods and Services(?: ·.*)?$/i,
@@ -2888,19 +2888,19 @@ const OFFICIAL_UPCOMING=[
  importance:'MED',source:'U.S. Bureau of Economic Analysis · 2027 release schedule, 9 Mar 2027 08:30 ET',
  url:'https://www.bea.gov/news/schedule/next-year',
  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'14:30',scheduleVerificationStatus:'official-schedule'},
-{date:'2027-03-24T14:30:00+01:00',ccy:'USD',
+{date:'2027-03-24T13:30:00+01:00',ccy:'USD',
  event:'U.S. International Transactions and Investment Position · Q4 2026',
  match:/^(?:U\.S\. )?International Transactions and Investment Position(?: ·.*)?$/i,
  importance:'MED',source:'U.S. Bureau of Economic Analysis · 2027 release schedule, 24 Mar 2027 08:30 ET',
  url:'https://www.bea.gov/news/schedule/next-year',
- fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'14:30',scheduleVerificationStatus:'official-schedule'},
-{date:'2027-03-31T14:30:00+01:00',ccy:'USD',
+ fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'13:30',scheduleVerificationStatus:'official-schedule'},
+{date:'2027-03-31T14:30:00+02:00',ccy:'USD',
  event:'GDP (Third Estimate) · Q4 2026',
  match:/^(?:GDP \(Third Estimate\)|Third GDP q\/q|GDP.*Third Estimate|Gross Domestic Product.*Third Estimate)(?: ·.*)?$/i,
  importance:'HIGH',source:'U.S. Bureau of Economic Analysis · 2027 release schedule, 31 Mar 2027 08:30 ET',
  url:'https://www.bea.gov/news/schedule/next-year',
  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'14:30',scheduleVerificationStatus:'official-schedule'},
-{date:'2027-03-31T14:30:00+01:00',ccy:'USD',
+{date:'2027-03-31T14:30:00+02:00',ccy:'USD',
  event:'Personal Income and Outlays · Feb 2027',
  match:/^Personal Income and Outlays(?: ·.*)?$/i,
  importance:'HIGH',source:'U.S. Bureau of Economic Analysis · 2027 release schedule, 31 Mar 2027 08:30 ET',
@@ -2908,7 +2908,7 @@ const OFFICIAL_UPCOMING=[
  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'14:30',scheduleVerificationStatus:'official-schedule'},
 
 // Official late-January / February G10 policy decisions and remaining BLS January releases.
- // All local timestamps are Europe/Skopje (CET, UTC+1). TBA stays explicitly unverified.
+ // All timestamps use Europe/Skopje local time; UTC offsets and labels reflect CET/CEST DST. TBA stays explicitly unverified.
  {date:'2027-01-04T05:00:00+01:00',ccy:'JPY',
   event:'Sources of Changes in Current Account Balances and Market Operations · Dec 2026',
   match:/^Sources of Changes in Current Account Balances and Market Operations(?: ·.*)?$/i,
@@ -3569,18 +3569,18 @@ const OFFICIAL_UPCOMING=[
   importance:'LOW',source:'Reserve Bank of Australia · Schedule of All Releases, 8 Mar 2027 11:30 AEDT (01:30 CET)',
   url:'https://www.rba.gov.au/schedules-events/',
   fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'01:30',scheduleVerificationStatus:'official-schedule'},
- {date:'2027-03-31T01:30:00+01:00',ccy:'AUD',
+ {date:'2027-03-31T02:30:00+02:00',ccy:'AUD',
   event:'RBA Financial Aggregates',
   match:/^RBA Financial Aggregates$/i,
-  importance:'MED',source:'Reserve Bank of Australia · Schedule of All Releases, 31 Mar 2027 11:30 AEDT (01:30 CET)',
+  importance:'MED',source:'Reserve Bank of Australia · Schedule of All Releases, 31 Mar 2027 11:30 AEDT (02:30 CEST)',
   url:'https://www.rba.gov.au/schedules-events/',
-  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'01:30',scheduleVerificationStatus:'official-schedule'},
- {date:'2027-03-31T06:30:00+01:00',ccy:'AUD',
+  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'02:30',scheduleVerificationStatus:'official-schedule'},
+ {date:'2027-03-31T07:30:00+02:00',ccy:'AUD',
   event:'RBA International Reserves and Foreign Currency Liquidity',
   match:/^RBA International Reserves and Foreign Currency Liquidity$/i,
-  importance:'LOW',source:'Reserve Bank of Australia · Schedule of All Releases, 31 Mar 2027 16:30 AEDT (06:30 CET)',
+  importance:'LOW',source:'Reserve Bank of Australia · Schedule of All Releases, 31 Mar 2027 16:30 AEDT (07:30 CEST)',
   url:'https://www.rba.gov.au/schedules-events/',
-  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'06:30',scheduleVerificationStatus:'official-schedule'},
+  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'07:30',scheduleVerificationStatus:'official-schedule'},
 
  {date:'2027-02-10T19:30:00+01:00',ccy:'CAD',
   event:'Bank of Canada Summary of Deliberations · Feb 2027',
