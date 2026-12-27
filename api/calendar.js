@@ -3791,6 +3791,18 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   const officialFomc=uniqueRows.find(v=>sameFomcRelease(v)&&/federalreserve\.gov/i.test(String(v.sourceUrl||'')));
   const preferredFomc=verifiedFomc||officialFomc;
   const duplicateFomcMinutes=!!preferredFomc&&sameFomcRelease(e)&&e!==preferredFomc;
+  // ForexFactory's generic "BOJ Summary of Opinions" alias and the Bank of Japan's
+  // meeting-specific official schedule row describe the same publication.
+  // Prefer a source-verified released row; otherwise keep the official BoJ row.
+  const sameBojOpinions=v=>v.currency==='JPY'&&
+   String(v.date||'').slice(0,10)===String(e.date||'').slice(0,10)&&
+   String(v.date||'').slice(11,16)===String(e.date||'').slice(11,16)&&
+   /Summary of Opinions/i.test(String(v.event||''));
+  const verifiedBojOpinions=uniqueRows.find(v=>sameBojOpinions(v)&&v.releaseState==='released'&&
+   /^verified-(?:primary|secondary|secondary-publication)$/.test(v.verificationStatus||''));
+  const officialBojOpinions=uniqueRows.find(v=>sameBojOpinions(v)&&/boj\.or\.jp/i.test(String(v.sourceUrl||'')));
+  const preferredBojOpinions=verifiedBojOpinions||officialBojOpinions;
+  const duplicateBojOpinions=!!preferredBojOpinions&&sameBojOpinions(e)&&e!==preferredBojOpinions;
   const cbiDay=String(e.date||'').slice(0,10);
   const duplicateCbiPlaceholder=e.currency==='GBP'&&e.releaseState!=='released'&&
    e.verificationStatus==='official-schedule'&&e.actual==='—'&&/CBI/i.test(String(e.event||''))&&
@@ -3800,7 +3812,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     /CBI/i.test(String(v.event||''))&&
     ((cbiDay==='2026-12-18'&&/Industrial Trends/i.test(String(e.event||''))&&/Industrial Trends/i.test(String(v.event||'')))||
      (cbiDay==='2026-12-21'&&/Distributive Trades/i.test(String(e.event||''))&&/Distributive Trades/i.test(String(v.event||'')))));
-  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||duplicateFomcMinutes);
+  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||duplicateFomcMinutes||duplicateBojOpinions);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const verificationStamps=[...VERIFIED.map(entry=>entry.verifiedAt||VERIFIED_AT),...dedupedRows.map(entry=>entry.verifiedAt).filter(Boolean)].map(value=>Date.parse(value)).filter(Number.isFinite);
