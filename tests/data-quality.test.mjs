@@ -1430,11 +1430,44 @@ test('Weekly Focus policy matcher includes official fallback decision names with
   'Riksbank Policy Rate Decision & Monetary Policy Update · Nov',
   'Norges Bank Policy Rate Decision · Nov',
   'BoE Bank Rate Decision & MPC Minutes · Nov',
-  'US Employment Situation / Nonfarm Payrolls · Oct'
+  'US Employment Situation / Nonfarm Payrolls · Oct',
+  'Employment Situation · Dec 2026',
+  'CPI · Dec 2026',
+  'Bank of Canada Interest Rate Announcement and Monetary Policy Report · Jan 2027',
+  'FOMC Statement · Jan 26–27 2027',
+  'RBA Monetary Policy Decision · Feb 2027',
+  'RBNZ Monetary Policy Review and OCR Decision · Feb 2027',
+  'BoE Monetary Policy Decision and MPC Minutes · Feb 2027',
+  'ECB Monetary Policy Decision · Feb 2027',
+  'Riksbank Monetary Policy Decision and Monetary Policy Update · Feb 2027',
+  'Statement on Monetary Policy and Outlook Report · Jan 2027'
  ];
  for(const event of accepted)assert.equal(c.weeklyPolicyEventName(event),true,event);
  for(const event of ['Consumer Confidence','EIA Crude Oil Inventories','Retail Sales m/m'])assert.equal(c.weeklyPolicyEventName(event),false,event);
  assert.ok(html.includes('&&weeklyPolicyEventName(x[3])'),'Weekly Focus must use this matcher, not an older inline regex');
+});
+
+test('Weekly Focus keeps EXTREME provider events visible as high-impact catalysts',()=>{
+ const start=html.indexOf('function providerCalendarRows()');
+ const end=html.indexOf('function mergedCalendarRows()',start);
+ assert.ok(start>0&&end>start,'provider row normalizer must be independently testable');
+ const events=[
+  {date:'2027-01-08T14:30:00+01:00',currency:'USD',event:'Employment Situation · Dec 2026',importance:'EXTREME',releaseState:'scheduled',sourceUrl:'https://www.bls.gov/schedule/2027/01_sched_list.htm'},
+  {date:'2027-01-13T14:30:00+01:00',currency:'USD',event:'CPI · Dec 2026',importance:'EXTREME',releaseState:'scheduled',sourceUrl:'https://www.bls.gov/schedule/2027/01_sched_list.htm'},
+  {date:'2027-01-27T15:45:00+01:00',currency:'CAD',event:'Bank of Canada Interest Rate Announcement and Monetary Policy Report · Jan 2027',importance:'EXTREME',releaseState:'scheduled',sourceUrl:'https://www.bankofcanada.ca/press/upcoming-events/'},
+  {date:'2027-01-27T20:00:00+01:00',currency:'USD',event:'FOMC Statement · Jan 26–27 2027',importance:'EXTREME',releaseState:'scheduled',sourceUrl:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'},
+  {date:'2027-02-09T04:30:00+01:00',currency:'AUD',event:'RBA Monetary Policy Decision · Feb 2027',importance:'EXTREME',releaseState:'scheduled',sourceUrl:'https://www.rba.gov.au/schedules-events/'},
+  {date:'2027-02-10T02:00:00+01:00',currency:'NZD',event:'RBNZ Monetary Policy Review and OCR Decision · Feb 2027',importance:'EXTREME',releaseState:'scheduled',sourceUrl:'https://www.rbnz.govt.nz/monetary-policy/monetary-policy-decisions'}
+ ];
+ const c={liveEvents:events,ORDER:['USD','CAD','AUD','NZD'],STATIC_CAL:[],calendarEventDescription:()=>'',calendarEventMatch:()=>false,catalystKind:()=> 'MACRO',rankingCatalyst:()=>false};
+ vm.createContext(c);
+ vm.runInContext(html.slice(start,end),c);
+ const rows=c.providerCalendarRows();
+ for(const event of events){
+  const row=rows.find(x=>x[3]===event.event);
+  assert.ok(row,'provider EXTREME event must not be dropped: '+event.event);
+  assert.equal(row[7],'HIGH',event.event+' must retain HIGH impact');
+ }
 });
 
 test('Weekly Focus deduplicates Consumer Confidence aliases and prefers the primary Conference Board record',()=>{
