@@ -5234,7 +5234,7 @@ test('RBA February and March 2027 Chart Packs and Financial Aggregates match the
  const chartPacks=out.events.filter(e=>e.currency==='AUD'&&/^RBA Chart Pack/.test(e.event||''));
  assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00'],['RBA Chart Pack · Mar 2027','2027-03-24T01:30:00+01:00']]);
  const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
- assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00']);
+ assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T01:30:00+01:00']);
  assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
 });
 
@@ -5243,7 +5243,7 @@ test('RBA January 2027 Official Reserve Assets uses 7 Jan and normalizes the sta
  const payload={mode:'live',events:[{date:'2027-01-05T06:30:00+01:00',currency:'AUD',event:'RBA Official Reserve Assets',releaseState:'scheduled',importance:'LOW'}]};
  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:41:00Z')});
  const rows=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Official Reserve Assets');
- assert.deepEqual(rows.map(e=>e.date).sort(),['2027-01-07T06:30:00+01:00','2027-02-05T06:30:00+01:00']);
+ assert.deepEqual(rows.map(e=>e.date).sort(),['2027-01-07T06:30:00+01:00','2027-02-05T06:30:00+01:00','2027-03-05T06:30:00+01:00']);
  assert.equal(rows.some(e=>e.date==='2027-01-05T06:30:00+01:00'),false);
  assert.equal(rows[0].verificationStatus,'official-schedule');
  assert.equal(rows[0].releaseTimeVerified,true);
