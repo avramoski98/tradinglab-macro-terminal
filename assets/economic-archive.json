@@ -12571,12 +12571,12 @@
       "date": "2026-12-27",
       "addedRows": 12,
       "updatedRows": 10,
-      "verifiedPrimaryRows": 22,
+      "verifiedPrimaryRows": 21,
       "officialSources": [
         "U.S. Department of Labor, Employment and Training Administration — Unemployment Insurance Weekly Claims, 23 Dec 2026 release, seasonally adjusted 52-week history: https://oui.doleta.gov/press/2026/122326.pdf",
         "U.S. Department of Labor, ETA — Weekly Claims release archive and publication schedule: https://oui.doleta.gov/unemploy/claims_arch.asp"
       ],
-      "notes": "Backfilled USD Initial Jobless Claims (seasonally adjusted, thousands) for week-ending 6 Jun–19 Dec 2026 to 29 primary-verified weekly observations. Added 12 missing weeks and upgraded 9 legacy-unverified records using the latest revised values in the official 23 Dec 2026 DOL 52-week table. Original release dates follow the official weekly schedule (Thursday, with holiday adjustments on 25 Nov and 23 Dec). No forecast or consensus was inferred."
+      "notes": "Backfilled USD Initial Jobless Claims (seasonally adjusted, thousands) for week-ending 6 Jun–19 Dec 2026 to 29 primary-verified weekly observations. Added 12 missing weeks, upgraded 9 legacy-unverified records, and corrected 1 previously verified value to the latest revised DOL figure (week ending 14 Nov: 203K → 202K). Values are cross-checked against the official 23 Dec 2026 DOL 52-week table. Original release dates follow the official weekly schedule (Thursday, with holiday adjustments on 25 Nov and 23 Dec). No forecast or consensus was inferred."
     },
     "provenanceComplete": 578,
     "undatedVerified": 0,
@@ -12656,12 +12656,12 @@
         "date": "2026-12-27",
         "addedRows": 12,
         "updatedRows": 10,
-        "verifiedPrimaryRows": 22,
+        "verifiedPrimaryRows": 21,
         "officialSources": [
           "U.S. Department of Labor, Employment and Training Administration — Unemployment Insurance Weekly Claims, 23 Dec 2026 release, seasonally adjusted 52-week history: https://oui.doleta.gov/press/2026/122326.pdf",
           "U.S. Department of Labor, ETA — Weekly Claims release archive and publication schedule: https://oui.doleta.gov/unemploy/claims_arch.asp"
         ],
-        "notes": "Backfilled USD Initial Jobless Claims (seasonally adjusted, thousands) for week-ending 6 Jun–19 Dec 2026 to 29 primary-verified weekly observations. Added 12 missing weeks and upgraded 9 legacy-unverified records using the latest revised values in the official 23 Dec 2026 DOL 52-week table. Original release dates follow the official weekly schedule (Thursday, with holiday adjustments on 25 Nov and 23 Dec). No forecast or consensus was inferred."
+        "notes": "Backfilled USD Initial Jobless Claims (seasonally adjusted, thousands) for week-ending 6 Jun–19 Dec 2026 to 29 primary-verified weekly observations. Added 12 missing weeks, upgraded 9 legacy-unverified records, and corrected 1 previously verified value to the latest revised DOL figure (week ending 14 Nov: 203K → 202K). Values are cross-checked against the official 23 Dec 2026 DOL 52-week table. Original release dates follow the official weekly schedule (Thursday, with holiday adjustments on 25 Nov and 23 Dec). No forecast or consensus was inferred."
       }
     ]
   }
