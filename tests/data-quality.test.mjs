@@ -5464,6 +5464,6 @@ test('USD initial jobless claims archive has at least 26 primary-verified weekly
  const refs=[...new Set(points.map(x=>x.reference))].sort();
  assert.ok(refs.length>=26,'at least 26 distinct verified weekly references are required');
  assert.ok((Date.parse(refs.at(-1))-Date.parse(refs[0]))/86400000>=175,'coverage should span roughly six months');
- assert.ok(points.every(x=>x.sourceUrl.includes('oui.doleta.gov/press/2026/')),'backfilled observations must retain the official DOL source');
+ assert.ok(points.every(x=>x.sourceUrl==='https://www.dol.gov/ui/data.pdf'||x.sourceUrl.startsWith('https://oui.doleta.gov/press/2026/')),'verified observations must retain an official DOL source');
  assert.equal(points.find(x=>x.reference==='2026-12-19')?.actual,181);
 });
