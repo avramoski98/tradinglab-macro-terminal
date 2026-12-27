@@ -4623,7 +4623,7 @@ test('last-market-close rate snapshots remain visible but are never marked live'
  const source=html.slice(html.indexOf('function rateValues'),html.indexOf('function rateOutcome'));
  const c={Date,localStorage:{getItem:()=>null,setItem:()=>{}},RATE_SNAPSHOT_KEY:'rates-test'};
  vm.createContext(c);vm.runInContext(source,c);
- const payload={cards:[{id:'FED',live:false,stale:false,marketStatus:'last-market-close',sourceUpdatedAt:'2026-12-24T00:00:00.000Z',rows:[{rate:'4.00–4.25%',latest:14.6}]}]};
+ const payload={cards:[{id:'FED',live:false,stale:false,marketStatus:'last-market-close',sourceUpdatedAt:'2026-12-26T00:00:00.000Z',rows:[{rate:'4.00–4.25%',latest:14.6}]}]};
  const result=c.rateHistory(payload);
  assert.equal(result.cards[0].live,false);
  assert.equal(result.cards[0].stale,false);
