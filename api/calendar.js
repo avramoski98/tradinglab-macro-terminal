@@ -3724,6 +3724,18 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   const duplicateGermanImport=e.currency==='EUR'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/^German Import Prices m\/m(?: ·.*)?$/i.test(String(e.event||''))&&!!germanPrimary&&e!==germanPrimary;
   const ubsAwaiting=uniqueRows.find(v=>v.currency==='CHF'&&String(v.date||'').slice(0,10)==='2026-12-23'&&/UBS Economic Expectations/i.test(String(v.event||''))&&v.releaseState==='awaiting-confirmation');
   const duplicateUbs=e.currency==='CHF'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/UBS Economic Expectations/i.test(String(e.event||''))&&!!ubsAwaiting&&e!==ubsAwaiting;
+  // ForexFactory's "FOMC Meeting Minutes" and the Fed's official
+  // "FOMC Minutes · [meeting dates]" row describe the same publication.
+  // Prefer a source-verified released row; otherwise keep the official Fed schedule row.
+  const sameFomcRelease=v=>v.currency==='USD'&&
+   String(v.date||'').slice(0,10)===String(e.date||'').slice(0,10)&&
+   String(v.date||'').slice(11,16)===String(e.date||'').slice(11,16)&&
+   /^FOMC (?:Meeting )?Minutes(?: ·.*)?$/i.test(String(v.event||''));
+  const verifiedFomc=uniqueRows.find(v=>sameFomcRelease(v)&&v.releaseState==='released'&&
+   /^verified-(?:primary|secondary|secondary-publication)$/.test(v.verificationStatus||''));
+  const officialFomc=uniqueRows.find(v=>sameFomcRelease(v)&&/federalreserve\\.gov/i.test(String(v.sourceUrl||'')));
+  const preferredFomc=verifiedFomc||officialFomc;
+  const duplicateFomcMinutes=!!preferredFomc&&sameFomcRelease(e)&&e!==preferredFomc;
   const cbiDay=String(e.date||'').slice(0,10);
   const duplicateCbiPlaceholder=e.currency==='GBP'&&e.releaseState!=='released'&&
    e.verificationStatus==='official-schedule'&&e.actual==='—'&&/CBI/i.test(String(e.event||''))&&
@@ -3733,7 +3745,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     /CBI/i.test(String(v.event||''))&&
     ((cbiDay==='2026-12-18'&&/Industrial Trends/i.test(String(e.event||''))&&/Industrial Trends/i.test(String(v.event||'')))||
      (cbiDay==='2026-12-21'&&/Distributive Trades/i.test(String(e.event||''))&&/Distributive Trades/i.test(String(v.event||'')))));
-  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs);
+  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||duplicateFomcMinutes);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const verificationStamps=[...VERIFIED.map(entry=>entry.verifiedAt||VERIFIED_AT),...dedupedRows.map(entry=>entry.verifiedAt).filter(Boolean)].map(value=>Date.parse(value)).filter(Number.isFinite);
