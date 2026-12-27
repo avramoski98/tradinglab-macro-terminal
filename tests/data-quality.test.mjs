@@ -5473,9 +5473,9 @@ test('USD initial jobless claims archive has at least 26 primary-verified weekly
 
 test('25 Dec 2026 Tokyo CPI and Japan labour releases remain primary-verified in static calendar and Weekly Focus fallback',()=>{
  const html=fs.readFileSync('index.html','utf8');
- const calStart=html.indexOf('const STATIC_CAL=['),calEnd=html.indexOf('\n ];',calStart);
+ const calStart=html.indexOf('const STATIC_CAL=['),calEnd=html.indexOf('\n]',calStart);
  assert.ok(calStart>=0&&calEnd>calStart,'STATIC_CAL exists');
- const calendarRows=vm.runInNewContext(html.slice(calStart+'const STATIC_CAL='.length,calEnd+4));
+ const calendarRows=vm.runInNewContext(html.slice(calStart+'const STATIC_CAL='.length,calEnd+2));
  const expected=[
   ['Tokyo Core CPI y/y · Dec 2026','3.1%'],
   ['Japan Unemployment Rate · Nov 2026','2.5%'],
