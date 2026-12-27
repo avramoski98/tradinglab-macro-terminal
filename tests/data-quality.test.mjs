@@ -5234,7 +5234,7 @@ test('RBA and Bank of Canada official statistical releases are present with corr
   ['AUD','2027-02-09T04:30:00+01:00',/^RBA Statement on Monetary Policy · Feb 2027$/,'https://www.rba.gov.au/coming-up/','04:30'],
   ['AUD','2027-02-10T01:30:00+01:00',/^RBA Chart Pack · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-03-24T01:30:00+01:00',/^RBA Chart Pack · Mar 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
-  ['AUD','2027-01-29T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-01-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-03-01T06:30:00+01:00',/^RBA Index of Commodity Prices$/,'https://www.rba.gov.au/schedules-events/','06:30'],
@@ -5290,7 +5290,7 @@ test('RBA January, February and March 2027 Financial Aggregates and Chart Packs 
  const chartPacks=out.events.filter(e=>e.currency==='AUD'&&/^RBA Chart Pack/.test(e.event||''));
  assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00'],['RBA Chart Pack · Mar 2027','2027-03-24T01:30:00+01:00']]);
  const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
- assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T01:30:00+01:00']);
+ assert.deepEqual(aggregates.map(e=>e.date),['2027-01-26T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T01:30:00+01:00']);
  assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
 });
 
