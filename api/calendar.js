@@ -3733,7 +3733,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
    /^FOMC (?:Meeting )?Minutes(?: ·.*)?$/i.test(String(v.event||''));
   const verifiedFomc=uniqueRows.find(v=>sameFomcRelease(v)&&v.releaseState==='released'&&
    /^verified-(?:primary|secondary|secondary-publication)$/.test(v.verificationStatus||''));
-  const officialFomc=uniqueRows.find(v=>sameFomcRelease(v)&&/federalreserve\\.gov/i.test(String(v.sourceUrl||'')));
+  const officialFomc=uniqueRows.find(v=>sameFomcRelease(v)&&/federalreserve\.gov/i.test(String(v.sourceUrl||'')));
   const preferredFomc=verifiedFomc||officialFomc;
   const duplicateFomcMinutes=!!preferredFomc&&sameFomcRelease(e)&&e!==preferredFomc;
   const cbiDay=String(e.date||'').slice(0,10);
