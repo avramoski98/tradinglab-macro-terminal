@@ -3,7 +3,8 @@ import commodityCalendar from '../api/commodity-calendar.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {numeric,normalizeRelease} from '../lib/economic-provider.mjs';
 import economic from '../api/economic.js';
-import {applyVerifiedReleaseOverlay} from '../api/calendar.js';
+import calendarHandler,{applyVerifiedReleaseOverlay} from '../api/calendar.js';
+
 import {pastScheduledG10Events,awaitingConfirmationG10Events,awaitingConfirmationCommodityEvents,serviceSourceTimestamp} from '../api/health.js';
 
 
@@ -21,6 +22,31 @@ test('FinancialJuice RSS retries one transient 429 without weakening publication
   assert.equal(calls,2,'one retry is made after a transient 429');
   assert.equal(items.length,1);
   assert.equal(items[0].title,'United States CPI Actual: 3.2% Forecast: 3.1% Previous: 3.0%');
+ }finally{globalThis.fetch=originalFetch}
+});
+
+
+test('G10 calendar reports partial-live when one weekly feed is unavailable',async()=>{
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async url=>String(url).includes('thisweek')?new Response(JSON.stringify([{title:'US CPI',event:'US CPI',country:'USD',date:'2026-12-28T14:30:00+01:00',impact:3}]),{status:200,headers:{'Content-Type':'application/json'}}):new Response('',{status:503});
+ const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}};
+ try{
+  await calendarHandler({url:'/api/calendar'},res);
+  assert.equal(res.statusCode,200);
+  assert.equal(res.body.mode,'partial-live');
+  assert.deepEqual(res.body.providerStatus,{thisWeek:'ok',nextWeek:'unavailable'});
+ }finally{globalThis.fetch=originalFetch}
+});
+
+test('commodity calendar reports partial-live when one weekly feed is unavailable',async()=>{
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async url=>String(url).includes('thisweek')?new Response(JSON.stringify([{title:'Crude Oil Inventories',event:'Crude Oil Inventories',country:'USD',date:'2026-12-30T16:30:00+01:00'}]),{status:200,headers:{'Content-Type':'application/json'}}):new Response('',{status:503});
+ const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}};
+ try{
+  await commodityCalendar({},res);
+  assert.equal(res.statusCode,200);
+  assert.equal(res.body.mode,'partial-live');
+  assert.deepEqual(res.body.providerStatus,{thisWeek:'ok',nextWeek:'unavailable'});
  }finally{globalThis.fetch=originalFetch}
 });
 
@@ -1305,7 +1331,7 @@ test('official Japan Oct 6 Ueda speech and Oct 8 Economy Watchers are released w
 });
 
 test('Weekly Focus clearly separates live weekly catalysts from the archived 3M baseline',()=>{
- assert.ok(html.includes("sourceMode==='live'?'LIVE CALENDAR':'SCHEDULE FALLBACK'"));
+ assert.ok(html.includes("sourceMode==='partial-live'?'PARTIAL LIVE · ONE WEEK FEED UNAVAILABLE':'SCHEDULE FALLBACK'"));
  assert.ok(html.includes('/ ARCHIVED 3M BASE'));
  assert.ok(html.includes('Currency Focus · Verified releases + upcoming high-impact events'));
  assert.ok(html.includes('the 3M currency baseline is archived; weekly catalysts are separate'));
