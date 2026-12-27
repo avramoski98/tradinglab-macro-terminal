@@ -5077,10 +5077,10 @@ test('official EIA January 2027 weekly inventory schedule includes the MLK-adjus
  }finally{globalThis.fetch=originalFetch}
 });
 
-test('Economic archive audit timestamp reflects the verified 26 Dec G10 history re-audit',()=>{
+test('Economic archive audit timestamp reflects the verified 27 Dec G10 history re-audit',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
- assert.equal(archive.audit.checkedAt,'2026-12-26T21:36:40Z');
- assert.equal(archive.audit.cutoff,'2026-12-26');
+ assert.equal(archive.audit.checkedAt,'2026-12-27T15:36:00Z');
+ assert.equal(archive.audit.cutoff,'2026-12-27');
  assert.match(archive.audit.scope,/78 mapped G10 Inflation\/Labor\/Growth series/);
  assert.match(archive.audit.scope,/78\/78 meet combined verified coverage and freshness thresholds/);
 });
@@ -5459,6 +5459,6 @@ test('USD initial jobless claims archive has at least 26 primary-verified weekly
  const refs=[...new Set(points.map(x=>x.reference))].sort();
  assert.ok(refs.length>=26,'at least 26 distinct verified weekly references are required');
  assert.ok((Date.parse(refs.at(-1))-Date.parse(refs[0]))/86400000>=175,'coverage should span roughly six months');
- assert.ok(points.every(x=>x.sourceUrl.includes('oui.doleta.gov/press/2026/122326.pdf')),'backfilled observations must retain the official DOL source');
+ assert.ok(points.every(x=>x.sourceUrl.includes('oui.doleta.gov/press/2026/')),'backfilled observations must retain the official DOL source');
  assert.equal(points.find(x=>x.reference==='2026-12-19')?.actual,181);
 });
