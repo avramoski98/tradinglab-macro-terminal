@@ -5234,7 +5234,7 @@ test('RBA February and March 2027 Chart Packs and Financial Aggregates match the
  const chartPacks=out.events.filter(e=>e.currency==='AUD'&&/^RBA Chart Pack/.test(e.event||''));
  assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00'],['RBA Chart Pack · Mar 2027','2027-03-24T01:30:00+01:00']]);
  const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
- assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00']);
+ assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00','2027-03-31T01:30:00+01:00']);
  assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
 });
 
@@ -5243,7 +5243,7 @@ test('RBA January 2027 Official Reserve Assets uses 7 Jan and normalizes the sta
  const payload={mode:'live',events:[{date:'2027-01-05T06:30:00+01:00',currency:'AUD',event:'RBA Official Reserve Assets',releaseState:'scheduled',importance:'LOW'}]};
  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:41:00Z')});
  const rows=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Official Reserve Assets');
- assert.deepEqual(rows.map(e=>e.date).sort(),['2027-01-07T06:30:00+01:00','2027-02-05T06:30:00+01:00']);
+ assert.deepEqual(rows.map(e=>e.date).sort(),['2027-01-07T06:30:00+01:00','2027-02-05T06:30:00+01:00','2027-03-05T06:30:00+01:00']);
  assert.equal(rows.some(e=>e.date==='2027-01-05T06:30:00+01:00'),false);
  assert.equal(rows[0].verificationStatus,'official-schedule');
  assert.equal(rows[0].releaseTimeVerified,true);
@@ -5263,5 +5263,31 @@ test('FOMC provider Minutes alias is deduplicated against the official Fed sched
   assert.equal(rows[0].event,'FOMC Minutes · 8–9 Dec 2026');
   assert.equal(rows[0].sourceUrl,'https://www.federalreserve.gov/newsevents/2026-december.htm');
   assert.equal(rows[0].releaseState,'scheduled');
+ }
+});
+
+
+test('RBA March 2027 official statistical releases are present with verified CET times in live and fallback calendars',()=>{
+ const expected=[
+  ['AUD','2027-03-01T06:30:00+01:00',/^RBA Index of Commodity Prices$/,'06:30'],
+  ['AUD','2027-03-05T06:30:00+01:00',/^RBA Official Reserve Assets$/,'06:30'],
+  ['AUD','2027-03-08T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'01:30'],
+  ['AUD','2027-03-31T01:30:00+01:00',/^RBA Financial Aggregates$/,'01:30'],
+  ['AUD','2027-03-31T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'06:30']
+ ];
+ for(const mode of ['live','schedule-fallback']){
+  const out=applyVerifiedReleaseOverlay({mode,events:[]},{includeFullSchedule:true,now:new Date('2026-12-27T07:00:00Z')});
+  for(const [ccy,date,match,time] of expected){
+   const rows=out.events.filter(e=>e.currency===ccy&&e.date===date&&match.test(e.event||''));
+   assert.equal(rows.length,1,mode+' should contain exactly one '+match+' release');
+   const row=rows[0];
+   assert.equal(row.releaseState,'scheduled');
+   assert.equal(row.verificationStatus,'official-schedule');
+   assert.equal(row.releaseTimeVerified,true);
+   assert.equal(row.time,time);
+   assert.equal(row.sourceUrl,'https://www.rba.gov.au/schedules-events/');
+   assert.equal(row.actual,'—');
+   assert.equal(row.forecast,'—');
+  }
  }
 });
