@@ -5190,7 +5190,7 @@ test('Norges Bank, RBA and Bank of Canada official upcoming events are scheduled
 
 test('RBA and Bank of Canada official statistical releases are present with correct holiday-adjusted CET times',()=>{
  const expected=[
-  ['AUD','2027-01-05T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2027-01-07T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-01-12T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-01-29T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-01-29T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
@@ -5199,7 +5199,7 @@ test('RBA and Bank of Canada official statistical releases are present with corr
   ['AUD','2027-02-08T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-09T04:30:00+01:00',/^RBA Statement on Monetary Policy · Feb 2027$/,'https://www.rba.gov.au/coming-up/','04:30'],
   ['AUD','2027-02-10T01:30:00+01:00',/^RBA Chart Pack · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
-  ['AUD','2027-02-24T01:30:00+01:00',/^RBA Chart Pack · Feb 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
+  ['AUD','2027-03-24T01:30:00+01:00',/^RBA Chart Pack · Mar 2027$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T01:30:00+01:00',/^RBA Financial Aggregates$/,'https://www.rba.gov.au/schedules-events/','01:30'],
   ['AUD','2027-02-26T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['CAD','2027-02-10T19:30:00+01:00',/^Bank of Canada Summary of Deliberations · Feb 2027$/,'https://www.bankofcanada.ca/press/upcoming-events/','19:30'],
@@ -5224,26 +5224,27 @@ test('RBA and Bank of Canada official statistical releases are present with corr
 });
 
 
-test('RBA February 2027 Chart Packs and Financial Aggregates match the official release schedule',()=>{
+test('RBA February and March 2027 Chart Packs and Financial Aggregates match the official release schedule',()=>{
  const payload={mode:'live',events:[
   {date:'2027-01-10T01:30:00+01:00',currency:'AUD',event:'RBA Chart Pack · Jan 2027',releaseState:'scheduled',importance:'MED'},
+  {date:'2027-02-24T01:30:00+01:00',currency:'AUD',event:'RBA Chart Pack · Feb 2027',releaseState:'scheduled',importance:'MED'},
   {date:'2027-01-26T01:30:00+01:00',currency:'AUD',event:'RBA Financial Aggregates',releaseState:'scheduled',importance:'MED'}
  ]};
  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:36:00Z')});
  const chartPacks=out.events.filter(e=>e.currency==='AUD'&&/^RBA Chart Pack/.test(e.event||''));
- assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00'],['RBA Chart Pack · Feb 2027','2027-02-24T01:30:00+01:00']]);
+ assert.deepEqual(chartPacks.map(e=>[e.event,e.date]),[['RBA Chart Pack · Feb 2027','2027-02-10T01:30:00+01:00'],['RBA Chart Pack · Mar 2027','2027-03-24T01:30:00+01:00']]);
  const aggregates=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Financial Aggregates').sort((a,b)=>a.date.localeCompare(b.date));
  assert.deepEqual(aggregates.map(e=>e.date),['2027-01-29T01:30:00+01:00','2027-02-26T01:30:00+01:00']);
  assert.ok(aggregates.every(e=>e.verificationStatus==='official-schedule'&&e.releaseTimeVerified===true));
 });
 
 
-test('RBA January 2027 Official Reserve Assets uses 5 Jan and normalizes the stale 7 Jan provider date',()=>{
- const payload={mode:'live',events:[{date:'2027-01-07T06:30:00+01:00',currency:'AUD',event:'RBA Official Reserve Assets',releaseState:'scheduled',importance:'LOW'}]};
+test('RBA January 2027 Official Reserve Assets uses 7 Jan and normalizes the stale 5 Jan provider date',()=>{
+ const payload={mode:'live',events:[{date:'2027-01-05T06:30:00+01:00',currency:'AUD',event:'RBA Official Reserve Assets',releaseState:'scheduled',importance:'LOW'}]};
  const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-27T02:41:00Z')});
  const rows=out.events.filter(e=>e.currency==='AUD'&&e.event==='RBA Official Reserve Assets');
- assert.deepEqual(rows.map(e=>e.date).sort(),['2027-01-05T06:30:00+01:00','2027-02-05T06:30:00+01:00']);
- assert.equal(rows.some(e=>e.date==='2027-01-07T06:30:00+01:00'),false);
+ assert.deepEqual(rows.map(e=>e.date).sort(),['2027-01-07T06:30:00+01:00','2027-02-05T06:30:00+01:00']);
+ assert.equal(rows.some(e=>e.date==='2027-01-05T06:30:00+01:00'),false);
  assert.equal(rows[0].verificationStatus,'official-schedule');
  assert.equal(rows[0].releaseTimeVerified,true);
  assert.equal(rows[0].sourceUrl,'https://www.rba.gov.au/schedules-events/');
