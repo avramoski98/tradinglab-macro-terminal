@@ -5407,7 +5407,7 @@ test('SNB meeting-specific futures preview is accepted as a dated last-market-cl
   'Hold | 46.1%',
   '+25 bp hike | 53.9%',
   'Method: how futures prices become meeting probabilities'
- ].join('\\n');
+ ].join('\n');
  globalThis.fetch=async()=>new Response(source,{status:200,headers:{'Content-Type':'text/plain'}});
  const res={
   setHeader(){},
@@ -5418,7 +5418,7 @@ test('SNB meeting-specific futures preview is accepted as a dated last-market-cl
   await ratesHandler({method:'GET'},res);
   const chf=res.body.cards.find(x=>x.id==='SNB');
   assert.equal(chf.nextMeeting,'18 Mar 2027');
-  assert.equal(chf.marketStatus,'last-market-close');
+  assert.equal(chf.marketStatus,'last-market-close',chf.error||'SNB market-implied snapshot should parse');
   assert.equal(chf.live,false);
   assert.equal(chf.stale,false);
   assert.equal(chf.sourceUpdatedAt,'2026-12-27T00:00:00.000Z');
