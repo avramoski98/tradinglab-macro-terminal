@@ -1397,7 +1397,8 @@ test('Weekly Focus explicitly includes BoC, all five rate decisions and the next
  assert.ok(html.includes('BOJ Policy Rate|Speech by Governor UEDA.*|BOJ'));
  assert.ok(html.includes('Advance GDP q\\/q'));
  assert.ok(html.includes('Employment Cost Index'));
- assert.ok(html.includes('.slice(0,32)'));
+ assert.ok(html.includes('.slice(0,60)'));
+ assert.ok(html.includes('max-height:520px;overflow:auto'));
 });
 
 
