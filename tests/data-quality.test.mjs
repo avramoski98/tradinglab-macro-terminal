@@ -4712,9 +4712,9 @@ test('rate snapshots exclude mismatched providers while accepting a dated SNB fu
  assert.match(rates,/Provider first-meeting date 17 Feb 2027 conflicts with the official RBNZ decision date 10 Feb 2027/);
  assert.match(rates,/Meeting-specific preview provides a date-stamped distribution derived from SARON-linked interest-rate futures/);
  assert.match(rates,/marketStatus:'last-market-close'/);
- const snbLine=rates.split('\\n').find(line=>line.includes("id:'SNB'"));
+ const snbLine=rates.split('\n').find(line=>line.includes("id:'SNB'"));
  assert.match(snbLine,/snb-2027-03-18/);
- const bocLine=rates.split('\\n').find(line=>line.includes("id:'BOC'"));
+ const bocLine=rates.split('\n').find(line=>line.includes("id:'BOC'"));
  assert.match(bocLine,/No explicit, date-stamped next-meeting probability distribution is published/);
  assert.doesNotMatch(bocLine,/RBNZ/);
 });
