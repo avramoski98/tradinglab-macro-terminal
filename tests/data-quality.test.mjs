@@ -5223,7 +5223,7 @@ test('Norges Bank, RBA and Bank of Canada official upcoming events are scheduled
 
 test('RBA and Bank of Canada official statistical releases are present with correct holiday-adjusted CET times',()=>{
  const expected=[
-  ['AUD','2026-12-29T06:30:00+01:00',/^RBA Balance Sheet - A3 · Dec 2026$/,'https://www.rba.gov.au/schedules-events/','06:30'],
+  ['AUD','2026-12-29T06:30:00+01:00',/^RBA Balance Sheet - A1 · Dec 2026$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2026-12-31T06:30:00+01:00',/^RBA International Reserves and Foreign Currency Liquidity$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-01-07T06:30:00+01:00',/^RBA Official Reserve Assets$/,'https://www.rba.gov.au/schedules-events/','06:30'],
   ['AUD','2027-01-12T01:30:00+01:00',/^RBA Retail Payments Statistics$/,'https://www.rba.gov.au/schedules-events/','01:30'],
