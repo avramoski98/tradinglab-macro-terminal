@@ -3,7 +3,7 @@ const USDA_SCHEDULE_URL='https://www.nass.usda.gov/Publications/Calendar/reports
 const USDA_ERS_SCHEDULE_URL='https://usda.azureedge.us/about-usda/reports-and-data/agency-reports';
 const FF_THIS_WEEK='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 const FF_NEXT_WEEK='https://nfs.faireconomy.media/ff_calendar_nextweek.json';
-export function commodityFeedMode(thisWeekOk,nextWeekOk){const count=Number(Boolean(thisWeekOk))+Number(Boolean(nextWeekOk));return count===2?'live':count===1?'partial-live':'schedule-fallback';}
+function commodityFeedMode(thisWeekOk,nextWeekOk){const count=Number(Boolean(thisWeekOk))+Number(Boolean(nextWeekOk));return count===2?'live':count===1?'partial-live':'schedule-fallback';}
 
 const USDA_EVENTS=[
   ['2026-09-11','18:00','WASDE','AGRI','HIGH','USDA','Wheat · Corn · Soybeans · Cotton','Multi-metric report'],
