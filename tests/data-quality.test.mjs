@@ -5708,3 +5708,14 @@ test('Census November 2026 advance retail inventories is primary-verified in Cal
  assert.ok(html.includes('Advance Retail Inventories m/m · Nov 2026'));
  assert.ok(html.includes('CENSUS PRIMARY · RETAIL INVENTORIES -0.1% M/M · NOT STATISTICALLY SIGNIFICANT'));
 });
+
+
+test('health readiness ignores non-release speeches while retaining scheduled CBI publication confirmation',()=>{
+ const events=[
+  {currency:'GBP',event:'CBI Monthly Service Sector Survey · Dec 2026',date:'2026-12-22T01:01:00+01:00',releaseState:'awaiting-confirmation',releaseTimeVerified:false,timeLabel:'00:01'},
+  {currency:'USD',event:'President Trump Speaks',date:'2026-12-28T15:30:00+01:00',releaseState:'awaiting-confirmation',releaseTimeVerified:false,timeLabel:'15:30'}
+ ];
+ const rows=awaitingConfirmationG10Events(events,'2026-12-28T16:49:46Z');
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].event,'CBI Monthly Service Sector Survey · Dec 2026');
+});
