@@ -661,6 +661,19 @@ test('EIA Oct 28 official primary joins older secondary overrides while USDA is 
  assert.ok(c.usdaRows().filter(x=>Date.parse(x.date)<Date.now()).every(x=>x.actual==='—'&&(x.releaseState==='overdue'||(x.releaseState==='released'&&x.verificationStatus==='verified-primary'&&!!x.sourceUrl))));
 });
 
+test('Dec 28 USDA Peanut Stocks and Processing is marked released from the official NASS publication',()=>{
+ const c={Date,fetch:async()=>({ok:false}),console};vm.createContext(c);
+ vm.runInContext(fs.readFileSync('api/commodity-calendar.js','utf8').replace('export default async function','async function'),c);
+ const row=c.usdaRows().find(x=>String(x.date||'').startsWith('2026-12-28')&&x.event==='Peanut Stocks and Processing');
+ assert.ok(row,'the Dec 28 Peanut Stocks and Processing row should exist');
+ assert.equal(row.releaseState,'released');
+ assert.equal(row.verificationStatus,'verified-primary');
+ assert.equal(row.label,'PUBLISHED');
+ assert.equal(row.lastUpdate,'2026-12-28');
+ assert.equal(row.publicationEvidenceUrl,'https://esmis.nal.usda.gov/sites/default/release-files/796210/pnst1226.txt');
+ assert.equal(row.actual,'—','do not fabricate a single Actual for this multi-metric report');
+});
+
 test('official Oct 9 calendar overlay resolves CAD and USD releases without fabricating consensus',()=>{
  const input={mode:'live',events:[{date:'2026-10-09T14:30:00+02:00',currency:'CAD',event:'Employment Change',actual:'—',forecast:'6.1K',releaseState:'overdue'},{date:'2026-10-09T16:00:00+02:00',currency:'USD',event:'Prelim UoM Consumer Sentiment',actual:'—',forecast:'47.5',releaseState:'overdue'}]};
  const out=applyVerifiedReleaseOverlay(input),cad=out.events.find(x=>x.currency==='CAD'&&/Employment Change/.test(x.event)),usd=out.events.find(x=>x.currency==='USD'&&/Consumer Sentiment/.test(x.event));
