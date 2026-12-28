@@ -4553,7 +4553,8 @@ test('23 Dec 2026 BEA GDP price index, EIA inventory actuals and UBS-CFA survey 
   {date:'2026-12-23T18:00:00+01:00',currency:'USD',event:'Natural Gas Storage',actual:'—',releaseState:'overdue',importance:'HIGH'},
   {date:'2026-12-23T10:00:00+01:00',currency:'CHF',event:'UBS Economic Expectations · Dec 2026 (survey)',actual:'—',releaseState:'awaiting-confirmation',importance:'MED'}
  ]};
- const live=applyVerifiedReleaseOverlay(input,{includeFullSchedule:true});
+ const now=new Date('2026-12-23T18:00:00Z');
+ const live=applyVerifiedReleaseOverlay(input,{includeFullSchedule:true,now});
  const find=(rows,ccy,re)=>rows.filter(e=>e.currency===ccy&&String(e.date||'').slice(0,10)==='2026-12-23'&&re.test(e.event));
  const gdp=find(live.events,'USD',/^Final GDP Price Index q.q/);
  const crude=find(live.events,'USD',/^Crude Oil Inventories/);
@@ -4565,7 +4566,7 @@ test('23 Dec 2026 BEA GDP price index, EIA inventory actuals and UBS-CFA survey 
  assert.equal(ubs.length,1);assert.equal(ubs[0].actual,'9.8');assert.equal(ubs[0].verificationStatus,'verified-secondary');assert.equal(ubs[0].releaseState,'released');assert.equal(ubs[0].releaseTimeVerified,false);
  assert.equal(live.events.filter(e=>e.currency==='USD'&&e.releaseState==='overdue').length,0);
  assert.equal(live.events.filter(e=>e.currency==='CHF'&&/^UBS Economic Expectations/.test(e.event)&&e.releaseState==='awaiting-confirmation').length,0);
- const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
  for(const [ccy,re,actual] of [['USD',/^Final GDP Price Index q.q/,'+2.1%'],['USD',/^Crude Oil Inventories/,'+0.827M'],['USD',/^Natural Gas Storage/,'-101B'],['CHF',/^UBS Economic Expectations/,'9.8']]){
   const rows=find(fallback.events,ccy,re);assert.equal(rows.length,1);assert.equal(rows[0].actual,actual);assert.equal(rows[0].releaseState,'released');
  }
@@ -5256,7 +5257,7 @@ test('calendar provider verification label matches the latest verified overlay t
   now:new Date('2026-12-28T00:40:00Z')
  });
  assert.match(out.provider,/official release overlays verified through 28 Dec 2026/);
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T19:38:00.000Z');
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T21:36:16.000Z');
 });
 
 
@@ -5789,4 +5790,44 @@ test('Federal Reserve Commercial Paper Dec 28 publication is primary-verified an
  }
  const past=pastScheduledG10Events(live.events,now.toISOString());
  assert.equal(past.some(e=>/Commercial Paper · Dec 28 2026/.test(e.event)),false,'verified publication is not counted as past pending');
+});
+
+
+test('28 Dec Federal Reserve H.10 and H.8 publications clear overdue while H.15 and H.4.1 remain overdue',()=>{
+ const now=new Date('2026-12-28T21:36:16Z');
+ const providerEvents=[
+  {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Foreign Exchange Rates · H.10 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Selected Interest Rates · H.15 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-28T22:30:00+01:00',currency:'USD',event:'Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'}
+ ];
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:providerEvents},{includeFullSchedule:true,now});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ const expected=[
+  ['Foreign Exchange Rates · H.10 · Dec 28 2026','https://www.federalreserve.gov/releases/h10/current/'],
+  ['Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026','https://www.federalreserve.gov/releases/h8/current/']
+ ];
+ for(const [event,url] of expected){
+  for(const payload of [live,fallback]){
+   const rows=payload.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-28')&&e.event===event);
+   assert.equal(rows.length,1,'one verified '+event+' publication in '+payload.mode);
+   assert.equal(rows[0].releaseState,'released');
+   assert.equal(rows[0].actual,'Published');
+   assert.equal(rows[0].verificationStatus,'verified-primary-publication');
+   assert.equal(rows[0].numericActualVerified,false);
+   assert.equal(rows[0].releaseTimeVerified,true);
+   assert.equal(rows[0].time,'22:15');
+   assert.equal(rows[0].sourceUrl,url);
+  }
+ }
+ for(const [event,pattern] of [
+  ['Selected Interest Rates · H.15 · Dec 28 2026',/H\.15.*Dec 28 2026/],
+  ['Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',/H\.4\.1.*Dec 28 2026/]
+ ]){
+  for(const payload of [live,fallback]){
+   const rows=payload.events.filter(e=>e.currency==='USD'&&pattern.test(e.event));
+   assert.equal(rows.length,1,event+' remains a single scheduled release');
+   assert.equal(rows[0].releaseState,'overdue','do not clear '+event+' without an official Dec 28 release page');
+  }
+ }
 });

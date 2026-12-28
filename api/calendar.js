@@ -2690,6 +2690,36 @@ const VERIFIED=[
   verifiedAt:'2026-12-28T18:37:00Z',force:true
  },
 
+ // 28 Dec 2026 · Federal Reserve holiday-adjusted H.10 and H.8 releases.
+ // The H.10 and H.8 current release pages now show Dec 28 as the publication date; H.15 remains on its Dec 23 release.
+ // The official calendar gives 4:15 p.m. ET (22:15 CET); no single numeric Actual
+ // applies to these multi-series publications, so they are marked Published only.
+ {
+  day:'2026-12-28',time:'22:15',dateOverride:'2026-12-28T22:15:00+01:00',ccy:'USD',
+  match:/^(?:Foreign Exchange Rates|H\.10 - Foreign Exchange Rates)(?: ·.*)?$/i,
+  event:'Foreign Exchange Rates · H.10 · Dec 28 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+  label:'RELEASED · FED PRIMARY · H.10 DEC 28',
+  source:'Federal Reserve Board H.10 current release page shows Release Date: 28 Dec 2026 and the weekly bilateral exchange-rate table for 21–25 Dec. The Board calendar schedules the holiday-adjusted publication at 4:15 p.m. ET (22:15 CET). This is a multi-currency publication; no single numeric Actual is asserted.',
+  url:'https://www.federalreserve.gov/releases/h10/current/',
+  status:'verified-primary-publication',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-28',releaseTimeVerified:true,timeLabel:'22:15',
+  verifiedAt:'2026-12-28T21:36:16Z',force:true
+ },
+
+ {
+  day:'2026-12-28',time:'22:15',dateOverride:'2026-12-28T22:15:00+01:00',ccy:'USD',
+  match:/^(?:Assets and Liabilities of Commercial Banks(?: in the U\.S\.)?|H\.8 - Assets and Liabilities of Commercial Banks in the U\.S\.)(?: ·.*)?$/i,
+  event:'Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+  label:'RELEASED · FED PRIMARY · H.8 DEC 28',
+  source:'Federal Reserve Board H.8 current release page shows Release Date: 28 Dec 2026. The Board December calendar schedules the holiday-adjusted H.8 publication at 4:15 p.m. ET (22:15 CET). This is a multi-metric publication; no single numeric Actual is asserted.',
+  url:'https://www.federalreserve.gov/releases/h8/current/',
+  status:'verified-primary-publication',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-28',releaseTimeVerified:true,timeLabel:'22:15',
+  verifiedAt:'2026-12-28T21:36:16Z',force:true
+ },
+
 
 ];
 
@@ -2960,7 +2990,7 @@ const OFFICIAL_UPCOMING=[
  {date:'2026-12-28T00:00:00+01:00',ccy:'USD',event:'Commercial Paper · Dec 28 2026',match:/^(?:Commercial Paper|CP - Commercial Paper)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · Commercial Paper Rates and Outstanding Summary · data as of 24 Dec 2026, posted 28 Dec 2026; exact daily posting time is not guaranteed.',url:'https://www.federalreserve.gov/releases/cp/',fullScheduleOnly:true,force:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
  {date:'2026-12-28T22:15:00+01:00',ccy:'USD',event:'Foreign Exchange Rates · H.10 · Dec 28 2026',match:/^(?:Foreign Exchange Rates|H\.10 - Foreign Exchange Rates)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 28 Dec 2026 16:15 ET; holiday-adjusted weekly release.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'22:15',scheduleVerificationStatus:'official-schedule'},
  {date:'2026-12-28T22:15:00+01:00',ccy:'USD',event:'Selected Interest Rates · H.15 · Dec 28 2026',match:/^(?:Selected Interest Rates|H\.15 - Selected Interest Rates)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 28 Dec 2026 16:15 ET; holiday-adjusted daily release.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'22:15',scheduleVerificationStatus:'official-schedule'},
- {date:'2026-12-28T22:15:00+01:00',ccy:'USD',event:'Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026',match:/^(?:Assets and Liabilities of Commercial Banks in the U\.S\.|H\.8 - Assets and Liabilities of Commercial Banks in the U\.S\.)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 28 Dec 2026 16:15 ET; holiday-adjusted weekly release.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'22:15',scheduleVerificationStatus:'official-schedule'},
+ {date:'2026-12-28T22:15:00+01:00',ccy:'USD',event:'Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026',match:/^(?:Assets and Liabilities of Commercial Banks(?: in the U\.S\.)?|H\.8 - Assets and Liabilities of Commercial Banks in the U\.S\.)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 28 Dec 2026 16:15 ET; holiday-adjusted weekly release.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'22:15',scheduleVerificationStatus:'official-schedule'},
  {date:'2026-12-28T22:30:00+01:00',ccy:'USD',event:'Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',match:/^(?:Factors Affecting Reserve Balances|H\.4\.1 - Factors Affecting Reserve Balances)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 28 Dec 2026 16:30 ET; holiday-adjusted weekly release.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'22:30',scheduleVerificationStatus:'official-schedule'},
  {date:'2026-12-29T19:00:00+01:00',ccy:'USD',event:'Commercial Paper · Dec 29 2026',match:/^(?:Commercial Paper|CP - Commercial Paper)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 29 Dec 2026 13:00 ET.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'19:00',scheduleVerificationStatus:'official-schedule'},
  {date:'2026-12-29T22:15:00+01:00',ccy:'USD',event:'Selected Interest Rates · H.15 · Dec 29 2026',match:/^(?:Selected Interest Rates|H\.15 - Selected Interest Rates)(?: ·.*)?$/i,importance:'LOW',source:'Federal Reserve Board · December 2026 calendar, 29 Dec 2026 16:15 ET.',url:'https://www.federalreserve.gov/newsevents/calendar.htm',fullScheduleOnly:true,force:true,releaseTimeVerified:true,timeLabel:'22:15',scheduleVerificationStatus:'official-schedule'},
@@ -4128,7 +4158,11 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     /CBI/i.test(String(v.event||''))&&
     ((cbiDay==='2026-12-18'&&/Industrial Trends/i.test(String(e.event||''))&&/Industrial Trends/i.test(String(v.event||'')))||
      (cbiDay==='2026-12-21'&&/Distributive Trades/i.test(String(e.event||''))&&/Distributive Trades/i.test(String(v.event||'')))));
-  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||falseGermanCpiAlias||duplicateFomcMinutes||duplicateBojOpinions);
+  const duplicateVerifiedPublication=e.releaseState!=='released'&&uniqueRows.some(v=>
+   v!==e&&v.currency===e.currency&&String(v.date||'').slice(0,10)===String(e.date||'').slice(0,10)&&
+   String(v.event||'')===String(e.event||'')&&v.releaseState==='released'&&
+   v.verificationStatus==='verified-primary-publication');
+  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||falseGermanCpiAlias||duplicateFomcMinutes||duplicateBojOpinions||duplicateVerifiedPublication);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const verificationStamps=[...VERIFIED.map(entry=>entry.verifiedAt||VERIFIED_AT),...dedupedRows.map(entry=>entry.verifiedAt).filter(Boolean)].map(value=>Date.parse(value)).filter(Number.isFinite);
