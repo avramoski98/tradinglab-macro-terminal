@@ -2686,7 +2686,7 @@ const VERIFIED=[
   url:'https://www.federalreserve.gov/releases/cp/',
   status:'verified-primary-publication',numericActualVerified:false,
   sourcePublishedAt:'2026-12-28',releaseTimeVerified:false,timeLabel:'TBA',
-  verifiedAt:'2026-12-28T18:37:00.862Z',force:true
+  verifiedAt:'2026-12-28T18:37:00Z',force:true
  },
 
 
