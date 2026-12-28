@@ -5821,7 +5821,7 @@ test('28 Dec Federal Reserve H.10, H.15 and H.8 publications clear overdue in LI
   }
  }
  for(const payload of [live,fallback]){
-  const h41=payload.events.filter(e=>e.currency==='USD'&&/H\\.4\\.1.*Dec 28 2026/.test(e.event));
+  const h41=payload.events.filter(e=>e.currency==='USD'&&/H\.4\.1.*Dec 28 2026/.test(e.event));
   assert.equal(h41.length,1,'H.4.1 remains a single scheduled release');
   assert.equal(h41[0].releaseState,'overdue','do not clear H.4.1 without an official Dec 28 release page');
  }
