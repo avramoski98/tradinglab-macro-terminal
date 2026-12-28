@@ -5591,4 +5591,10 @@ test('25 Dec 2026 Tokyo CPI and Japan labour releases remain primary-verified in
   assert.ok(item.sourceUpdatedAt,event+' has a source update timestamp');
  }
 });
-\ntest('deep health fan-out is edge-cached while lightweight liveness remains no-store',()=>{\n const source=fs.readFileSync('api/health.js','utf8');\n assert.ok(source.includes(\"const deep=req.query?.deep==='1';\"),'deep mode is explicit');\n assert.ok(source.includes(\"res.setHeader('Cache-Control',deep?'s-maxage=60, stale-while-revalidate=60':'no-store');\"),'deep health is cached for 60s while liveness is not cached');\n assert.ok(source.includes('checkedAt remains in the payload so snapshot age is visible'),'cached health snapshots expose their checkedAt timestamp');\n});\n
+
+test('deep health fan-out is edge-cached while lightweight liveness remains no-store',()=>{
+ const source=fs.readFileSync('api/health.js','utf8');
+ assert.ok(source.includes("const deep=req.query?.deep==='1';"),'deep mode is explicit');
+ assert.ok(source.includes("res.setHeader('Cache-Control',deep?'s-maxage=60, stale-while-revalidate=60':'no-store');"),'deep health is cached for 60s while liveness is not cached');
+ assert.ok(source.includes('checkedAt remains in the payload so snapshot age is visible'),'cached health snapshots expose their checkedAt timestamp');
+});
