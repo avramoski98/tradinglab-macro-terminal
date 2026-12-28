@@ -2576,37 +2576,38 @@ const VERIFIED=[
   verifiedAt:'2026-12-28T02:36:16Z',force:true
  },
  // 28 Dec 2026 · Japan November releases and BoJ Summary of Opinions.
- // METI numeric actuals are reported by Reuters; e-Stat confirms the official 08:50 JST
- // release schedule. They remain secondary-verified because the METI numeric tables
- // could not be retrieved directly during this audit.
+// METI's official e-Stat PDFs now verify both numeric November actuals.
+// The industrial-production Reuters median remains secondary; no retail consensus is asserted.
  {
   day:'2026-12-28',time:'00:50',dateOverride:'2026-12-28T00:50:00+01:00',ccy:'JPY',
   match:/^Prelim Industrial Production m\/m(?: ·.*)?$/i,
   event:'Prelim Industrial Production m/m · Nov 2026 (seasonally adjusted)',
   actual:'+0.2%',previous:'—',forecast:'1.2%',importance:'HIGH',
-  label:'RELEASED · REUTERS SECONDARY · NOV INDUSTRIAL PRODUCTION +0.2% M/M SA',
-  source:'Reuters, 28 Dec 2026, reports METI government data: November seasonally adjusted industrial production rose 0.2% m/m, versus Reuters median market forecast +1.2%. The official e-Stat release calendar confirms the METI November preliminary IIP release at 08:50 JST on 28 Dec. The METI numeric primary table was not directly retrievable in this audit, so the actual and forecast are marked secondary-verified, not primary.',
-  url:'https://www.reuters.com/markets/asia/japan-november-factory-output-edges-up-02-month-on-month-2026-12-28/',
-  timeSourceUrl:'https://www.e-stat.go.jp/release-calendar?endDay=31&endMonth=12&endYear=2028&startDay=1&startMonth=10&startYear=2025',
-  status:'verified-secondary',numericActualVerified:true,
+  label:'RELEASED · METI PRIMARY ACTUAL · REUTERS SECONDARY CONSENSUS · INDUSTRIAL PRODUCTION +0.2% M/M SA',
+  source:'METI official Preliminary Report on Indices of Industrial Production for November 2026, published 28 Dec 2026 at 08:50 JST: seasonally adjusted production index 102.6, +0.2% m/m. Reuters median forecast +1.2% is retained as secondary consensus only; no primary consensus is asserted.',
+  url:'https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000040558934',
+  timeSourceUrl:'https://www.e-stat.go.jp/release-calendar/detail/00550300/202612280850',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-27T23:50:00Z',
   forecastVerificationStatus:'verified-secondary',
   forecastSourceUrl:'https://www.reuters.com/markets/asia/japan-november-factory-output-edges-up-02-month-on-month-2026-12-28/',
   releaseTimeVerified:true,timeLabel:'08:50 JST',
-  verifiedAt:'2026-12-28T00:36:00Z',force:true
+  verifiedAt:'2026-12-28T19:38:00Z',force:true
  },
  {
   day:'2026-12-28',time:'00:50',dateOverride:'2026-12-28T00:50:00+01:00',ccy:'JPY',
   match:/^Retail Sales y\/y(?: ·.*)?$/i,
   event:'Retail Sales y/y · Nov 2026',
-  actual:'+2.2%',previous:'—',forecast:'—',importance:'HIGH',
-  label:'RELEASED · REUTERS SECONDARY · NOV RETAIL SALES +2.2% Y/Y',
-  source:'Reuters report carried by Newsweek Japan, 28 Dec 2026 at 08:55 JST: METI November retail sales rose 2.2% y/y. Reuters poll median was +2.4%, while the Mace News pre-release median was +1.9%; survey dispersion is material, so no single forecast is promoted and the Forecast field is withheld. The official e-Stat release calendar confirms the Current Survey of Commerce November preliminary release at 08:50 JST. The numeric actual is secondary-verified; the METI primary table was not directly retrievable in this audit.',
-  url:'https://www.newsweekjapan.jp/articles/-/344562',
-  timeSourceUrl:'https://www.e-stat.go.jp/release-calendar?endDay=31&endMonth=12&endYear=2028&startDay=1&startMonth=10&startYear=2025',
-  status:'verified-secondary',numericActualVerified:true,
+  actual:'+2.2%',previous:'+3.7%',forecast:'—',importance:'HIGH',
+  label:'RELEASED · METI PRIMARY · NOV RETAIL SALES +2.2% Y/Y',
+  source:'METI official Preliminary Report on the Current Survey of Commerce for November 2026, published 28 Dec 2026 at 08:50 JST: retail sales rose 2.2% y/y and fell 0.9% m/m on a seasonally adjusted basis; October y/y was +3.7%. Reuters and Mace News pre-release medians differed, so no single market consensus is asserted.',
+  url:'https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000040558884',
+  timeSourceUrl:'https://www.e-stat.go.jp/stat-search/files?layout=dataset&stat_infid=000040558884&toukei_kind=6',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-27T23:50:00Z',
   forecastVerificationStatus:'provider-unverified',
   releaseTimeVerified:true,timeLabel:'08:50 JST',
-  verifiedAt:'2026-12-28T00:36:00Z',force:true
+  verifiedAt:'2026-12-28T19:38:00Z',force:true
  },
  {
   day:'2026-12-28',time:'00:50',dateOverride:'2026-12-28T00:50:00+01:00',ccy:'JPY',
