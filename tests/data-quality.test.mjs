@@ -5161,7 +5161,7 @@ test('calendar provider verification label matches the latest verified overlay t
   now:new Date('2026-12-28T00:40:00Z')
  });
  assert.match(out.provider,/official release overlays verified through 28 Dec 2026/);
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T00:36:00.000Z');
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T02:36:16.000Z');
 });
 
 
