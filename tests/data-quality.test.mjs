@@ -5668,7 +5668,7 @@ test('28 Dec provider-misdated German preliminary CPI is suppressed and official
  assert.equal(fallbackRows.length,1,'the official Jan 5 schedule is also present in fallback mode');
  assert.equal(fallbackRows[0].releaseState,'scheduled');
  assert.equal(fallbackRows[0].time,'TBA');
- const euroHicp=live.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2027-01-06')&&/Euro Area Flash HICP Inflation y\\/y · Dec 2026/.test(e.event));
+ const euroHicp=live.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2027-01-06')&&String(e.event).includes('Euro Area Flash HICP Inflation y/y · Dec 2026'));
  const euroUnemployment=live.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2027-01-06')&&/Euro Area Unemployment Rate · Nov 2026/.test(e.event));
  assert.equal(euroHicp.length,1,'official Eurostat flash HICP is present in LIVE mode');
  assert.equal(euroHicp[0].releaseState,'scheduled');
@@ -5678,7 +5678,7 @@ test('28 Dec provider-misdated German preliminary CPI is suppressed and official
  assert.equal(euroUnemployment[0].releaseState,'scheduled');
  assert.equal(euroUnemployment[0].time,'TBA');
  assert.equal(euroUnemployment[0].releaseTimeVerified,false);
- const fallbackHicp=fallback.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2027-01-06')&&/Euro Area Flash HICP Inflation y\\/y · Dec 2026/.test(e.event));
+ const fallbackHicp=fallback.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2027-01-06')&&String(e.event).includes('Euro Area Flash HICP Inflation y/y · Dec 2026'));
  const fallbackUnemployment=fallback.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2027-01-06')&&/Euro Area Unemployment Rate · Nov 2026/.test(e.event));
  assert.equal(fallbackHicp.length,1,'official Eurostat flash HICP is present in fallback mode');
  assert.equal(fallbackUnemployment.length,1,'official Eurostat unemployment is present in fallback mode');
