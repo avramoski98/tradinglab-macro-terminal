@@ -5822,7 +5822,7 @@ test('28 Dec Federal Reserve H.10, H.15 and H.8 publications clear overdue while
   }
  }
  for(const [event,pattern] of [
-  ['Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',/H\\.4\\.1.*Dec 28 2026/]
+  ['Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',/H\.4\.1.*Dec 28 2026/]
  ]){
   for(const payload of [live,fallback]){
    const rows=payload.events.filter(e=>e.currency==='USD'&&pattern.test(e.event));
