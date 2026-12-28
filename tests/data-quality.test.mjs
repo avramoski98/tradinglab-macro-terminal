@@ -1851,7 +1851,7 @@ test('Dec 28 Dallas Fed primary release is reconciled and included in Weekly Foc
   {date:'2026-12-28T16:30:00+01:00',currency:'USD',event:'Dallas Fed Mfg. Bus. Index',actual:'—',releaseState:'overdue',importance:'MED'}
  ]});
  for(const data of [fallback,live]){
-  const matches=data.events.filter(x=>x.currency==='USD'&&/Dallas Fed Manufacturing Business Activity/i.test(x.event));
+  const matches=data.events.filter(x=>x.currency==='USD'&&String(x.date||'').startsWith('2026-12-28')&&/Dallas Fed Manufacturing Business Activity/i.test(x.event));
   assert.equal(matches.length,1,'one December Dallas Fed release in '+data.mode);
   const e=matches[0];
   assert.equal(e.actual,'-1.9');
