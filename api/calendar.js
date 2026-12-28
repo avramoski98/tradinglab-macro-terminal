@@ -2691,7 +2691,7 @@ const VERIFIED=[
  },
 
  // 28 Dec 2026 · Federal Reserve holiday-adjusted H.10 and H.8 releases.
- // The H.10 and H.8 current release pages now show Dec 28 as the publication date; H.15 remains on its Dec 22 release.
+ // The H.10 and H.8 current release pages now show Dec 28 as the publication date; H.15 remains on its Dec 23 release.
  // The official calendar gives 4:15 p.m. ET (22:15 CET); no single numeric Actual
  // applies to these multi-series publications, so they are marked Published only.
  {
