@@ -12729,8 +12729,11 @@
       "updatedRows": 5,
       "verifiedPrimaryRows": 5,
       "officialSources": [
-        "U.S. Department of Labor, Employment and Training Administration — Unemployment Insurance Weekly Claims, 23 Dec 2026 release, seasonally adjusted 52-week history: https://oui.doleta.gov/press/2026/122326.pdf",
-        "U.S. Department of Labor, ETA — Weekly Claims release archive and publication schedule: https://oui.doleta.gov/unemploy/claims_arch.asp"
+        "S&P Global US Manufacturing PMI — https://www.pmi.spglobal.com/Public/Home/PressRelease/6915b8ea82df48b58baa4d36f1f59496",
+        "S&P Global Eurozone Manufacturing PMI — https://www.pmi.spglobal.com/Public/Home/PressRelease/265c426a91c348cfbd5e4c9ef04b115f",
+        "S&P Global UK Manufacturing PMI — https://www.pmi.spglobal.com/Public/Home/PressRelease/ff794184ddee4d528d7fbb4c8c7216c2",
+        "S&P Global Japan Manufacturing PMI — https://www.pmi.spglobal.com/Public/Home/PressRelease/8c28f48e848b4d22aad115a08099e171",
+        "S&P Global Australia Manufacturing PMI — https://www.pmi.spglobal.com/Public/Home/PressRelease/933a6d831966411e9b03809d22dc97ae"
       ],
       "notes": "Upgraded five existing May 2026 S&P Global Manufacturing PMI observations (USD, EUR, GBP, JPY, AUD) from legacy-unverified to verified-primary using official final release pages. Actual values unchanged. CAD May was already primary-verified. Release dates, UTC source timestamps and source URLs added. Commercial redistribution rights not independently confirmed."
     }
