@@ -5686,6 +5686,34 @@ test('28 Dec provider-misdated German preliminary CPI is suppressed and official
  assert.equal(fallbackUnemployment[0].releaseState,'scheduled');
 });
 
+test('official INE and INSEE year-end CPI releases are present in LIVE and fallback calendars',()=>{
+ const now=new Date('2026-12-28T17:39:00Z');
+ const providerEvents=[
+  {date:'2026-12-30T09:00:00+01:00',currency:'EUR',event:'Spanish Flash CPI y/y',actual:'—',previous:'—',forecast:'—',releaseState:'scheduled',importance:'HIGH'},
+  {date:'2026-12-30T09:00:00+01:00',currency:'EUR',event:'Spanish HICP y/y',actual:'—',previous:'—',forecast:'—',releaseState:'scheduled',importance:'HIGH'},
+  {date:'2027-01-05T08:45:00+01:00',currency:'EUR',event:'French Prelim CPI m/m',actual:'—',previous:'—',forecast:'—',releaseState:'scheduled',importance:'HIGH'}
+ ];
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:providerEvents},{includeFullSchedule:true,now});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ const expected=[
+  ['2026-12-30T00:00:00+01:00','Spanish Flash CPI · Dec 2026','TBA','https://www.ine.es/en/daco/daco41/calen_en.htm'],
+  ['2026-12-30T00:00:00+01:00','Spanish Flash HICP · Dec 2026','TBA','https://www.ine.es/en/daco/daco41/calen_en.htm'],
+  ['2027-01-05T08:45:00+01:00','French Prelim CPI m/m · Dec 2026','08:45','https://www.insee.fr/fr/information/5235017']
+ ];
+ for(const [date,event,time,url] of expected){
+  for(const payload of [live,fallback]){
+   const rows=payload.events.filter(e=>e.currency==='EUR'&&e.date===date&&e.event===event);
+   assert.equal(rows.length,1,'one official '+event+' row in '+payload.mode);
+   assert.equal(rows[0].releaseState,'scheduled');
+   assert.equal(rows[0].actual,'—');
+   assert.equal(rows[0].forecast,'—');
+   assert.equal(rows[0].time,time);
+   assert.equal(rows[0].releaseTimeVerified,event.startsWith('French')?true:false);
+   assert.equal(rows[0].verificationStatus,'official-schedule');
+   assert.equal(rows[0].sourceUrl,url);
+  }
+ }
+});
 
 test('Census November 2026 advance retail inventories is primary-verified in Calendar and Weekly Focus fallback',()=>{
  const now=new Date('2026-12-28T16:36:18Z');
