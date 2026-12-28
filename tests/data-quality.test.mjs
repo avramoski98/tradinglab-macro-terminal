@@ -5085,10 +5085,10 @@ test('official EIA January 2027 weekly inventory schedule includes the MLK-adjus
  }finally{globalThis.fetch=originalFetch}
 });
 
-test('Economic archive audit timestamp reflects the verified 27 Dec G10 history re-audit',()=>{
+test('Economic archive audit timestamp reflects the verified 28 Dec G10 history re-audit',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
- assert.equal(archive.audit.checkedAt,'2026-12-27T15:36:00Z');
- assert.equal(archive.audit.cutoff,'2026-12-27');
+ assert.equal(archive.audit.checkedAt,'2026-12-28T02:36:16Z');
+ assert.equal(archive.audit.cutoff,'2026-12-28');
  assert.match(archive.audit.scope,/78 mapped G10 Inflation\/Labor\/Growth series/);
  assert.match(archive.audit.scope,/78\/78 meet combined verified coverage and freshness thresholds/);
 });
@@ -5124,13 +5124,44 @@ test('28 Dec Japan industrial production, retail sales and BoJ summary are verif
  }
 });
 
+test('16 Dec 2026 S&P Global Flash Manufacturing PMI releases are source-tiered and separate from final PMI history',()=>{
+ const out=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{
+  includeFullSchedule:true,
+  now:new Date('2026-12-28T02:40:00Z')
+ });
+ const expected=[
+  ['USD','52.2','53.8','https://www.reuters.com/business/us-business-activity-slows-sharply-factory-output-contracts-survey-shows-2026-12-16/'],
+  ['EUR','52.1','53.0','https://www.fxstreet.com/news/eurozone-hcob-manufacturing-pmi-comes-lower-at-521-vs-529-estimates-202612160903'],
+  ['GBP','51.5','53.0','https://www.investing.com/news/economic-indicators/uk-private-sector-growth-slows-to-6month-low-in-december-5089312'],
+  ['JPY','54.8','53.6','https://www.reuters.com/business/japan-dec-manufacturing-activity-hits-four-month-high-pmi-shows-2026-12-16/'],
+  ['AUD','45.7','49.1','https://www.fxstreet.com/news//457-australias-sp-global-manufacturing-pmi-eases-in-december-202612152257']
+ ];
+ for(const [ccy,actual,previous,url] of expected){
+  const rows=out.events.filter(e=>e.currency===ccy&&e.event==='S&P Global Flash Manufacturing PMI · Dec 2026');
+  assert.equal(rows.length,1,ccy+' has one December flash manufacturing release');
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].verificationStatus,'verified-secondary');
+  assert.equal(rows[0].actual,actual);
+  assert.equal(rows[0].previous,previous);
+  assert.equal(rows[0].forecast,'—');
+  assert.equal(rows[0].sourceUrl,url);
+  assert.equal(rows[0].releaseTimeVerified,false);
+  assert.equal(rows[0].time,'TBA');
+ }
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ for(const ccy of ['USD','EUR','GBP','JPY','AUD']){
+  const finalRows=(archive.currencies[ccy]||[]).filter(x=>x.event==='S&P Manufacturing PMI'&&String(x.reference)==='2026-12');
+  assert.equal(finalRows.length,0,ccy+' December flash must not be mixed into final PMI history');
+ }
+});
+
 test('calendar provider verification label matches the latest verified overlay timestamp',()=>{
  const out=applyVerifiedReleaseOverlay({provider:'Calendar',events:[]},{
   includeFullSchedule:true,
   now:new Date('2026-12-28T00:40:00Z')
  });
  assert.match(out.provider,/official release overlays verified through 28 Dec 2026/);
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T00:36:00.000Z');
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T02:36:16.000Z');
 });
 
 
