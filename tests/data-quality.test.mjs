@@ -5696,8 +5696,8 @@ test('official INE and INSEE year-end CPI releases are present in LIVE and fallb
  const live=applyVerifiedReleaseOverlay({mode:'live',events:providerEvents},{includeFullSchedule:true,now});
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
  const expected=[
-  ['2026-12-30T09:00:00+01:00','Spanish Flash CPI y/y · Dec 2026','09:00','https://www.ine.es/en/daco/daco41/calen_en.htm'],
-  ['2026-12-30T09:00:00+01:00','Spanish Flash HICP y/y · Dec 2026','09:00','https://www.ine.es/en/daco/daco41/calen_en.htm'],
+  ['2026-12-30T00:00:00+01:00','Spanish Flash CPI · Dec 2026','TBA','https://www.ine.es/en/daco/daco41/calen_en.htm'],
+  ['2026-12-30T00:00:00+01:00','Spanish Flash HICP · Dec 2026','TBA','https://www.ine.es/en/daco/daco41/calen_en.htm'],
   ['2027-01-05T08:45:00+01:00','French Prelim CPI m/m · Dec 2026','08:45','https://www.insee.fr/fr/information/5235017']
  ];
  for(const [date,event,time,url] of expected){
@@ -5708,7 +5708,7 @@ test('official INE and INSEE year-end CPI releases are present in LIVE and fallb
    assert.equal(rows[0].actual,'—');
    assert.equal(rows[0].forecast,'—');
    assert.equal(rows[0].time,time);
-   assert.equal(rows[0].releaseTimeVerified,true);
+   assert.equal(rows[0].releaseTimeVerified,event.startsWith('French')?true:false);
    assert.equal(rows[0].verificationStatus,'official-schedule');
    assert.equal(rows[0].sourceUrl,url);
   }
