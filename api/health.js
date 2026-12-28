@@ -194,9 +194,13 @@ async function readVerifiedArchive(checkedAt){
 }
 
 export default async function handler(req,res){
- res.setHeader('Cache-Control','no-store');
+ const deep=req.query?.deep==='1';
+ // The dashboard polls deep health every 15s, and this endpoint fans out to seven providers.
+ // Edge-cache the deep snapshot for 60s so the health pulse does not duplicate upstream requests
+ // and trigger provider rate limits. checkedAt remains in the payload so snapshot age is visible.
+ res.setHeader('Cache-Control',deep?'s-maxage=60, stale-while-revalidate=60':'no-store');
  const checkedAt=new Date().toISOString(),configured=!!process.env.TRADING_ECONOMICS_KEY;
- if(req.query?.deep!=='1')return res.status(200).json({ok:true,service:'tradinglab-macro-terminal',checkedAt,version:'data-quality-v7',economicProviderConfigured:configured,dataReady:null,notice:'Liveness only; use deep=1 for provider and history checks.'});
+ if(!deep)return res.status(200).json({ok:true,service:'tradinglab-macro-terminal',checkedAt,version:'data-quality-v7',economicProviderConfigured:configured,dataReady:null,notice:'Liveness only; use deep=1 for provider and history checks.'});
  const names=['calendar','rates','economic','markets','news','sectors','commodity-calendar'];
  const checks=[];
  for(const name of names){
