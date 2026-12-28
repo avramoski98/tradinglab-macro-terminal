@@ -5088,7 +5088,9 @@ test('official EIA January 2027 weekly inventory schedule includes the MLK-adjus
 
 test('Economic archive audit timestamp reflects the verified 28 Dec G10 history re-audit',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
- assert.equal(archive.audit.checkedAt,'2026-12-28T02:36:16Z');
+ assert.match(archive.audit.checkedAt,/^2026-12-28T\d{2}:\d{2}:\d{2}Z$/);
+ assert.equal(archive.audit.lastVerificationRun.at,archive.audit.checkedAt);
+ assert.equal(archive.audit.lastVerificationRun.valuesChanged,false);
  assert.equal(archive.audit.cutoff,'2026-12-28');
  assert.match(archive.audit.scope,/78 mapped G10 Inflation\/Labor\/Growth series/);
  assert.match(archive.audit.scope,/78\/78 meet combined verified coverage and freshness thresholds/);
