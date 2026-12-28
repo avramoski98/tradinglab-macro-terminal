@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-28T14:36:00Z';
+const VERIFIED_AT='2026-12-28T17:39:00Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -3800,6 +3800,35 @@ const OFFICIAL_UPCOMING=[
   source:'Eurostat Euro-indicators release calendar lists November 2026 unemployment for 6 Jan 2027; exact publication time is not specified.',
   url:'https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar?start=1798758000000&type=listYear',
   fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
+
+ // INE's official availability calendar lists the December 2026 advance national CPI
+ // and HICP releases on 30 Dec. INE's press calendar states that cyclical releases
+ // publish at 09:00 local time. Actuals and market forecasts remain blank until release.
+ {date:'2026-12-30T09:00:00+01:00',ccy:'EUR',
+  event:'Spanish Flash CPI y/y · Dec 2026',
+  match:/^(?:Spanish|Spain).*?(?:Flash )?CPI(?:.*)?$/i,
+  importance:'HIGH',
+  source:'Instituto Nacional de Estadística (INE) · official statistical availability calendar lists the December 2026 advance CPI on 30 Dec; INE publication policy places cyclical releases at 09:00 local time.',
+  url:'https://www.ine.es/en/daco/daco41/calen_en.htm',
+  timeSourceUrl:'https://www.ine.es/dyngs/Prensa/index.htm?cid=1613',
+  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'09:00',scheduleVerificationStatus:'official-schedule'},
+ {date:'2026-12-30T09:00:00+01:00',ccy:'EUR',
+  event:'Spanish Flash HICP y/y · Dec 2026',
+  match:/^(?:Spanish|Spain).*?(?:HICP|Harmonised CPI|Harmonized CPI)(?:.*)?$/i,
+  importance:'HIGH',
+  source:'Instituto Nacional de Estadística (INE) · official statistical availability calendar lists the December 2026 advance Harmonised CPI on 30 Dec; INE publication policy places cyclical releases at 09:00 local time.',
+  url:'https://www.ine.es/en/daco/daco41/calen_en.htm',
+  timeSourceUrl:'https://www.ine.es/dyngs/Prensa/index.htm?cid=1613',
+  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'09:00',scheduleVerificationStatus:'official-schedule'},
+ // INSEE's official publication calendar confirms the provisional December 2026 CPI
+ // release on 5 Jan 2027 at 08:45 CET. No Actual or consensus is available before release.
+ {date:'2027-01-05T08:45:00+01:00',ccy:'EUR',
+  event:'French Prelim CPI m/m · Dec 2026',
+  match:/^(?:French|France).*?(?:Prelim(?:inary)? )?CPI(?:.*)?$/i,
+  importance:'HIGH',
+  source:'INSEE · official publication calendar lists provisional December 2026 CPI on 5 Jan 2027 at 08:45 CET.',
+  url:'https://www.insee.fr/fr/information/5235017',
+  fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:45',scheduleVerificationStatus:'official-schedule'},
 
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
