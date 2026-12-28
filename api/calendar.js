@@ -2735,23 +2735,24 @@ const VERIFIED=[
 
 
 
+ {
+  day:'2026-12-28',time:'22:30',dateOverride:'2026-12-28T22:30:00+01:00',ccy:'USD',
+  match:/^(?:Factors Affecting Reserve Balances|H\\.4\\.1 - Factors Affecting Reserve Balances)(?: ·.*)?$/i,
+  event:'Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+  label:'RELEASED · FED PRIMARY · H.4.1 DEC 28',
+  source:'Federal Reserve Board H.4.1 current release page shows Release Date: 28 Dec 2026 and the full weekly balance-sheet tables. The Board December calendar schedules the holiday-adjusted H.4.1 publication at 4:30 p.m. ET (22:30 CET). This is a multi-table publication; no single numeric Actual is asserted.',
+  url:'https://www.federalreserve.gov/releases/h41/current/',
+  status:'verified-primary-publication',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-28',releaseTimeVerified:true,timeLabel:'22:30',
+  verifiedAt:'2026-12-28T21:54:20Z',force:true
+ },
+
 
 ];
 
 const OFFICIAL_UPCOMING=[
 
-{
- date:'2026-12-28T22:30:00+01:00',ccy:'USD',
- match:/^(?:Factors Affecting Reserve Balances|H\\.4\\.1 - Factors Affecting Reserve Balances)(?: ·.*)?$/i,
- event:'Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',
- actual:'—',previous:'—',forecast:'—',importance:'LOW',
- label:'OFFICIAL SCHEDULE · FED H.4.1 DEC 28',
- source:'Federal Reserve Board December 2026 statistical release calendar schedules H.4.1 on 28 Dec at 4:30 p.m. ET (22:30 CET). The official H.4.1 current release page still shows 17 Dec 2026 as the latest publication at the 21:47 UTC verification; keep this event overdue until the 28 Dec release appears.',
- url:'https://www.federalreserve.gov/releases/h41/current/',
- status:'official-schedule',numericActualVerified:false,
- sourcePublishedAt:null,releaseTimeVerified:true,timeLabel:'22:30',
- fullScheduleOnly:true
-},
 
 // 30 Oct 11:00 CET Eurostat releases. Publisher confirms the date and 11:00
 // Luxembourg schedule. These remain SCHEDULED until actuals are independently
