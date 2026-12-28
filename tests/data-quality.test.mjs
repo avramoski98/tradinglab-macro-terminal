@@ -3457,7 +3457,7 @@ test('USD weekly initial claims Oct 31–Dec 19 2026 are primary-verified from t
  assert.equal(rows.find(x=>x.reference==='2026-12-05').revisionVintage,'2026-12-17');
  assert.match(rows.find(x=>x.reference==='2026-12-05').notes,/revised upward to 195K/);
  assert.equal(archive.audit.total,589);
- assert.equal(archive.audit.verified,578);
+ assert.equal(archive.audit.verified,583);
 });
 
 
@@ -3510,7 +3510,7 @@ test('G10 monthly history backfills official missing observations without fabric
  assert.equal(archive.audit.lastBackfill.addedRows,12);
  assert.equal(archive.audit.lastBackfill.updatedRows,10);
  assert.equal(archive.audit.lastBackfill.verifiedPrimaryRows,21);
- assert.equal(archive.audit.primaryVerified,543);
+ assert.equal(archive.audit.primaryVerified,548);
  assert.equal(archive.audit.secondaryVerified,35);
  assert.equal(archive.currencies.USD.some(x=>['Core CPI y/y','Headline CPI y/y'].includes(x.event)&&x.reference==='2026-10'),false,'BLS did not publish October 2026 12-month CPI changes because October 2025 indexes were unavailable');
  assert.match(spiiBackfill.notes,/Added eight monthly JPY SPPI all-items y\/y observations for Apr-Nov 2026 from the latest official November PDF/);
@@ -3527,7 +3527,30 @@ test('USD October 2026 S&P Manufacturing PMI is primary-verified from S&P Global
  assert.match(row.sourceUrl,/spglobal\.com/);
  assert.equal(row.releaseDate,'2026-11-02');
  assert.match(row.revisionNote,/S&P Global.*54\.9/i);
- assert.equal(archive.audit.primaryVerified,543);
+ assert.equal(archive.audit.primaryVerified,548);
+ assert.equal(archive.audit.secondaryVerified,35);
+});
+
+test('May 2026 S&P Global Manufacturing PMI rows are primary-verified from official final releases',()=>{
+ const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
+ const expected=[
+  ['USD',55.1,'https://www.pmi.spglobal.com/Public/Home/PressRelease/6915b8ea82df48b58baa4d36f1f59496','2026-06-01T13:45:00Z'],
+  ['EUR',51.6,'https://www.pmi.spglobal.com/Public/Home/PressRelease/265c426a91c348cfbd5e4c9ef04b115f','2026-06-01T08:00:00Z'],
+  ['GBP',53.9,'https://www.pmi.spglobal.com/Public/Home/PressRelease/ff794184ddee4d528d7fbb4c8c7216c2','2026-06-01T08:30:00Z'],
+  ['JPY',54.5,'https://www.pmi.spglobal.com/Public/Home/PressRelease/8c28f48e848b4d22aad115a08099e171','2026-06-01T00:30:00Z'],
+  ['AUD',50.7,'https://www.pmi.spglobal.com/Public/Home/PressRelease/933a6d831966411e9b03809d22dc97ae','2026-05-31T23:00:00Z']
+ ];
+ for(const [currency,actual,sourceUrl,sourceUpdatedAt] of expected){
+  const row=archive.currencies[currency].find(x=>x.event==='S&P Manufacturing PMI'&&x.reference==='2026-05');
+  assert.ok(row,currency+' May 2026 PMI row exists');
+  assert.equal(row.actual,actual);
+  assert.equal(row.verificationStatus,'verified-primary');
+  assert.equal(row.releaseDate,'2026-06-01');
+  assert.equal(row.sourceUrl,sourceUrl);
+  assert.equal(row.sourceUpdatedAt,sourceUpdatedAt);
+  assert.equal(row.stage,'final');
+ }
+ assert.equal(archive.audit.primaryVerified,548);
  assert.equal(archive.audit.secondaryVerified,35);
 });
 
