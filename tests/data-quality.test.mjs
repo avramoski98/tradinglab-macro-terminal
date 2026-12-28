@@ -5705,6 +5705,6 @@ test('Census November 2026 advance retail inventories is primary-verified in Cal
  assert.equal(fallbackRows.length,1);
  assert.equal(fallbackRows[0].actual,'-0.1%');
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/Advance Retail Inventories m\\/m · Nov 2026/);
- assert.match(html,/CENSUS PRIMARY · RETAIL INVENTORIES -0\\.1% M\\/M · NOT STATISTICALLY SIGNIFICANT/);
+ assert.ok(html.includes('Advance Retail Inventories m/m · Nov 2026'));
+ assert.ok(html.includes('CENSUS PRIMARY · RETAIL INVENTORIES -0.1% M/M · NOT STATISTICALLY SIGNIFICANT'));
 });
