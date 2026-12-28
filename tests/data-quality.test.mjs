@@ -60,7 +60,7 @@ test('calendar overlay LAST UPDATE is at least as recent as its newest verified 
 });
 
 test('NZD and CAD official labour release dates remain in fallback and dedupe in LIVE',()=>{
- const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
  const expected=[
   ['NZD','2026-11-03T22:45:00+01:00',/NZ Employment Change q\/q/,'-0.1%','—'],
   ['NZD','2026-11-03T22:45:00+01:00',/NZ Unemployment Rate/,'5.7%','5.6%'],
@@ -4566,7 +4566,7 @@ test('23 Dec 2026 BEA GDP price index, EIA inventory actuals and UBS-CFA survey 
  assert.equal(ubs.length,1);assert.equal(ubs[0].actual,'9.8');assert.equal(ubs[0].verificationStatus,'verified-secondary');assert.equal(ubs[0].releaseState,'released');assert.equal(ubs[0].releaseTimeVerified,false);
  assert.equal(live.events.filter(e=>e.currency==='USD'&&e.releaseState==='overdue').length,0);
  assert.equal(live.events.filter(e=>e.currency==='CHF'&&/^UBS Economic Expectations/.test(e.event)&&e.releaseState==='awaiting-confirmation').length,0);
- const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
  for(const [ccy,re,actual] of [['USD',/^Final GDP Price Index q.q/,'+2.1%'],['USD',/^Crude Oil Inventories/,'+0.827M'],['USD',/^Natural Gas Storage/,'-101B'],['CHF',/^UBS Economic Expectations/,'9.8']]){
   const rows=find(fallback.events,ccy,re);assert.equal(rows.length,1);assert.equal(rows[0].actual,actual);assert.equal(rows[0].releaseState,'released');
  }
