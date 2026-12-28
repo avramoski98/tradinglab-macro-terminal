@@ -1860,7 +1860,7 @@ test('Dec 28 Dallas Fed primary release is reconciled and included in Weekly Foc
   assert.equal(e.releaseState,'released');
   assert.equal(e.verificationStatus,'verified-primary');
   assert.equal(e.releaseTimeVerified,false,'the Dallas Fed does not guarantee an exact online publication minute');
-  assert.match(e.sourceUrl,/dallasfed.org\\/research\\/surveys\\/tmos\\/2026\\/2612/);
+  assert.equal(e.sourceUrl,'https://www.dallasfed.org/research/surveys/tmos/2026/2612');
   assert.equal(unresolvedNonScheduleOverdue(data),0);
  }
  assert.ok(html.includes('Dallas Fed Manufacturing Business Activity · Dec 2026'));
