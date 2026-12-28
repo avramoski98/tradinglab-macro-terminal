@@ -4941,7 +4941,7 @@ test('Federal Reserve holiday-adjusted statistical releases are scheduled with o
   now:new Date('2026-12-26T19:42:00Z')
  });
  const expected=[
-  ['2026-12-28T19:00:00+01:00','Commercial Paper · Dec 28 2026','19:00'],
+  ['2026-12-28T00:00:00+01:00','Commercial Paper · Dec 28 2026','TBA',false],
   ['2026-12-28T22:15:00+01:00','Foreign Exchange Rates · H.10 · Dec 28 2026','22:15'],
   ['2026-12-28T22:15:00+01:00','Selected Interest Rates · H.15 · Dec 28 2026','22:15'],
   ['2026-12-28T22:15:00+01:00','Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026','22:15'],
@@ -4954,12 +4954,12 @@ test('Federal Reserve holiday-adjusted statistical releases are scheduled with o
   ['2026-12-31T22:15:00+01:00','Selected Interest Rates · H.15 · Dec 31 2026','22:15'],
   ['2026-12-31T22:30:00+01:00','Factors Affecting Reserve Balances · H.4.1 · Dec 31 2026','22:30']
  ];
- for(const [date,event,time] of expected){
+ for(const [date,event,time,releaseTimeVerified=true] of expected){
   const rows=out.events.filter(e=>e.currency==='USD'&&e.date===date&&e.event===event);
   assert.equal(rows.length,1,'one official '+event+' event should be present');
   assert.equal(rows[0].releaseState,'scheduled');
   assert.equal(rows[0].verificationStatus,'official-schedule');
-  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].releaseTimeVerified,releaseTimeVerified);
   assert.equal(rows[0].time,time);
   assert.equal(rows[0].actual,'—');
   assert.equal(rows[0].forecast,'—');
@@ -5239,7 +5239,7 @@ test('calendar provider verification label matches the latest verified overlay t
   now:new Date('2026-12-28T00:40:00Z')
  });
  assert.match(out.provider,/official release overlays verified through 28 Dec 2026/);
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T02:36:16.000Z');
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T18:37:00.000Z');
 });
 
 
@@ -5746,4 +5746,30 @@ test('health readiness ignores non-release speeches while retaining scheduled CB
  const rows=awaitingConfirmationG10Events(events,'2026-12-28T16:49:46Z');
  assert.equal(rows.length,1);
  assert.equal(rows[0].event,'CBI Monthly Service Sector Survey · Dec 2026');
+});
+
+
+test('Federal Reserve Commercial Paper Dec 28 publication is primary-verified and not left overdue',()=>{
+ const now=new Date('2026-12-28T18:37:00.862Z');
+ const providerEvents=[{
+  date:'2026-12-28T19:00:00+01:00',currency:'USD',
+  event:'Commercial Paper · Dec 28 2026',actual:'—',forecast:'—',
+  releaseState:'overdue',importance:'LOW',source:'Federal Reserve Board · official calendar'
+ }];
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:providerEvents},{includeFullSchedule:true,now});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ for(const payload of [live,fallback]){
+  const rows=payload.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-28')&&/Commercial Paper · Dec 28 2026/.test(e.event));
+  assert.equal(rows.length,1,'one primary-verified Commercial Paper publication row is present');
+  assert.equal(rows[0].releaseState,'released');
+  assert.equal(rows[0].actual,'Published');
+  assert.equal(rows[0].verificationStatus,'verified-primary-publication');
+  assert.equal(rows[0].numericActualVerified,false,'multi-metric publication has no fabricated single numeric Actual');
+  assert.equal(rows[0].releaseTimeVerified,false,'Federal Reserve does not guarantee exact daily posting time');
+  assert.equal(rows[0].time,'TBA');
+  assert.equal(rows[0].sourceUrl,'https://www.federalreserve.gov/releases/cp/');
+  assert.match(rows[0].source,/data as of 24 Dec 2026, posted 28 Dec 2026/i);
+ }
+ const past=pastScheduledG10Events(live.events,now.toISOString());
+ assert.equal(past.some(e=>/Commercial Paper · Dec 28 2026/.test(e.event)),false,'verified publication is not counted as past pending');
 });
