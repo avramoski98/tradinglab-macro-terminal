@@ -5790,3 +5790,39 @@ test('Federal Reserve Commercial Paper Dec 28 publication is primary-verified an
  const past=pastScheduledG10Events(live.events,now.toISOString());
  assert.equal(past.some(e=>/Commercial Paper · Dec 28 2026/.test(e.event)),false,'verified publication is not counted as past pending');
 });
+
+
+test('28 Dec Federal Reserve H.10, H.15 and H.8 publications clear overdue in LIVE and fallback while H.4.1 remains overdue',()=>{
+ const now=new Date('2026-12-28T21:36:16Z');
+ const providerEvents=[
+  {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Foreign Exchange Rates · H.10 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Selected Interest Rates · H.15 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Assets and Liabilities of Commercial Banks in the U.S.',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-28T22:30:00+01:00',currency:'USD',event:'Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'}
+ ];
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:providerEvents},{includeFullSchedule:true,now});
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ const expected=[
+  ['Foreign Exchange Rates · H.10 · Dec 28 2026','https://www.federalreserve.gov/releases/h10/current/'],
+  ['Selected Interest Rates · H.15 · Dec 28 2026','https://www.federalreserve.gov/releases/h15/current/'],
+  ['Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026','https://www.federalreserve.gov/releases/h8/current/']
+ ];
+ for(const [event,url] of expected){
+  for(const payload of [live,fallback]){
+   const rows=payload.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-28')&&e.event===event);
+   assert.equal(rows.length,1,'one verified '+event+' publication in '+payload.mode);
+   assert.equal(rows[0].releaseState,'released');
+   assert.equal(rows[0].actual,'Published');
+   assert.equal(rows[0].verificationStatus,'verified-primary-publication');
+   assert.equal(rows[0].numericActualVerified,false);
+   assert.equal(rows[0].releaseTimeVerified,true);
+   assert.equal(rows[0].time,'22:15');
+   assert.equal(rows[0].sourceUrl,url);
+  }
+ }
+ for(const payload of [live,fallback]){
+  const h41=payload.events.filter(e=>e.currency==='USD'&&/H\\.4\\.1.*Dec 28 2026/.test(e.event));
+  assert.equal(h41.length,1,'H.4.1 remains a single scheduled release');
+  assert.equal(h41[0].releaseState,'overdue','do not clear H.4.1 without an official Dec 28 release page');
+ }
+});
