@@ -152,6 +152,8 @@ const OFFICIAL_REPORTS={
  '2026-12-23|Poultry Slaughter':'https://esmis.nal.usda.gov/publication/poultry-slaughter/2026-12-23',
  '2026-12-23|Livestock Slaughter':'https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf',
  '2026-12-23|Peanut Prices':'https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf',
+ // 28 DEC 2026 · NASS ESMIS confirms the official Peanut Stocks and Processing TXT was published on 28 Dec.
+ '2026-12-28|Peanut Stocks and Processing':'https://esmis.nal.usda.gov/sites/default/release-files/796210/pnst1226.txt',
   '2026-12-21|Chickens and Eggs':'https://esmis.nal.usda.gov/sites/default/release-files/796199/ckeg1226.txt',
  // 22 DEC 2026 · COTTON GINNINGS · OFFICIAL NASS PDF/TXT RELEASE VERIFIED IN ESMIS.
  '2026-12-22|Cotton Ginnings':'https://esmis.nal.usda.gov/sites/default/release-files/796201/ctgn5126.txt',
