@@ -2696,7 +2696,7 @@ const VERIFIED=[
  // applies to these multi-series publications, so they are marked Published only.
  {
   day:'2026-12-28',time:'22:15',dateOverride:'2026-12-28T22:15:00+01:00',ccy:'USD',
-  match:/^(?:Foreign Exchange Rates|H\\.10 - Foreign Exchange Rates)(?: ·.*)?$/i,
+  match:/^(?:Foreign Exchange Rates|H\.10 - Foreign Exchange Rates)(?: ·.*)?$/i,
   event:'Foreign Exchange Rates · H.10 · Dec 28 2026',
   actual:'Published',previous:'—',forecast:'—',importance:'LOW',
   label:'RELEASED · FED PRIMARY · H.10 DEC 28',
@@ -2708,7 +2708,7 @@ const VERIFIED=[
  },
  {
   day:'2026-12-28',time:'22:15',dateOverride:'2026-12-28T22:15:00+01:00',ccy:'USD',
-  match:/^(?:Selected Interest Rates|H\\.15 - Selected Interest Rates)(?: ·.*)?$/i,
+  match:/^(?:Selected Interest Rates|H\.15 - Selected Interest Rates)(?: ·.*)?$/i,
   event:'Selected Interest Rates · H.15 · Dec 28 2026',
   actual:'Published',previous:'—',forecast:'—',importance:'LOW',
   label:'RELEASED · FED PRIMARY · H.15 DEC 28',
@@ -2720,7 +2720,7 @@ const VERIFIED=[
  },
  {
   day:'2026-12-28',time:'22:15',dateOverride:'2026-12-28T22:15:00+01:00',ccy:'USD',
-  match:/^(?:Assets and Liabilities of Commercial Banks(?: in the U\\.S\\.)?|H\\.8 - Assets and Liabilities of Commercial Banks in the U\\.S\\.)(?: ·.*)?$/i,
+  match:/^(?:Assets and Liabilities of Commercial Banks(?: in the U\.S\.)?|H\.8 - Assets and Liabilities of Commercial Banks in the U\.S\.)(?: ·.*)?$/i,
   event:'Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026',
   actual:'Published',previous:'—',forecast:'—',importance:'LOW',
   label:'RELEASED · FED PRIMARY · H.8 DEC 28',
