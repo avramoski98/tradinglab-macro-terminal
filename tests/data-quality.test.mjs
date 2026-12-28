@@ -3191,7 +3191,7 @@ test('USDA commodity calendar marks ERS data releases published when official fi
   ['2026-12-23T21:00:00+01:00','Livestock Slaughter','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796207/lstk1226.pdf'],
   ['2026-12-23T21:00:00+01:00','Peanut Prices','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796208/pnpr5226.pdf'],
   ['2026-12-23T21:00:00+01:00','Slaughter Weekly','USDA NASS','https://agmarketnews.mo.gov/news'],
-  ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6693'],
+  ['2026-12-28T21:00:00','Peanut Stocks and Processing','USDA NASS','https://esmis.nal.usda.gov/sites/default/release-files/796210/pnst1226.txt'],
   ['2026-12-30T21:00:00','Agricultural Prices','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6694'],
   ['2026-12-30T21:00:00','Broiler Hatchery','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6695'],
   ['2026-12-30T21:00:00','Egg Products','USDA NASS','https://www.nass.usda.gov/data-and-statistics/calendar/release/6696'],
