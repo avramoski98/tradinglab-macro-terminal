@@ -3932,7 +3932,7 @@ dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return {...payload,events:dedupedRows,
   overdue:dedupedRows.filter(e=>e.releaseState==='overdue').length,
   checking:dedupedRows.filter(e=>e.releaseState==='checking').length,
-  provider:(payload.provider||'Calendar')+' + official release overlays verified through 26 Dec 2026',
+  provider:(payload.provider||'Calendar')+' + official release overlays verified through 28 Dec 2026',
   releaseOverlayVerifiedAt};
 }
 export default async function handler(req,res){
