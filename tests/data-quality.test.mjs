@@ -4941,7 +4941,7 @@ test('Federal Reserve holiday-adjusted statistical releases are scheduled with o
   now:new Date('2026-12-26T19:42:00Z')
  });
  const expected=[
-  ['2026-12-28T19:00:00+01:00','Commercial Paper · Dec 28 2026','19:00'],
+  ['2026-12-28T00:00:00+01:00','Commercial Paper · Dec 28 2026','TBA',false],
   ['2026-12-28T22:15:00+01:00','Foreign Exchange Rates · H.10 · Dec 28 2026','22:15'],
   ['2026-12-28T22:15:00+01:00','Selected Interest Rates · H.15 · Dec 28 2026','22:15'],
   ['2026-12-28T22:15:00+01:00','Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026','22:15'],
@@ -4954,12 +4954,12 @@ test('Federal Reserve holiday-adjusted statistical releases are scheduled with o
   ['2026-12-31T22:15:00+01:00','Selected Interest Rates · H.15 · Dec 31 2026','22:15'],
   ['2026-12-31T22:30:00+01:00','Factors Affecting Reserve Balances · H.4.1 · Dec 31 2026','22:30']
  ];
- for(const [date,event,time] of expected){
+ for(const [date,event,time,releaseTimeVerified=true] of expected){
   const rows=out.events.filter(e=>e.currency==='USD'&&e.date===date&&e.event===event);
   assert.equal(rows.length,1,'one official '+event+' event should be present');
   assert.equal(rows[0].releaseState,'scheduled');
   assert.equal(rows[0].verificationStatus,'official-schedule');
-  assert.equal(rows[0].releaseTimeVerified,true);
+  assert.equal(rows[0].releaseTimeVerified,releaseTimeVerified);
   assert.equal(rows[0].time,time);
   assert.equal(rows[0].actual,'—');
   assert.equal(rows[0].forecast,'—');
