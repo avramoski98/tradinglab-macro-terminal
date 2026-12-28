@@ -4730,18 +4730,18 @@ test('rate snapshots exclude mismatched providers while accepting a dated SNB fu
 test('rate adapter accepts dates inside probability tables and rejects unrelated news dates and meeting mismatches',async()=>{
  const original=ctx.fetchText;
  try{
-  ctx.fetchText=async()=> '### ECB Governing Council Meetings - Probability Summary February 4, 2027 1.0%+0.2 bp 2.75%higher 1.0%same 99.0%lower 0.0% December 24, 2026 ### Market Implied Rate Path';
+  ctx.fetchText=async()=> '### ECB Governing Council Meetings - Probability Summary February 4, 2027 1.0%+0.2 bp 2.75%higher 1.0%same 99.0%lower 0.0% December 27, 2026 ### Market Implied Rate Path';
   const ecb=await ctx.fetchBankSnapshot({id:'ECB',ccy:'EUR',name:'European Central Bank',nextMeeting:'4 Feb 2027',current:'2.75%',holdRate:'2.75%',hikeRate:'3.00%',cutRate:'2.50%'});
   assert.equal(ecb.marketStatus,'last-market-close');
   assert.equal(ecb.live,false);
   assert.equal(ecb.stale,false);
   assert.equal(ecb.probabilities.hike,1);
-  assert.equal(ecb.sourceUpdatedAt,'2026-12-24T00:00:00.000Z');
-  ctx.fetchText=async()=> '### FOMC Meetings - Probability Summary January 27, 2027 4.34%higher 85.5%same 14.6%lower 0.0% December 24, 2026 ### Federal Reserve Methodology & Economic Indicators ### Federal Reserve News & Announcements Last updated: December 24, 2026 ### Market transmission snapshot';
+  assert.equal(ecb.sourceUpdatedAt,'2026-12-27T00:00:00.000Z');
+  ctx.fetchText=async()=> '### FOMC Meetings - Probability Summary January 27, 2027 4.34%higher 85.5%same 14.6%lower 0.0% December 27, 2026 ### Federal Reserve Methodology & Economic Indicators ### Federal Reserve News & Announcements Last updated: December 27, 2026 ### Market transmission snapshot';
   const fed=await ctx.fetchBankSnapshot({id:'FED',ccy:'USD',name:'Federal Reserve',nextMeeting:'27 Jan 2027',current:'4.00–4.25%',holdRate:'4.00–4.25%',hikeRate:'4.25–4.50%',cutRate:'3.75–4.00%'});
   assert.equal(fed.marketStatus,'last-market-close');
   assert.equal(fed.probabilities.hike,85.5);
-  assert.equal(fed.sourceUpdatedAt,'2026-12-24T00:00:00.000Z');
+  assert.equal(fed.sourceUpdatedAt,'2026-12-27T00:00:00.000Z');
   ctx.fetchText=async()=> '### FOMC Meetings - Probability Summary January 27, 2027 4.34%higher 85.5%same 14.6%lower 0.0% ### Federal Reserve News & Announcements Last updated: December 24, 2026 ### Market transmission snapshot';
   const fedNoDate=await ctx.fetchBankSnapshot({id:'FED',ccy:'USD',name:'Federal Reserve',nextMeeting:'27 Jan 2027',current:'4.00–4.25%',holdRate:'4.00–4.25%',hikeRate:'4.25–4.50%',cutRate:'3.75–4.00%'});
   assert.equal(fedNoDate.marketStatus,'unavailable');
@@ -5094,13 +5094,43 @@ test('Economic archive audit timestamp reflects the verified 27 Dec G10 history 
 });
 
 
+test('28 Dec Japan industrial production, retail sales and BoJ summary are verified in live and fallback calendars',()=>{
+ const live=[
+  {date:'2026-12-28T00:50:00+01:00',currency:'JPY',event:'Prelim Industrial Production m/m',actual:'—',previous:'-1.6%',forecast:'1.3%',releaseState:'overdue'},
+  {date:'2026-12-28T00:50:00+01:00',currency:'JPY',event:'Retail Sales y/y',actual:'—',previous:'3.6%',forecast:'2.7%',releaseState:'overdue'},
+  {date:'2026-12-28T00:50:00+01:00',currency:'JPY',event:'Summary of Opinions at the Monetary Policy Meeting · Dec 17–18 2026',actual:'—',previous:'—',forecast:'—',releaseState:'overdue',verificationStatus:'official-schedule'}
+ ];
+ for(const [mode,events] of [['schedule-fallback',[]],['partial-live',live]]){
+  const out=applyVerifiedReleaseOverlay({mode,events},{includeFullSchedule:true,now:new Date('2026-12-28T00:40:00Z')});
+  const find=pattern=>out.events.filter(e=>e.currency==='JPY'&&String(e.date||'').slice(0,10)==='2026-12-28'&&pattern.test(e.event));
+  const industrial=find(/^Prelim Industrial Production/);
+  assert.equal(industrial.length,1,mode+' industrial production deduplicated');
+  assert.equal(industrial[0].releaseState,'released');
+  assert.equal(industrial[0].verificationStatus,'verified-secondary');
+  assert.equal(industrial[0].actual,'+0.2%');
+  assert.equal(industrial[0].forecast,'1.2%');
+  const retail=find(/^Retail Sales/);
+  assert.equal(retail.length,1,mode+' retail sales deduplicated');
+  assert.equal(retail[0].releaseState,'released');
+  assert.equal(retail[0].verificationStatus,'verified-secondary');
+  assert.equal(retail[0].actual,'+2.2%');
+  assert.equal(retail[0].forecast,'—','conflicting poll medians must not be promoted as a single consensus');
+  const boj=find(/^Summary of Opinions at the Monetary Policy Meeting/);
+  assert.equal(boj.length,1,mode+' BoJ publication deduplicated');
+  assert.equal(boj[0].releaseState,'released');
+  assert.equal(boj[0].verificationStatus,'verified-primary');
+  assert.equal(boj[0].actual,'—');
+  assert.equal(boj[0].numericActualVerified,false);
+ }
+});
+
 test('calendar provider verification label matches the latest verified overlay timestamp',()=>{
  const out=applyVerifiedReleaseOverlay({provider:'Calendar',events:[]},{
   includeFullSchedule:true,
-  now:new Date('2026-12-26T21:36:40Z')
+  now:new Date('2026-12-28T00:40:00Z')
  });
- assert.match(out.provider,/official release overlays verified through 26 Dec 2026/);
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-26T23:36:00.000Z');
+ assert.match(out.provider,/official release overlays verified through 28 Dec 2026/);
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T00:36:00.000Z');
 });
 
 
