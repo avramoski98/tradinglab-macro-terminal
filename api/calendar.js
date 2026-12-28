@@ -3793,12 +3793,12 @@ const OFFICIAL_UPCOMING=[
   source:'Eurostat Euro-indicators release calendar lists the December 2026 euro-area flash inflation estimate for 6 Jan 2027; Eurostat HICP releases are issued at 11:00 CET/CEST.',
   url:'https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar?start=1798758000000&type=listYear',
   fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'11:00',scheduleVerificationStatus:'official-schedule'},
- {date:'2027-01-06T00:00:00+01:00',ccy:'EUR',
+ {date:'2027-01-07T00:00:00+01:00',ccy:'EUR',
   event:'Euro Area Unemployment Rate · Nov 2026',
   match:/^(?:Euro Area )?Unemployment Rate(?: ·.*)?$/i,
   importance:'HIGH',
-  source:'Eurostat Euro-indicators release calendar lists November 2026 unemployment for 6 Jan 2027; exact publication time is not specified.',
-  url:'https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar?start=1798758000000&type=listYear',
+  source:'Eurostat official October 2026 unemployment release identifies 7 Jan 2027 as the next publication date for November 2026 unemployment; exact publication time is left TBA.',
+  url:'https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/3-02122026-ap',
   fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
 
  // INE's official availability calendar lists the December 2026 advance national CPI
