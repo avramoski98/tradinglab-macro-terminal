@@ -5826,7 +5826,7 @@ test('28 Dec Federal Reserve H.10, H.15 and H.8 publications clear overdue while
  ]){
   for(const payload of [live,fallback]){
    const rows=payload.events.filter(e=>e.currency==='USD'&&pattern.test(e.event));
-   assert.equal(rows.length,1,event+' remains a single scheduled release');
+   assert.equal(rows.length,1,event+' remains a single scheduled release in '+payload.mode+'; USD rows='+JSON.stringify(payload.events.filter(e=>e.currency==='USD').map(e=>({event:e.event,date:e.date,state:e.releaseState}))));
    assert.equal(rows[0].releaseState,'overdue','do not clear '+event+' without an official Dec 28 release page');
   }
  }
