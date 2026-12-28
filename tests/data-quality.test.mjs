@@ -3951,7 +3951,7 @@ test('28 Dec 2026 Census November advance report clears all three overdue aliase
  assert.equal(report.releaseState,'released');assert.equal(report.actual,'Published');assert.equal(report.numericActualVerified,false);assert.equal(report.verificationStatus,'verified-primary');
  assert.equal(out.events.filter(e=>e.currency==='USD'&&e.releaseState==='overdue'&&String(e.date).startsWith('2026-12-28')).length,0);
  const html=fs.readFileSync('index.html','utf8');
- const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\\n]\\nconst NEXT_WEEK_FORECASTS',start);
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
  assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
  const block=html.slice(start,end);
  for(const name of ['Advance Goods Trade Balance · Nov 2026','Advance Wholesale Inventories m/m · Nov 2026','Advance Economic Indicators Report · Nov 2026'])assert.ok(block.includes(name),name+' must be in fallback');
