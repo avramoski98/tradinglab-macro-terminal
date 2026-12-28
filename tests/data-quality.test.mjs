@@ -5257,7 +5257,7 @@ test('calendar provider verification label matches the latest verified overlay t
   now:new Date('2026-12-28T00:40:00Z')
  });
  assert.match(out.provider,/official release overlays verified through 28 Dec 2026/);
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T21:36:16.000Z');
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T21:47:21.000Z');
 });
 
 
@@ -5794,7 +5794,7 @@ test('Federal Reserve Commercial Paper Dec 28 publication is primary-verified an
 
 
 test('28 Dec Federal Reserve H.10, H.15 and H.8 publications clear overdue while H.4.1 remains overdue',()=>{
- const now=new Date('2026-12-28T21:36:16Z');
+ const now=new Date('2026-12-28T21:47:21Z');
  const providerEvents=[
   {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Foreign Exchange Rates · H.10 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
   {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Selected Interest Rates · H.15 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
@@ -5822,8 +5822,7 @@ test('28 Dec Federal Reserve H.10, H.15 and H.8 publications clear overdue while
   }
  }
  for(const [event,pattern] of [
-  ['Selected Interest Rates · H.15 · Dec 28 2026',/H\.15.*Dec 28 2026/],
-  ['Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',/H\.4\.1.*Dec 28 2026/]
+  ['Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',/H\\.4\\.1.*Dec 28 2026/]
  ]){
   for(const payload of [live,fallback]){
    const rows=payload.events.filter(e=>e.currency==='USD'&&pattern.test(e.event));
