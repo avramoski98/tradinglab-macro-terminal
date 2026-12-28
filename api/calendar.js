@@ -2741,7 +2741,7 @@ const VERIFIED=[
 const OFFICIAL_UPCOMING=[
 
 {
- day:'2026-12-28',time:'22:30',dateOverride:'2026-12-28T22:30:00+01:00',ccy:'USD',
+ date:'2026-12-28T22:30:00+01:00',ccy:'USD',
  match:/^(?:Factors Affecting Reserve Balances|H\\.4\\.1 - Factors Affecting Reserve Balances)(?: ·.*)?$/i,
  event:'Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',
  actual:'—',previous:'—',forecast:'—',importance:'LOW',
