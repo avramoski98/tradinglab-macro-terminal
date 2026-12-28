@@ -4158,7 +4158,11 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     /CBI/i.test(String(v.event||''))&&
     ((cbiDay==='2026-12-18'&&/Industrial Trends/i.test(String(e.event||''))&&/Industrial Trends/i.test(String(v.event||'')))||
      (cbiDay==='2026-12-21'&&/Distributive Trades/i.test(String(e.event||''))&&/Distributive Trades/i.test(String(v.event||'')))));
-  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||falseGermanCpiAlias||duplicateFomcMinutes||duplicateBojOpinions);
+  const duplicateVerifiedPublication=e.releaseState!=='released'&&uniqueRows.some(v=>
+   v!==e&&v.currency===e.currency&&String(v.date||'').slice(0,10)===String(e.date||'').slice(0,10)&&
+   String(v.event||'')===String(e.event||'')&&v.releaseState==='released'&&
+   v.verificationStatus==='verified-primary-publication');
+  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||falseGermanCpiAlias||duplicateFomcMinutes||duplicateBojOpinions||duplicateVerifiedPublication);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const verificationStamps=[...VERIFIED.map(entry=>entry.verifiedAt||VERIFIED_AT),...dedupedRows.map(entry=>entry.verifiedAt).filter(Boolean)].map(value=>Date.parse(value)).filter(Number.isFinite);
