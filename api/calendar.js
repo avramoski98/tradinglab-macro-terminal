@@ -2676,6 +2676,20 @@ const VERIFIED=[
  },
 
 
+ {
+  day:'2026-12-28',time:'TBA',dateOverride:'2026-12-28T00:00:00+01:00',ccy:'USD',
+  match:/^(?:Commercial Paper|CP - Commercial Paper)(?: ·.*)?$/i,
+  event:'Commercial Paper · Dec 28 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+  label:'RELEASED · FED PRIMARY · DEC 28 SUMMARY POSTED',
+  source:'Federal Reserve Board · Commercial Paper Rates and Outstanding Summary: data as of 24 Dec 2026, posted 28 Dec 2026. The Board says the release is usually posted daily at 13:00 ET but does not guarantee the exact posting time; no single numeric Actual applies to the multi-metric publication.',
+  url:'https://www.federalreserve.gov/releases/cp/',
+  status:'verified-primary-publication',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-28',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-28T18:37:00.862Z',force:true
+ },
+
+
 ];
 
 const OFFICIAL_UPCOMING=[
