@@ -63,6 +63,8 @@ export function awaitingConfirmationG10Events(events,checkedAt){
  return (events||[]).filter(e=>{
   const currency=String(e.currency||e.ccy||'').toUpperCase();
   if(!G10.includes(currency)||String(e.releaseState||e.status||'').toLowerCase()!=='awaiting-confirmation')return false;
+   // Non-release speech/remarks updates may remain visible in Calendar, but must not block macro-release readiness.
+   if(/\b(?:speaks|speech|remarks|interview)\b/i.test(String(e.event||'')))return false;
   const day=String(e.date||'').slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
   const timeLabel=String(e.timeLabel||e.time||'');
@@ -214,7 +216,7 @@ export default async function handler(req,res){
     awaitingConfirmationEvents=awaitingConfirmationG10Events(d.events,checkedAt);
     if(overdue||pastScheduledEvents.length||awaitingConfirmationEvents.length){
      ready=false;
-     reason=[overdue?overdue+' overdue releases':null,pastScheduledEvents.length?pastScheduledEvents.length+' past scheduled/pending G10 events':null,awaitingConfirmationEvents.length?awaitingConfirmationEvents.length+' past G10 events awaiting confirmation':null].filter(Boolean).join('; ');
+     reason=[overdue?overdue+' overdue releases':null,pastScheduledEvents.length?pastScheduledEvents.length+' past scheduled/pending G10 events':null,awaitingConfirmationEvents.length?awaitingConfirmationEvents.length+' past G10 releases awaiting confirmation':null].filter(Boolean).join('; ');
     }
    }
    if(name==='commodity-calendar'){
