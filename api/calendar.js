@@ -3760,6 +3760,16 @@ const OFFICIAL_UPCOMING=[
   url:'https://www.bankofcanada.ca/press/upcoming-events/',
   fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'16:30',scheduleVerificationStatus:'official-schedule'},
 
+ // Destatis' official weekly preview places the December 2026 provisional CPI release
+ // on 5 Jan 2027, during the day. The exact publication time is not specified.
+ {date:'2027-01-05T00:00:00+01:00',ccy:'EUR',
+  event:'German Prelim CPI m/m · Dec 2026',
+  match:/^(?:German Prelim(?:inary)? CPI|German Flash CPI)(?: m\/m)?(?: ·.*)?$/i,
+  importance:'HIGH',
+  source:'Destatis Weekly Preview for 4–8 Jan 2027 lists provisional December 2026 CPI (including HICP) on 5 Jan during the day; no exact release time is published.',
+  url:'https://www.destatis.de/EN/Press/Dates/Weekly-Preview/_node.html',
+  fullScheduleOnly:true,releaseTimeVerified:false,timeLabel:'TBA',scheduleVerificationStatus:'official-schedule'},
+
 ];
 const rank={LOW:1,MED:2,HIGH:3,EXTREME:4};
 function officialScheduleState(o,now=new Date()){
@@ -4007,6 +4017,11 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
   const duplicateGermanImport=e.currency==='EUR'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/^German Import Prices m\/m(?: ·.*)?$/i.test(String(e.event||''))&&!!germanPrimary&&e!==germanPrimary;
   const ubsAwaiting=uniqueRows.find(v=>v.currency==='CHF'&&String(v.date||'').slice(0,10)==='2026-12-23'&&/UBS Economic Expectations/i.test(String(v.event||''))&&v.releaseState==='awaiting-confirmation');
   const duplicateUbs=e.currency==='CHF'&&String(e.date||'').slice(0,10)==='2026-12-23'&&/UBS Economic Expectations/i.test(String(e.event||''))&&!!ubsAwaiting&&e!==ubsAwaiting;
+   // ForexFactory misdated the December 2026 German preliminary CPI as 28 Dec.
+   // Destatis' official weekly preview places the provisional December CPI release
+   // on 5 Jan 2027 (during the day); suppress the false 28 Dec alias.
+   const falseGermanCpiAlias=e.currency==='EUR'&&String(e.date||'').slice(0,10)==='2026-12-28'&&
+    /^(?:German Prelim(?:inary)? CPI|German Flash CPI)(?: m\/m)?(?: ·.*)?$/i.test(String(e.event||''));
   // ForexFactory's "FOMC Meeting Minutes" and the Fed's official
   // "FOMC Minutes · [meeting dates]" row describe the same publication.
   // Prefer a source-verified released row; otherwise keep the official Fed schedule row.
@@ -4040,7 +4055,7 @@ export function applyVerifiedReleaseOverlay(payload,options={}){
     /CBI/i.test(String(v.event||''))&&
     ((cbiDay==='2026-12-18'&&/Industrial Trends/i.test(String(e.event||''))&&/Industrial Trends/i.test(String(v.event||'')))||
      (cbiDay==='2026-12-21'&&/Distributive Trades/i.test(String(e.event||''))&&/Distributive Trades/i.test(String(v.event||'')))));
-  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||duplicateFomcMinutes||duplicateBojOpinions);
+  return !(duplicateUeda||duplicateAbs||duplicateBudget||supersededIsm||duplicateCbiPlaceholder||duplicateGermanImport||duplicateUbs||falseGermanCpiAlias||duplicateFomcMinutes||duplicateBojOpinions);
 });
 dedupedRows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const verificationStamps=[...VERIFIED.map(entry=>entry.verifiedAt||VERIFIED_AT),...dedupedRows.map(entry=>entry.verifiedAt).filter(Boolean)].map(value=>Date.parse(value)).filter(Number.isFinite);
