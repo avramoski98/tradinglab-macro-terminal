@@ -2662,6 +2662,19 @@ const VERIFIED=[
   sourcePublishedAt:'2026-12-28T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30 CET',
   verifiedAt:'2026-12-28T14:36:00Z',force:true
  },
+ {
+  day:'2026-12-28',time:'14:30',dateOverride:'2026-12-28T14:30:00+01:00',ccy:'USD',
+  match:/^(?:Advance Retail Inventories(?: m\/m)?|Retail Inventories(?: m\/m)?)(?: ·.*)?$/i,
+  event:'Advance Retail Inventories m/m · Nov 2026',
+  actual:'-0.1%',previous:'+0.7% revised',forecast:'—',importance:'LOW',
+  label:'RELEASED · CENSUS PRIMARY · RETAIL INVENTORIES -0.1% M/M · NOT STATISTICALLY SIGNIFICANT',
+  source:'U.S. Census Bureau CB26-208, published 28 Dec 2026 at 08:30 ET: November advance retail inventories were $891.6bn, down 0.1% (±0.2%) m/m from October; October was revised to +0.7%. The 90% confidence interval includes zero, so there is insufficient evidence that the change differs from zero. No market consensus is asserted.',
+  url:'https://www.census.gov/econ/indicators/2026/advance_report2611.pdf',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-28T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30 CET',
+  verifiedAt:'2026-12-28T14:36:00Z',force:true
+ },
+
 
 ];
 
