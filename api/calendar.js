@@ -2505,7 +2505,7 @@ const VERIFIED=[
  // could not be retrieved directly during this audit.
  {
   day:'2026-12-28',time:'00:50',dateOverride:'2026-12-28T00:50:00+01:00',ccy:'JPY',
-  match:/^Prelim Industrial Production m\\/m(?: ·.*)?$/i,
+  match:/^Prelim Industrial Production m\/m(?: ·.*)?$/i,
   event:'Prelim Industrial Production m/m · Nov 2026 (seasonally adjusted)',
   actual:'+0.2%',previous:'—',forecast:'1.2%',importance:'HIGH',
   label:'RELEASED · REUTERS SECONDARY · NOV INDUSTRIAL PRODUCTION +0.2% M/M SA',
@@ -2520,7 +2520,7 @@ const VERIFIED=[
  },
  {
   day:'2026-12-28',time:'00:50',dateOverride:'2026-12-28T00:50:00+01:00',ccy:'JPY',
-  match:/^Retail Sales y\\/y(?: ·.*)?$/i,
+  match:/^Retail Sales y\/y(?: ·.*)?$/i,
   event:'Retail Sales y/y · Nov 2026',
   actual:'+2.2%',previous:'—',forecast:'2.4%',importance:'HIGH',
   label:'RELEASED · REUTERS SECONDARY · NOV RETAIL SALES +2.2% Y/Y',
