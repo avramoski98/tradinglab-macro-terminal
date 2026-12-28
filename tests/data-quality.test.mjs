@@ -5256,7 +5256,7 @@ test('calendar provider verification label matches the latest verified overlay t
   now:new Date('2026-12-28T00:40:00Z')
  });
  assert.match(out.provider,/official release overlays verified through 28 Dec 2026/);
- assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T19:38:00.000Z');
+ assert.equal(out.releaseOverlayVerifiedAt,'2026-12-28T21:36:16.000Z');
 });
 
 
@@ -5797,7 +5797,7 @@ test('28 Dec Federal Reserve H.10, H.15 and H.8 publications clear overdue in LI
  const providerEvents=[
   {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Foreign Exchange Rates · H.10 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
   {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Selected Interest Rates · H.15 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
-  {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Assets and Liabilities of Commercial Banks in the U.S.',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-28T22:15:00+01:00',currency:'USD',event:'Assets and Liabilities of Commercial Banks · H.8 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'},
   {date:'2026-12-28T22:30:00+01:00',currency:'USD',event:'Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',actual:'—',releaseState:'overdue',importance:'LOW'}
  ];
  const live=applyVerifiedReleaseOverlay({mode:'live',events:providerEvents},{includeFullSchedule:true,now});
