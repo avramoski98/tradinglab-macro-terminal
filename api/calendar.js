@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-28T00:36:00Z';
+const VERIFIED_AT='2026-12-28T14:36:00Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -2611,6 +2611,46 @@ const VERIFIED=[
   verifiedAt:'2026-12-28T00:36:00Z',force:true
  },
 
+ // 28 DEC 2026 · CENSUS NOVEMBER ADVANCE ECONOMIC INDICATORS REPORT.
+ // The official CB26-208 PDF was published at 08:30 ET on 28 Dec.
+ // Numeric Actuals below come from the publisher; no market consensus is asserted.
+ {
+  day:'2026-12-28',time:'14:30',dateOverride:'2026-12-28T14:30:00+01:00',ccy:'USD',
+  match:/^Advance Economic Indicators Report(?: ·.*)?$/i,
+  event:'Advance Economic Indicators Report · Nov 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'HIGH',
+  label:'RELEASED · CENSUS PRIMARY · NOVEMBER ADVANCE REPORT PUBLISHED',
+  source:'U.S. Census Bureau Monthly Advance Economic Indicators Report, November 2026, release CB26-208, published 28 Dec 2026 at 08:30 ET. The report contains advance November international trade in goods, wholesale inventories and retail inventories. Publication is primary-verified; no single numeric Actual applies to the report as a whole.',
+  url:'https://www.census.gov/econ/indicators/advance_report.pdf',
+  status:'verified-primary',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-28T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30 CET',
+  verifiedAt:'2026-12-28T14:36:00Z',force:true
+ },
+ {
+  day:'2026-12-28',time:'14:30',dateOverride:'2026-12-28T14:30:00+01:00',ccy:'USD',
+  match:/^(?:Goods Trade Balance|Advance Goods Trade Balance)(?: ·.*)?$/i,
+  event:'Advance Goods Trade Balance · Nov 2026',
+  actual:'-$162.7B',previous:'-$149.7B',forecast:'—',importance:'HIGH',
+  label:'RELEASED · CENSUS PRIMARY · GOODS DEFICIT $162.7BN',
+  source:'U.S. Census Bureau CB26-208, published 28 Dec 2026 at 08:30 ET: the November advance international trade-in-goods deficit was $162.7 billion, up $13.0 billion from October $149.7 billion. November goods exports were $210.9 billion and imports $373.6 billion. No market consensus is asserted.',
+  url:'https://www.census.gov/econ/indicators/advance_report.pdf',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-28T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30 CET',
+  verifiedAt:'2026-12-28T14:36:00Z',force:true
+ },
+ {
+  day:'2026-12-28',time:'14:30',dateOverride:'2026-12-28T14:30:00+01:00',ccy:'USD',
+  match:/^(?:Prelim(?:inary)? Wholesale Inventories(?: m\/m)?|Advance Wholesale Inventories)(?: ·.*)?$/i,
+  event:'Advance Wholesale Inventories m/m · Nov 2026',
+  actual:'+0.2%',previous:'+1.1% revised',forecast:'—',importance:'LOW',
+  label:'RELEASED · CENSUS PRIMARY · WHOLESALE INVENTORIES +0.2% M/M',
+  source:'U.S. Census Bureau CB26-208, published 28 Dec 2026 at 08:30 ET: November advance wholesale inventories rose 0.2% m/m (±0.4%) and 8.5% y/y. The September-to-October increase was revised from +1.0% to +1.1%. No market consensus is asserted.',
+  url:'https://www.census.gov/econ/indicators/advance_report.pdf',
+  status:'verified-primary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-28T13:30:00Z',releaseTimeVerified:true,timeLabel:'14:30 CET',
+  verifiedAt:'2026-12-28T14:36:00Z',force:true
+ },
+
 ];
 
 const OFFICIAL_UPCOMING=[
@@ -2833,7 +2873,7 @@ const OFFICIAL_UPCOMING=[
 // BoJ confirms the Summary of Opinions for the 17–18 Dec MPM on 28 Dec at 08:50 JST.
 {date:'2026-12-28T00:50:00+01:00',ccy:'JPY',event:'Summary of Opinions at the Monetary Policy Meeting · Dec 17–18 2026',match:/^Summary of Opinions at the Monetary Policy Meeting(?: ·.*)?$/i,importance:'HIGH',source:'Bank of Japan · Release Schedule, 28 Dec 2026 08:50 JST',url:'https://www.boj.or.jp/en/about/calendar/',fullScheduleOnly:true,releaseTimeVerified:true,timeLabel:'08:50 JST',scheduleVerificationStatus:'official-schedule'},
 // Census confirms the November Advance Economic Indicators Report for 28 Dec at 08:30 ET.
-{date:'2026-12-28T14:30:00+01:00',ccy:'USD',event:'Advance Economic Indicators Report · Nov 2026',match:/^(?:Advance Economic Indicators Report|Advance Goods Trade Balance)(?: ·.*)?$/i,importance:'HIGH',source:'U.S. Census Bureau · Advance Economic Indicators Report (International Trade, Retail & Wholesale), 28 Dec 2026 08:30 ET',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
+{date:'2026-12-28T14:30:00+01:00',ccy:'USD',event:'Advance Economic Indicators Report · Nov 2026',match:/^Advance Economic Indicators Report(?: ·.*)?$/i,importance:'HIGH',source:'U.S. Census Bureau · Advance Economic Indicators Report (International Trade, Retail & Wholesale), 28 Dec 2026 08:30 ET',url:'https://www.census.gov/economic-indicators/calendar-listview-2026.html',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule'},
 {date:'2026-12-30T20:00:00+01:00',ccy:'USD',event:'FOMC Minutes · 8–9 Dec 2026',match:/^(?:FOMC )?Minutes(?: ·.*)?$/i,importance:'HIGH',source:'Federal Reserve Board · December 2026 calendar confirms FOMC Minutes for the 8–9 Dec meeting on 30 Dec 2026 at 14:00 ET',url:'https://www.federalreserve.gov/newsevents/2026-december.htm',fullScheduleOnly:true,releaseTimeVerified:true,scheduleVerificationStatus:'official-schedule',force:true},
 // CBI's public schedule lists the 18 Dec Industrial Trends release, 21 Dec Distributive Trades,
 // and 22 Dec Service Sector / Growth Indicator releases. CBI's detailed survey results are licensed;

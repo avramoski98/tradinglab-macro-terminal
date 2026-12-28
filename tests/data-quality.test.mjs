@@ -3935,6 +3935,31 @@ test('static Weekly Focus fallback contains the next high-impact G10 events and 
  assert.match(html,/calendarStateTag\(x\)/);
 });
 
+test('28 Dec 2026 Census November advance report clears all three overdue aliases with primary Actuals',()=>{
+ const payload={mode:'live',events:[
+  {date:'2026-12-28T14:30:00+01:00',currency:'USD',event:'Goods Trade Balance',actual:'—',releaseState:'overdue',importance:'HIGH'},
+  {date:'2026-12-28T14:30:00+01:00',currency:'USD',event:'Prelim Wholesale Inventories m/m',actual:'—',releaseState:'overdue',importance:'LOW'},
+  {date:'2026-12-28T14:30:00+01:00',currency:'USD',event:'Advance Economic Indicators Report · Nov 2026',actual:'—',releaseState:'overdue',importance:'HIGH'}
+ ]};
+ const out=applyVerifiedReleaseOverlay(payload,{includeFullSchedule:true,now:new Date('2026-12-28T14:40:00Z')});
+ const one=(re)=>{const rows=out.events.filter(e=>e.currency==='USD'&&re.test(e.event));assert.equal(rows.length,1,'one reconciled Census release');return rows[0];};
+ const trade=one(/^Advance Goods Trade Balance · Nov 2026$/);
+ assert.equal(trade.releaseState,'released');assert.equal(trade.actual,'-$162.7B');assert.equal(trade.verificationStatus,'verified-primary');
+ const wholesale=one(/^Advance Wholesale Inventories m\/m · Nov 2026$/);
+ assert.equal(wholesale.releaseState,'released');assert.equal(wholesale.actual,'+0.2%');assert.equal(wholesale.verificationStatus,'verified-primary');
+ const report=one(/^Advance Economic Indicators Report · Nov 2026$/);
+ assert.equal(report.releaseState,'released');assert.equal(report.actual,'Published');assert.equal(report.numericActualVerified,false);assert.equal(report.verificationStatus,'verified-primary');
+ assert.equal(out.events.filter(e=>e.currency==='USD'&&e.releaseState==='overdue'&&String(e.date).startsWith('2026-12-28')).length,0);
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('const STATIC_CAL=['),end=html.indexOf('\n]\nconst NEXT_WEEK_FORECASTS',start);
+ assert.ok(start>=0&&end>start,'STATIC_CAL fallback exists');
+ const block=html.slice(start,end);
+ for(const name of ['Advance Goods Trade Balance · Nov 2026','Advance Wholesale Inventories m/m · Nov 2026','Advance Economic Indicators Report · Nov 2026'])assert.ok(block.includes(name),name+' must be in fallback');
+ assert.ok(block.includes('RELEASED · CENSUS PRIMARY'),'Census fallback rows must be marked released');
+ assert.ok(html.includes("event:'Advance Goods Trade Balance · Nov 2026'")&&html.includes("actual:'-$162.7B'"),'verified trade catalyst must feed Weekly Focus');
+ assert.ok(html.includes("event:'Advance Wholesale Inventories m/m · Nov 2026'")&&html.includes("actual:'+0.2%'"),'verified inventory catalyst must feed Weekly Focus');
+});
+
 test('22 Dec G10 release overlays collapse stale ForexFactory aliases into official verified releases',()=>{
  const payload={mode:'live',events:[
   {date:'2026-12-22T06:00:00+01:00',currency:'JPY',event:'BOJ Core CPI y/y',actual:'—',releaseState:'overdue',importance:'LOW'},
