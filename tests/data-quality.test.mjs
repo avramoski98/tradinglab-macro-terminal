@@ -5689,9 +5689,9 @@ test('28 Dec provider-misdated German preliminary CPI is suppressed and official
 test('official INE and INSEE year-end CPI releases are present in LIVE and fallback calendars',()=>{
  const now=new Date('2026-12-28T17:39:00Z');
  const providerEvents=[
-  {date:'2026-12-30T09:00:00+01:00',currency:'EUR',event:'Spanish Flash CPI y/y',releaseState:'scheduled',importance:'HIGH'},
-  {date:'2026-12-30T09:00:00+01:00',currency:'EUR',event:'Spanish HICP y/y',releaseState:'scheduled',importance:'HIGH'},
-  {date:'2027-01-05T08:45:00+01:00',currency:'EUR',event:'French Prelim CPI m/m',releaseState:'scheduled',importance:'HIGH'}
+  {date:'2026-12-30T09:00:00+01:00',currency:'EUR',event:'Spanish Flash CPI y/y',actual:'—',previous:'—',forecast:'—',releaseState:'scheduled',importance:'HIGH'},
+  {date:'2026-12-30T09:00:00+01:00',currency:'EUR',event:'Spanish HICP y/y',actual:'—',previous:'—',forecast:'—',releaseState:'scheduled',importance:'HIGH'},
+  {date:'2027-01-05T08:45:00+01:00',currency:'EUR',event:'French Prelim CPI m/m',actual:'—',previous:'—',forecast:'—',releaseState:'scheduled',importance:'HIGH'}
  ];
  const live=applyVerifiedReleaseOverlay({mode:'live',events:providerEvents},{includeFullSchedule:true,now});
  const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
