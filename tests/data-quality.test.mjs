@@ -5685,3 +5685,26 @@ test('28 Dec provider-misdated German preliminary CPI is suppressed and official
  assert.equal(fallbackHicp[0].releaseState,'scheduled');
  assert.equal(fallbackUnemployment[0].releaseState,'scheduled');
 });
+
+
+test('Census November 2026 advance retail inventories is primary-verified in Calendar and Weekly Focus fallback',()=>{
+ const now=new Date('2026-12-28T16:36:18Z');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-28T14:30:00+01:00',currency:'USD',event:'Advance Retail Inventories m/m',actual:'—',forecast:'—',previous:'—',releaseState:'overdue',importance:'LOW',source:'ForexFactory'}
+ ]},{includeFullSchedule:true,now});
+ const liveRows=live.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-28')&&String(e.event).includes('Advance Retail Inventories m/m · Nov 2026'));
+ assert.equal(liveRows.length,1);
+ assert.equal(liveRows[0].actual,'-0.1%');
+ assert.equal(liveRows[0].previous,'+0.7% revised');
+ assert.equal(liveRows[0].forecast,'—');
+ assert.equal(liveRows[0].releaseState,'released');
+ assert.equal(liveRows[0].verificationStatus,'verified-primary');
+ assert.match(liveRows[0].source,/90% confidence interval includes zero/);
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ const fallbackRows=fallback.events.filter(e=>e.currency==='USD'&&String(e.date).startsWith('2026-12-28')&&String(e.event).includes('Advance Retail Inventories m/m · Nov 2026'));
+ assert.equal(fallbackRows.length,1);
+ assert.equal(fallbackRows[0].actual,'-0.1%');
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/Advance Retail Inventories m\\/m · Nov 2026/);
+ assert.match(html,/CENSUS PRIMARY · RETAIL INVENTORIES -0\\.1% M\\/M · NOT STATISTICALLY SIGNIFICANT/);
+});
