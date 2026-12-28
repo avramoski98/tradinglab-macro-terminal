@@ -1637,6 +1637,18 @@ const VERIFIED=[
   url:'https://www.dallasfed.org/research/surveys/tmos/2026/2610',
   status:'verified-primary',sourcePublishedAt:'2026-10-26',releaseTimeVerified:false,
   verifiedAt:'2026-10-26T16:34:00Z',force:true},
+ // 28 Dec 2026 Dallas Fed December Texas Manufacturing Outlook Survey: primary publication.
+ // General business activity was -1.9 versus 6.8 in November; production accelerated to 20.2
+ // and new orders returned to positive territory at 5.1. The Dallas Fed says publication
+ // begins at 9:30 CT but does not guarantee the exact online minute; no market consensus is asserted.
+ {day:'2026-12-28',time:'16:30',dateOverride:'2026-12-28T16:30:00+01:00',ccy:'USD',
+  match:/Dallas Fed.*(?:Manufactur|Mfg)|Texas Manufacturing Outlook Survey/i,
+  event:'Dallas Fed Manufacturing Business Activity · Dec',actual:'-1.9',previous:'6.8',forecast:'—',
+  label:'Released · Dallas Fed primary',importance:'MED',
+  source:'Federal Reserve Bank of Dallas · Texas Manufacturing Outlook Survey, 28 Dec 2026: general business activity index -1.9 versus 6.8 in November; production 20.2 and new orders 5.1. Publication begins at 9:30 CT, but exact online timing is not guaranteed. No market consensus is asserted.',
+  url:'https://www.dallasfed.org/research/surveys/tmos/2026/2612',
+  status:'verified-primary',sourcePublishedAt:'2026-12-28',releaseTimeVerified:false,
+  verifiedAt:'2026-12-28T15:40:00Z',force:true},
  // 26 Oct 08:10 AEDT = 25 Oct 21:10 UTC = 25 Oct 22:10 CET.
  // RBA primary speech transcript and audio confirm the event happened; this is
  // qualitative panel participation, NOT a numeric macro release or policy decision.

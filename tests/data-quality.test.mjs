@@ -1845,6 +1845,28 @@ test('Oct 26 Dallas Fed primary release is deduplicated and published in Weekly 
 });
 
 
+test('Dec 28 Dallas Fed primary release is reconciled and included in Weekly Focus',()=>{
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]});
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-28T16:30:00+01:00',currency:'USD',event:'Dallas Fed Mfg. Bus. Index',actual:'—',releaseState:'overdue',importance:'MED'}
+ ]});
+ for(const data of [fallback,live]){
+  const matches=data.events.filter(x=>x.currency==='USD'&&/Dallas Fed Manufacturing Business Activity/i.test(x.event));
+  assert.equal(matches.length,1,'one December Dallas Fed release in '+data.mode);
+  const e=matches[0];
+  assert.equal(e.actual,'-1.9');
+  assert.equal(e.previous,'6.8');
+  assert.equal(e.forecast,'—','unverified market consensus must not be imported');
+  assert.equal(e.releaseState,'released');
+  assert.equal(e.verificationStatus,'verified-primary');
+  assert.equal(e.releaseTimeVerified,false,'the Dallas Fed does not guarantee an exact online publication minute');
+  assert.equal(e.sourceUrl,'https://www.dallasfed.org/research/surveys/tmos/2026/2612');
+  assert.equal(unresolvedNonScheduleOverdue(data),0);
+ }
+ assert.ok(html.includes('Dallas Fed Manufacturing Business Activity · Dec 2026'));
+ assert.ok(html.includes('DALLAS FED PRIMARY · GENERAL BUSINESS ACTIVITY -1.9'));
+});
+
 test('UKMTO fire report near Al-Faw is high-impact maritime risk, not a confirmed attack or supply outage',()=>{
  const headline='FinancialJuice: UKMTO receives multiple reports of vessel on fire near Iraq';
  assert.equal(regimeHighImpact(headline),true,'UKMTO vessel fire must surface as high-impact');
