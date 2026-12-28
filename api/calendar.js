@@ -2707,6 +2707,19 @@ const VERIFIED=[
   verifiedAt:'2026-12-28T21:36:16Z',force:true
  },
 
+
+ {
+  day:'2026-12-28',time:'22:15',dateOverride:'2026-12-28T22:15:00+01:00',ccy:'USD',
+  match:/^(?:Selected Interest Rates|H\\.15 - Selected Interest Rates)(?: ·.*)?$/i,
+  event:'Selected Interest Rates · H.15 · Dec 28 2026',
+  actual:'Published',previous:'—',forecast:'—',importance:'LOW',
+  label:'RELEASED · FED PRIMARY · H.15 DEC 28',
+  source:'Federal Reserve Board H.15 current release page shows Release date: 28 Dec 2026 and daily selected interest-rate observations through 25 Dec. The Board states the daily release is posted at 4:15 p.m. ET (22:15 CET). This is a multi-series publication; no single numeric Actual is asserted.',
+  url:'https://www.federalreserve.gov/releases/h15/current/',
+  status:'verified-primary-publication',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-28',releaseTimeVerified:true,timeLabel:'22:15',
+  verifiedAt:'2026-12-28T21:47:21Z',force:true
+ },
  {
   day:'2026-12-28',time:'22:15',dateOverride:'2026-12-28T22:15:00+01:00',ccy:'USD',
   match:/^(?:Assets and Liabilities of Commercial Banks(?: in the U\.S\.)?|H\.8 - Assets and Liabilities of Commercial Banks in the U\.S\.)(?: ·.*)?$/i,
