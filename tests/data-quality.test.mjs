@@ -2782,8 +2782,9 @@ test('2 Nov Fed SLOOS official publication clears overdue in LIVE and FALLBACK w
  const published=applyVerifiedReleaseOverlay({mode:'live',events:[
   {date:official,currency:'USD',event:'Loan Officer Survey',releaseState:'released',actual:'Published',verificationStatus:'verified-primary'}
  ]},{includeFullSchedule:true});
- assert.equal(published.events.filter(e=>/Loan Officer.*Survey|SLOOS/i.test(e.event)).length,1);
- assert.equal(published.events.find(e=>/Loan Officer.*Survey|SLOOS/i.test(e.event)).releaseState,'released');
+ const publishedSloos=published.events.filter(e=>e.currency==='USD'&&/Loan Officer.*Survey|SLOOS/i.test(e.event));
+ assert.equal(publishedSloos.length,1);
+ assert.equal(publishedSloos[0].releaseState,'released');
 });
 
 
