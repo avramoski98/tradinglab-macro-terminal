@@ -5086,6 +5086,11 @@ test('official EIA January 2027 weekly inventory schedule includes the MLK-adjus
  }finally{globalThis.fetch=originalFetch}
 });
 
+test('Economic history ledger labels secondary observations as included in combined coverage, not primary',()=>{
+ const source=fs.readFileSync('assets/economic-data.js','utf8');
+ assert.match(source,/се брои во вкупната COVERAGE, не во primary/);
+ assert.doesNotMatch(source,/не се брои во официјален COVERAGE/);
+});
 test('Economic archive audit timestamp reflects the verified 28 Dec G10 history re-audit',()=>{
  const archive=JSON.parse(fs.readFileSync('assets/economic-archive.json','utf8'));
  assert.match(archive.audit.checkedAt,/^2026-12-28T\d{2}:\d{2}:\d{2}Z$/);
