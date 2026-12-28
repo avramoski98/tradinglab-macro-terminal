@@ -2664,7 +2664,7 @@ const VERIFIED=[
  },
  {
   day:'2026-12-28',time:'14:30',dateOverride:'2026-12-28T14:30:00+01:00',ccy:'USD',
-  match:/^(?:Advance Retail Inventories(?: m\\/m)?|Retail Inventories(?: m\\/m)?)(?: ·.*)?$/i,
+  match:/^(?:Advance Retail Inventories(?: m\/m)?|Retail Inventories(?: m\/m)?)(?: ·.*)?$/i,
   event:'Advance Retail Inventories m/m · Nov 2026',
   actual:'-0.1%',previous:'+0.7% revised',forecast:'—',importance:'LOW',
   label:'RELEASED · CENSUS PRIMARY · RETAIL INVENTORIES -0.1% M/M · NOT STATISTICALLY SIGNIFICANT',
