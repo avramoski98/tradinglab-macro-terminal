@@ -5645,3 +5645,27 @@ test('deep health fan-out is edge-cached while lightweight liveness remains no-s
  assert.ok(source.includes("res.setHeader('Cache-Control',deep?'s-maxage=60, stale-while-revalidate=60':'no-store');"),'deep health is cached for 60s while liveness is not cached');
  assert.ok(source.includes('checkedAt remains in the payload so snapshot age is visible'),'cached health snapshots expose their checkedAt timestamp');
 });
+
+
+test('28 Dec provider-misdated German preliminary CPI is suppressed and official 5 Jan date is scheduled',()=>{
+ const now=new Date('2026-12-28T16:36:18Z');
+ const live=applyVerifiedReleaseOverlay({mode:'live',events:[
+  {date:'2026-12-28T13:29:00+01:00',currency:'EUR',event:'German Prelim CPI m/m',actual:'—',forecast:'2.9%',previous:'2.6%',releaseState:'overdue',importance:'HIGH',source:'ForexFactory'}
+ ]},{includeFullSchedule:true,now});
+ assert.equal(live.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2026-12-28')&&/German Prelim CPI/.test(e.event)).length,0,'the misdated 28 Dec provider alias is suppressed');
+ const liveRows=live.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2027-01-05')&&/German Prelim CPI m\/m · Dec 2026/.test(e.event));
+ assert.equal(liveRows.length,1,'one official Jan 5 German preliminary CPI schedule row is present in LIVE mode');
+ const row=liveRows[0];
+ assert.equal(row.releaseState,'scheduled');
+ assert.equal(row.actual,'—');
+ assert.equal(row.forecast,'—');
+ assert.equal(row.releaseTimeVerified,false);
+ assert.equal(row.time,'TBA');
+ assert.equal(row.verificationStatus,'official-schedule');
+ assert.match(row.sourceUrl,/destatis\.de\/EN\/Press\/Dates\/Weekly-Preview/);
+ const fallback=applyVerifiedReleaseOverlay({mode:'schedule-fallback',events:[]},{includeFullSchedule:true,now});
+ const fallbackRows=fallback.events.filter(e=>e.currency==='EUR'&&String(e.date).startsWith('2027-01-05')&&/German Prelim CPI m\/m · Dec 2026/.test(e.event));
+ assert.equal(fallbackRows.length,1,'the official Jan 5 schedule is also present in fallback mode');
+ assert.equal(fallbackRows[0].releaseState,'scheduled');
+ assert.equal(fallbackRows[0].time,'TBA');
+});
