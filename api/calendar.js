@@ -1,6 +1,6 @@
 
 // Source-confirmed releases, added without inventing market consensus.
-const VERIFIED_AT='2026-12-26T23:36:00Z';
+const VERIFIED_AT='2026-12-28T00:36:00Z';
 const VERIFIED=[
 
 // 25 Dec 2026 · Japan Tokyo CPI and November labour releases.
@@ -2499,6 +2499,55 @@ const VERIFIED=[
   sourcePublishedAt:'2026-12-15T22:10:54Z',releaseTimeVerified:false,timeLabel:'TBA',
   verifiedAt:'2026-12-26T23:36:00Z',force:true
  },
+ // 28 Dec 2026 · Japan November releases and BoJ Summary of Opinions.
+ // METI numeric actuals are reported by Reuters; e-Stat confirms the official 08:50 JST
+ // release schedule. They remain secondary-verified because the METI numeric tables
+ // could not be retrieved directly during this audit.
+ {
+  day:'2026-12-28',time:'00:50',dateOverride:'2026-12-28T00:50:00+01:00',ccy:'JPY',
+  match:/^Prelim Industrial Production m\\/m(?: ·.*)?$/i,
+  event:'Prelim Industrial Production m/m · Nov 2026 (seasonally adjusted)',
+  actual:'+0.2%',previous:'—',forecast:'1.2%',importance:'HIGH',
+  label:'RELEASED · REUTERS SECONDARY · NOV INDUSTRIAL PRODUCTION +0.2% M/M SA',
+  source:'Reuters, 28 Dec 2026, reports METI government data: November seasonally adjusted industrial production rose 0.2% m/m, versus Reuters median market forecast +1.2%. The official e-Stat release calendar confirms the METI November preliminary IIP release at 08:50 JST on 28 Dec. The METI numeric primary table was not directly retrievable in this audit, so the actual and forecast are marked secondary-verified, not primary.',
+  url:'https://www.reuters.com/markets/asia/japan-november-factory-output-edges-up-02-month-on-month-2026-12-28/',
+  timeSourceUrl:'https://www.e-stat.go.jp/release-calendar?endDay=31&endMonth=12&endYear=2028&startDay=1&startMonth=10&startYear=2025',
+  status:'verified-secondary',numericActualVerified:true,
+  forecastVerificationStatus:'verified-secondary',
+  forecastSourceUrl:'https://www.reuters.com/markets/asia/japan-november-factory-output-edges-up-02-month-on-month-2026-12-28/',
+  releaseTimeVerified:true,timeLabel:'08:50 JST',
+  verifiedAt:'2026-12-28T00:36:00Z',force:true
+ },
+ {
+  day:'2026-12-28',time:'00:50',dateOverride:'2026-12-28T00:50:00+01:00',ccy:'JPY',
+  match:/^Retail Sales y\\/y(?: ·.*)?$/i,
+  event:'Retail Sales y/y · Nov 2026',
+  actual:'+2.2%',previous:'—',forecast:'2.4%',importance:'HIGH',
+  label:'RELEASED · REUTERS SECONDARY · NOV RETAIL SALES +2.2% Y/Y',
+  source:'Reuters report carried by Newsweek Japan, 28 Dec 2026 at 08:55 JST: METI November retail sales rose 2.2% y/y, below the Reuters survey median +2.4%. The official e-Stat release calendar confirms the Current Survey of Commerce November preliminary release at 08:50 JST. The METI numeric primary table was not directly retrievable in this audit, so the actual and forecast are marked secondary-verified, not primary.',
+  url:'https://www.newsweekjapan.jp/articles/-/344562',
+  timeSourceUrl:'https://www.e-stat.go.jp/release-calendar?endDay=31&endMonth=12&endYear=2028&startDay=1&startMonth=10&startYear=2025',
+  status:'verified-secondary',numericActualVerified:true,
+  forecastVerificationStatus:'verified-secondary',
+  forecastSourceUrl:'https://www.newsweekjapan.jp/articles/-/344562',
+  releaseTimeVerified:true,timeLabel:'08:50 JST',
+  verifiedAt:'2026-12-28T00:36:00Z',force:true
+ },
+ {
+  day:'2026-12-28',time:'00:50',dateOverride:'2026-12-28T00:50:00+01:00',ccy:'JPY',
+  match:/^Summary of Opinions at the Monetary Policy Meeting(?: ·.*)?$/i,
+  event:'Summary of Opinions at the Monetary Policy Meeting · Dec 17–18 2026',
+  actual:'—',previous:'—',forecast:'—',importance:'HIGH',
+  label:'RELEASED · BANK OF JAPAN PRIMARY · SUMMARY OF OPINIONS PUBLISHED',
+  source:'Bank of Japan official Summary of Opinions PDF for the 17–18 Dec 2026 Monetary Policy Meeting is publicly available. The PDF is dated 28 Dec 2026 and carries an embargo notice of 08:50 JST; the official release schedule confirms 28 Dec at 08:50 JST. Publication is primary-verified; no single numeric Actual applies.',
+  url:'https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf',
+  timeSourceUrl:'https://www.boj.or.jp/en/about/calendar/',
+  status:'verified-primary',numericActualVerified:false,
+  sourcePublishedAt:'2026-12-27T23:50:00Z',
+  releaseTimeVerified:true,timeLabel:'08:50 JST',
+  verifiedAt:'2026-12-28T00:36:00Z',force:true
+ },
+
 ];
 
 const OFFICIAL_UPCOMING=[
