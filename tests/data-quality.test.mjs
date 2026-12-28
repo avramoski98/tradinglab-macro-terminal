@@ -5172,7 +5172,7 @@ test('Economic archive audit timestamp reflects the verified 28 Dec G10 history 
 });
 
 
-test('28 Dec Japan industrial production, retail sales and BoJ summary are verified in live and fallback calendars',()=>{
+test('28 Dec Japan METI industrial production and retail sales are primary-verified in live and fallback calendars',()=>{
  const live=[
   {date:'2026-12-28T00:50:00+01:00',currency:'JPY',event:'Prelim Industrial Production m/m',actual:'—',previous:'-1.6%',forecast:'1.3%',releaseState:'overdue'},
   {date:'2026-12-28T00:50:00+01:00',currency:'JPY',event:'Retail Sales y/y',actual:'—',previous:'3.6%',forecast:'2.7%',releaseState:'overdue'},
@@ -5184,15 +5184,19 @@ test('28 Dec Japan industrial production, retail sales and BoJ summary are verif
   const industrial=find(/^Prelim Industrial Production/);
   assert.equal(industrial.length,1,mode+' industrial production deduplicated');
   assert.equal(industrial[0].releaseState,'released');
-  assert.equal(industrial[0].verificationStatus,'verified-secondary');
+  assert.equal(industrial[0].verificationStatus,'verified-primary');
   assert.equal(industrial[0].actual,'+0.2%');
   assert.equal(industrial[0].forecast,'1.2%');
+  assert.equal(industrial[0].sourceUrl,'https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000040558934');
+  assert.equal(industrial[0].forecastVerificationStatus,'verified-secondary');
   const retail=find(/^Retail Sales/);
   assert.equal(retail.length,1,mode+' retail sales deduplicated');
   assert.equal(retail[0].releaseState,'released');
-  assert.equal(retail[0].verificationStatus,'verified-secondary');
+  assert.equal(retail[0].verificationStatus,'verified-primary');
   assert.equal(retail[0].actual,'+2.2%');
+  assert.equal(retail[0].previous,'+3.7%');
   assert.equal(retail[0].forecast,'—','conflicting poll medians must not be promoted as a single consensus');
+  assert.equal(retail[0].sourceUrl,'https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000040558884');
   const boj=find(/^Summary of Opinions at the Monetary Policy Meeting/);
   assert.equal(boj.length,1,mode+' BoJ publication deduplicated');
   assert.equal(boj[0].releaseState,'released');
