@@ -2499,6 +2499,70 @@ const VERIFIED=[
   sourcePublishedAt:'2026-12-15T22:10:54Z',releaseTimeVerified:false,timeLabel:'TBA',
   verifiedAt:'2026-12-26T23:36:00Z',force:true
  },
+
+ // 16 Dec 2026 · S&P Global December Flash Manufacturing PMI releases.
+ // Preliminary flash readings are distinct from final monthly PMI history. Numeric
+ // Actuals are secondary-verified against contemporaneous reporting of S&P Global data.
+ {
+  day:'2026-12-16',time:'00:00',dateOverride:'2026-12-16T00:00:00+01:00',ccy:'USD',
+  match:/^(?:S&P Global )?(?:Flash )?Manufacturing PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Manufacturing PMI · Dec 2026',
+  actual:'52.2',previous:'53.8',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL DATA · SECONDARY VERIFIED · FLASH MANUFACTURING PMI 52.2',
+  source:'Reuters, 16 Dec 2026, reporting S&P Global December flash US Manufacturing PMI at 52.2, down from 53.8 in November. Preliminary flash value is kept distinct from the final monthly PMI series; no consensus is asserted.',
+  url:'https://www.reuters.com/business/us-business-activity-slows-sharply-factory-output-contracts-survey-shows-2026-12-16/',
+  status:'verified-secondary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-16T00:00:00Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-28T02:36:16Z',force:true
+ },
+ {
+  day:'2026-12-16',time:'00:00',dateOverride:'2026-12-16T00:00:00+01:00',ccy:'EUR',
+  match:/^(?:S&P Global )?(?:Flash )?Manufacturing PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Manufacturing PMI · Dec 2026',
+  actual:'52.1',previous:'53.0',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL DATA · SECONDARY VERIFIED · FLASH MANUFACTURING PMI 52.1',
+  source:'FXStreet, 16 Dec 2026, reporting the HCOB/S&P Global December flash Eurozone Manufacturing PMI at 52.1 versus 53.0 in November. Preliminary flash value is kept distinct from the final monthly PMI series; no consensus is asserted.',
+  url:'https://www.fxstreet.com/news/eurozone-hcob-manufacturing-pmi-comes-lower-at-521-vs-529-estimates-202612160903',
+  status:'verified-secondary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-16T09:03:01Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-28T02:36:16Z',force:true
+ },
+ {
+  day:'2026-12-16',time:'00:00',dateOverride:'2026-12-16T00:00:00+01:00',ccy:'GBP',
+  match:/^(?:S&P Global )?(?:Flash )?Manufacturing PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Manufacturing PMI · Dec 2026',
+  actual:'51.5',previous:'53.0',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL DATA · SECONDARY VERIFIED · FLASH MANUFACTURING PMI 51.5',
+  source:'Investing.com/Reuters, 16 Dec 2026, reporting S&P Global December flash UK Manufacturing PMI at 51.5 versus 53.0 in November. Preliminary flash value is kept distinct from the final monthly PMI series; no consensus is asserted.',
+  url:'https://www.investing.com/news/economic-indicators/uk-private-sector-growth-slows-to-6month-low-in-december-5089312',
+  status:'verified-secondary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-16T00:00:00Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-28T02:36:16Z',force:true
+ },
+ {
+  day:'2026-12-16',time:'00:00',dateOverride:'2026-12-16T00:00:00+01:00',ccy:'JPY',
+  match:/^(?:S&P Global )?(?:Flash )?Manufacturing PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Manufacturing PMI · Dec 2026',
+  actual:'54.8',previous:'53.6',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL DATA · SECONDARY VERIFIED · FLASH MANUFACTURING PMI 54.8',
+  source:'Reuters, 16 Dec 2026, reporting S&P Global December flash Japan Manufacturing PMI at 54.8 versus 53.6 in November. Preliminary flash value is kept distinct from the final monthly PMI series; no consensus is asserted.',
+  url:'https://www.reuters.com/business/japan-dec-manufacturing-activity-hits-four-month-high-pmi-shows-2026-12-16/',
+  status:'verified-secondary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-16T00:00:00Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-28T02:36:16Z',force:true
+ },
+ {
+  day:'2026-12-15',time:'23:00',dateOverride:'2026-12-15T23:00:00+01:00',ccy:'AUD',
+  match:/^(?:S&P Global )?(?:Flash )?Manufacturing PMI(?: ·.*)?$/i,
+  event:'S&P Global Flash Manufacturing PMI · Dec 2026',
+  actual:'45.7',previous:'49.1',forecast:'—',importance:'HIGH',
+  label:'RELEASED · S&P GLOBAL DATA · SECONDARY VERIFIED · FLASH MANUFACTURING PMI 45.7',
+  source:'FXStreet, 15 Dec 2026 22:57 UTC, reporting S&P Global December flash Australia Manufacturing PMI at 45.7 versus 49.1 in November. Preliminary flash value is kept distinct from the final monthly PMI series; no consensus is asserted.',
+  url:'https://www.fxstreet.com/news//457-australias-sp-global-manufacturing-pmi-eases-in-december-202612152257',
+  status:'verified-secondary',numericActualVerified:true,
+  sourcePublishedAt:'2026-12-15T22:57:03Z',releaseTimeVerified:false,timeLabel:'TBA',
+  verifiedAt:'2026-12-28T02:36:16Z',force:true
+ },
  // 28 Dec 2026 · Japan November releases and BoJ Summary of Opinions.
  // METI numeric actuals are reported by Reuters; e-Stat confirms the official 08:50 JST
  // release schedule. They remain secondary-verified because the METI numeric tables
