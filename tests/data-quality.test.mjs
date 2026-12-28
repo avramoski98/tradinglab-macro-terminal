@@ -5820,8 +5820,8 @@ test('28 Dec Federal Reserve H.10 and H.8 publications clear overdue while H.15 
   }
  }
  for(const [event,pattern] of [
-  ['Selected Interest Rates · H.15 · Dec 28 2026',/H\\.15.*Dec 28 2026/],
-  ['Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',/H\\.4\\.1.*Dec 28 2026/]
+  ['Selected Interest Rates · H.15 · Dec 28 2026',/H\.15.*Dec 28 2026/],
+  ['Factors Affecting Reserve Balances · H.4.1 · Dec 28 2026',/H\.4\.1.*Dec 28 2026/]
  ]){
   for(const payload of [live,fallback]){
    const rows=payload.events.filter(e=>e.currency==='USD'&&pattern.test(e.event));
